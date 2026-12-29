@@ -102,6 +102,7 @@ nav a.pc{display:none}@media(min-width:900px){nav a.pc{display:flex}.nuit .sr{di
 // Versions de l’appli, la plus récente en premier : [numéro, date, nouveautés]
 // Ajouter une ligne à chaque mise en ligne : c’est ce numéro que compare le bouton « Mise à jour ».
 const VERSIONS = [
+  ['1.4', '2026-12-29', ['SI : mouvements et liaisons, systèmes asservis, algorithmes et Python', 'Physique : décrire un mouvement, deuxième loi de Newton, champ uniforme, satellites et lois de Kepler', 'Philo : le barème du paragraphe suit exactement les 9 points de ton professeur']],
   ['1.3', '2026-12-29', ['Philo : les sept notions vues en classe, avec trois auteurs qui se répondent', 'Philo : la méthode de la dissertation et de l’explication de texte, avec le barème de ta classe', 'Rubrique « Repères » : 31 fiches et des séries de 10 questions']],
   ['1.2.1', '2026-12-29', ['Correction du bouton « Passer aux exercices » après un QCM réussi']],
   ['1.2', '2026-12-29', ['Trois chapitres de maths : limites de fonctions, dérivation et convexité, continuité', 'Deux chapitres de maths expertes : nombres complexes, divisibilité et congruences', 'L’appli propose le bon chapitre selon ce que tu as vu en classe']],
@@ -558,6 +559,400 @@ const REPERES = [
 ["Universel / général / particulier / singulier", [["Universel", "Qui vaut pour tous les cas, sans exception."], ["Général", "Qui vaut pour la plupart des cas."], ["Particulier", "Qui vaut pour certains cas."], ["Singulier", "Qui ne concerne qu’un seul cas."]], "Tous les hommes sont mortels ; en général, les enfants aiment jouer ; certains hommes sont musiciens ; Socrate est unique.", [13, 7, 1], "Général n’est pas universel : une règle générale admet des exceptions, une loi universelle non.", [["Tout triangle du plan a trois angles de somme 180°", 0], ["Les oiseaux volent, sauf quelques espèces", 1], ["Quelques élèves de la classe font du théâtre", 2], ["Ce tableau, qui n’a aucun équivalent", 3]], "L’œuvre d’art est singulière, et pourtant elle semble dire quelque chose d’universel."],
 ["Vrai / probable / certain", [["Vrai", "Conforme à la réalité, ou démontré."], ["Probable", "Qui a plus de raisons d’être vrai que faux, sans garantie."], ["Certain", "Dont on ne doute pas."]], "On peut être certain et se tromper : la certitude est un état de l’esprit, la vérité non.", [17, 13, 11], "Une chose très probable n’est pas certaine, et une chose dont je suis certain peut être fausse.", [["« 7 est un nombre premier », même si un camarade en doute", 0], ["Il pleuvra sans doute demain, d’après la météo", 1], ["« Je ne doute pas une seconde de sa réponse »", 2]], "La science propose des résultats très probables : il serait imprudent de les présenter comme définitivement certains."]
 ];
+
+// SI et physique : sources et sujets officiels de 2026
+const SI26 = 'https://www.education.gouv.fr/sites/default/files/document/baccalaureat-general-2026-sciences-de-l-ingenieur-';
+Object.assign(SRC, {
+  progh: [PROGRAMMES.h.titre, PROGRAMMES.h.src], progs: [PROGRAMMES.s.titre, PROGRAMMES.s.src]
+});
+const SUJ = { me1: ['26-SCIPCJ1ME1', 'mardi 16 juin 2026', SI26 + '517616.pdf'], me2: ['26-SCIPCJ2ME1', 'mercredi 17 juin 2026', SI26 + 'jour-2-517835.pdf'], ag1: ['26-SCIPCJ1AG1', 'jour 1', SI26 + 'jour-1-517730.pdf'], ag2: ['26-SCIPCJ2AG1', 'jour 2', SI26 + 'jour-2-517946.pdf'], g1: ['26-SCIPCJ1G11', 'jour 1', SI26 + 'jour-1-517259.pdf'], g2: ['26-SCIPCJ2G11', 'jour 2', SI26 + 'jour-2-517388.pdf'] };
+const off = (k, t) => [SUJ[k][0], SUJ[k][1], t, SUJ[k][2]];
+
+CH.h2 = {
+slug: 'mouvement', court: 'la description d’un mouvement', sur: 'sur la description d’un mouvement', debut: 'Commence la description d’un mouvement', src: ['progh'], ess: 3,
+note: 'Exemples et valeurs numériques inventés pour l’appli.',
+act: { vir: 20, vac: 0 },
+ACT: {
+  frenet() {
+    const v = act.vir, R = 100, a = v * v / R, X = 165, Y = 178, L = 118, k = 11, m = [X, Y - L];
+    return `<h3>Change la vitesse dans le virage</h3><p>Une voiture tourne sur un cercle de rayon 100 m, à vitesse constante.</p><svg viewBox="0 0 330 200" role="img" aria-label="Virage : accélération normale de ${nb(a)} mètres par seconde carrée"><path d="M${X - L} ${Y}A${L} ${L} 0 0 1 ${X + L} ${Y}" fill="none" stroke="var(--encre)" stroke-width="2"/><circle cx="${X}" cy="${Y}" r="3" fill="var(--encre)"/><text x="${X + 8}" y="${Y + 4}">centre</text><path d="M${m[0]} ${m[1]}h${v * 3.6}" stroke="var(--bleu)" stroke-width="4"/><path d="M${m[0] + v * 3.6} ${m[1] - 6}l9 6l-9 6z" fill="var(--bleu)"/><text x="${m[0] + 20}" y="${m[1] - 12}">vitesse</text><path d="M${m[0]} ${m[1]}v${a * k}" stroke="var(--orange)" stroke-width="4"/><path d="M${m[0] - 6} ${m[1] + a * k}l6 9l6 -9z" fill="var(--orange)"/><text x="${m[0] + 12}" y="${m[1] + 34}">accélération</text><circle cx="${m[0]}" cy="${m[1]}" r="5" fill="var(--encre)"/></svg><label>Vitesse : <b>${nb(v)} m/s</b><input type="range" data-i="vir" min="5" max="28" step="1" value="${v}"></label><p>L’accélération vaut v²/R = <b>${nb(a, 2)} m/s²</b>. Elle est dirigée vers le centre. ${v >= 20 ? 'Si la vitesse double, elle est multipliée par quatre.' : 'Elle n’est pas nulle, même si la vitesse est constante.'}</p>`;
+  }
+},
+COMP: {
+  der: ['Position, vitesse, accélération', 1, 'Dérive x(t) deux fois et écris l’unité à chaque ligne.'],
+  rec: ['Mouvements rectilignes', 2, 'Refais l’exemple du tramway sans regarder.'],
+  fre: ['Mouvement circulaire et repère de Frenet', 3, 'Récite les deux coordonnées de l’accélération dans le repère de Frenet.'],
+  typ: ['Reconnaître un mouvement', 3, 'Relis le tableau des cinq mouvements, puis cache la colonne de droite.'],
+  chr: ['Chronophotographie', 4, 'Refais le calcul de la vitesse avec deux points voisins et l’échelle.']
+},
+LECONS: [
+{ t: 'Position, vitesse, accélération', min: 8, b: [
+  ['p', 'Décrire un mouvement, c’est dire où est un point, à quelle vitesse il va et comment cette vitesse change. **Commence toujours par le système et le référentiel.**'],
+  ['def', 'Référentiel', 'Objet par rapport auquel on étudie le mouvement, avec une horloge et un repère d’espace. Exemples : référentiel terrestre (la route), géocentrique (le centre de la Terre), héliocentrique (le centre du Soleil).'],
+  ['th', 'Trois vecteurs liés par la dérivée', R`Dans un repère fixe $(O\,;\vec i\,;\vec j)$, le vecteur position est $\overrightarrow{OM}=x(t)\,\vec i+y(t)\,\vec j$.
+**Vitesse :** $\vec v=\dfrac{\mathrm d\overrightarrow{OM}}{\mathrm dt}$, donc $v_x=\dfrac{\mathrm dx}{\mathrm dt}$ et $v_y=\dfrac{\mathrm dy}{\mathrm dt}$, en m/s.
+**Accélération :** $\vec a=\dfrac{\mathrm d\vec v}{\mathrm dt}$, donc $a_x=\dfrac{\mathrm dv_x}{\mathrm dt}$ et $a_y=\dfrac{\mathrm dv_y}{\mathrm dt}$, en m/s².`],
+  ['ex', R`Un drone a pour coordonnées $x(t)=3t$ et $y(t)=0{,}5t^2+2$, en mètres, avec $t$ en secondes. Calculer sa vitesse à $t=4\ \text{s}$.`, [R`On dérive : $v_x(t)=3$ et $v_y(t)=t$, en m/s.`, R`À $t=4\ \text{s}$ : $v_x=3\ \text{m/s}$ et $v_y=4\ \text{m/s}$.`, R`$v=\sqrt{v_x^2+v_y^2}=\sqrt{3^2+4^2}=5\ \text{m/s}$.`, R`La vitesse du drone vaut **5 m/s** à cet instant.`]],
+  ['piege', R`La norme de la vitesse se calcule avec la racine carrée de la somme des carrés. On n’additionne pas $v_x$ et $v_y$.`]],
+  k: { q: R`On donne $x(t)=2t^2$, en mètres. Combien vaut $a_x$ ?`, o: [R`$4\ \text{m/s}^2$`, R`$4t\ \text{m/s}^2$`, R`$2\ \text{m/s}^2$`], e: R`$v_x=4t$, puis $a_x=4\ \text{m/s}^2$ : on dérive deux fois.` } },
+{ t: 'Les mouvements rectilignes', min: 8, b: [
+  ['p', 'La trajectoire est une droite. On choisit un axe le long de cette droite : une seule coordonnée suffit.'],
+  ['tab', 'Deux cas à connaître', [['Rectiligne uniforme', R`$\vec v$ constant, donc $\vec a=\vec 0$`], ['Rectiligne uniformément accéléré', R`$\vec a$ constant et porté par la droite du mouvement`]]],
+  ['meth', 'remonter de l’accélération à la position', R`**1.** On écrit $a_x$ constante.
+**2.** On cherche une primitive : $v_x(t)=a_x t+v_0$. La constante est la vitesse à $t=0$.
+**3.** On recommence : $x(t)=\dfrac12a_x t^2+v_0t+x_0$. La constante est la position à $t=0$.`],
+  ['ex', R`Un tramway part de l’arrêt avec une accélération constante de $1{,}2\ \text{m/s}^2$. Quelle est sa vitesse après $10\ \text{s}$ et quelle distance a-t-il parcourue ?`, [R`Système : le tramway. Référentiel terrestre. Axe $(Ox)$ dans le sens du mouvement, origine à l’arrêt.`, R`$a_x=1{,}2$, donc $v_x(t)=1{,}2t+C$. Or $v_x(0)=0$, donc $C=0$ et $v_x(t)=1{,}2t$.`, R`$x(t)=0{,}6t^2+C'$. Or $x(0)=0$, donc $C'=0$ et $x(t)=0{,}6t^2$.`, R`À $t=10\ \text{s}$ : $v_x=12\ \text{m/s}$ et $x=60\ \text{m}$.`, R`Le tramway roule à **12 m/s**, soit environ 43 km/h, et a parcouru **60 m**.`]],
+  ['piege', R`N’écris $x(t)=\dfrac12at^2$ que si la vitesse et la position initiales sont nulles **et** si l’accélération est constante. Dis-le.`]],
+  k: { q: R`Une voiture freine : son accélération $a_x$, sur un axe orienté dans le sens du mouvement, est…`, o: ['négative', 'positive', 'nulle'], e: 'La vitesse diminue, donc sa dérivée est négative.' } },
+{ t: 'Le mouvement circulaire et le repère de Frenet', min: 10, b: [
+  ['p', 'Quand un point tourne, un repère qui le suit est plus pratique.'],
+  ['def', 'Repère de Frenet', R`Repère lié au point $M$. Le vecteur unitaire $\vec u_T$ est **tangent** à la trajectoire, dans le sens du mouvement. Le vecteur unitaire $\vec u_N$ est **normal**, dirigé vers le centre du cercle.`],
+  ['th', 'Vitesse et accélération sur un cercle de rayon R', R`$\vec v=v\,\vec u_T$
+$\vec a=\dfrac{\mathrm dv}{\mathrm dt}\,\vec u_T+\dfrac{v^2}{R}\,\vec u_N$`],
+  ['p', R`La coordonnée tangentielle $a_T=\dfrac{\mathrm dv}{\mathrm dt}$ dit si l’on va plus ou moins vite. La coordonnée normale $a_N=\dfrac{v^2}{R}$ dit que la direction change.`],
+  ['act', 'frenet'],
+  ['tab', 'Reconnaître cinq mouvements', [['Rectiligne', R`$\vec a$ a la même direction que le mouvement, ou il est nul`], ['Rectiligne uniforme', R`$\vec a=\vec 0$`], ['Rectiligne uniformément accéléré', R`$\vec a$ constant`], ['Circulaire', R`$\vec a=\dfrac{\mathrm dv}{\mathrm dt}\vec u_T+\dfrac{v^2}{R}\vec u_N$`], ['Circulaire uniforme', R`$v$ constante, donc $\vec a=\dfrac{v^2}{R}\vec u_N$, dirigé vers le centre`]]],
+  ['ex', R`Un manège tourne à vitesse constante. Un siège, à $4{,}0\ \text{m}$ de l’axe, fait un tour en $8{,}0\ \text{s}$. Calculer sa vitesse et son accélération.`, [R`Système : le siège, modélisé par un point. Référentiel terrestre. Mouvement circulaire uniforme.`, R`En un tour, il parcourt $2\pi R$ : $v=\dfrac{2\pi R}{T}=\dfrac{2\pi\times4{,}0}{8{,}0}\approx3{,}1\ \text{m/s}$.`, R`La vitesse est constante, donc $\dfrac{\mathrm dv}{\mathrm dt}=0$ et $a=\dfrac{v^2}{R}=\dfrac{3{,}14^2}{4{,}0}\approx2{,}5\ \text{m/s}^2$.`, R`L’accélération vaut **2,5 m/s²**, dirigée vers l’axe du manège.`]],
+  ['piege', R`« Uniforme » veut dire que la **norme** de la vitesse est constante, pas le vecteur. Dans un virage à vitesse constante, l’accélération n’est pas nulle.`]],
+  k: { q: 'Un point décrit un cercle à vitesse constante. Son accélération est…', o: ['dirigée vers le centre', 'nulle', 'tangente au cercle'], e: R`Il reste $a_N=\dfrac{v^2}{R}$, vers le centre.` } },
+{ t: 'Exploiter une chronophotographie', min: 9, b: [
+  ['p', R`Une chronophotographie montre les positions $M_0$, $M_1$, $M_2$… prises à intervalles réguliers $\Delta t$. On ne peut pas dériver : on calcule une **valeur approchée**.`],
+  ['th', 'Vitesse et accélération approchées', R`$\vec v_i\approx\dfrac{\overrightarrow{M_{i-1}M_{i+1}}}{2\Delta t}$ et $\vec a_i\approx\dfrac{\vec v_{i+1}-\vec v_{i-1}}{2\Delta t}$`],
+  ['meth', 'tracer un vecteur vitesse', '**1.** Mesure la distance entre le point d’avant et le point d’après.\n**2.** Convertis-la en mètres avec l’échelle.\n**3.** Divise par deux fois l’intervalle de temps.\n**4.** Trace le vecteur au point choisi, avec l’échelle des vitesses.'],
+  ['ex', R`Deux positions $M_2$ et $M_4$ sont distantes de $3{,}0\ \text{cm}$ sur l’image. Échelle : $1{,}0\ \text{cm}$ représente $0{,}40\ \text{m}$. $\Delta t=0{,}10\ \text{s}$. Calculer $v_3$.`, [R`Distance réelle : $M_2M_4=3{,}0\times0{,}40=1{,}2\ \text{m}$.`, R`$v_3\approx\dfrac{M_2M_4}{2\Delta t}=\dfrac{1{,}2}{2\times0{,}10}=6{,}0\ \text{m/s}$.`, 'La vitesse au point 3 vaut environ **6,0 m/s**.']],
+  ['p', 'La même idée s’écrit en Python, à partir des listes de positions et de dates :'],
+  ['p', '```vx = []\nfor i in range(1, len(x) - 1):\n    vx.append((x[i+1] - x[i-1]) / (t[i+1] - t[i-1]))```'],
+  ['piege', 'L’intervalle entre le point d’avant et le point d’après est deux fois l’intervalle entre deux images. Oublier ce 2 double la vitesse.']],
+  k: { q: R`Sur une vidéo à $25$ images par seconde, combien vaut $\Delta t$ ?`, o: [R`$0{,}040\ \text{s}$`, R`$25\ \text{s}$`, R`$0{,}25\ \text{s}$`], e: R`$\Delta t=\dfrac1{25}=0{,}040\ \text{s}$.` } }
+],
+QUESTIONS: [
+  ['der', 'cou', 'Que faut-il préciser avant de décrire un mouvement ?', ['Le système et le référentiel', 'La masse et la couleur', 'La force et l’énergie', 'Seulement la durée'], 'Un passager est immobile par rapport au train et en mouvement par rapport au quai.'],
+  ['der', 'cal', R`On donne $x(t)=5t-t^2$, en mètres. À quel instant la vitesse $v_x$ s’annule-t-elle ?`, [R`$t=2{,}5\ \text{s}$`, R`$t=5\ \text{s}$`, R`$t=2\ \text{s}$`, R`$t=0\ \text{s}$`], R`$v_x(t)=5-2t$, qui s’annule pour $t=2{,}5\ \text{s}$. À $t=5\ \text{s}$, c’est $x$ qui s’annule.`],
+  ['der', 'cal', R`À un instant, $v_x=6\ \text{m/s}$ et $v_y=8\ \text{m/s}$. Quelle est la valeur de la vitesse ?`, [R`$10\ \text{m/s}$`, R`$14\ \text{m/s}$`, R`$2\ \text{m/s}$`, R`$100\ \text{m/s}$`], R`$v=\sqrt{6^2+8^2}=\sqrt{100}=10\ \text{m/s}$.`],
+  ['der', 'uni', 'Quelle est l’unité de l’accélération ?', ['m/s²', 'm/s', 'N', 'm·s²'], 'C’est une vitesse (m/s) divisée par une durée (s).'],
+  ['rec', 'loi', 'Pour un mouvement rectiligne uniforme, l’accélération est…', ['nulle', 'constante et non nulle', 'dirigée vers un centre', 'égale à la vitesse'], 'Le vecteur vitesse est constant : sa dérivée est nulle.'],
+  ['rec', 'cal', R`Un train roule à $20\ \text{m/s}$ et accélère à $0{,}5\ \text{m/s}^2$. Quelle est sa vitesse après $20\ \text{s}$ ?`, [R`$30\ \text{m/s}$`, R`$10\ \text{m/s}$`, R`$20{,}5\ \text{m/s}$`, R`$40\ \text{m/s}$`], R`$v=0{,}5\times20+20=30\ \text{m/s}$. La vitesse initiale n’est pas nulle.`],
+  ['rec', 'cal', R`Un cycliste part du repos avec $a=1\ \text{m/s}^2$ constante. Quelle distance parcourt-il en $6\ \text{s}$ ?`, [R`$18\ \text{m}$`, R`$36\ \text{m}$`, R`$6\ \text{m}$`, R`$3\ \text{m}$`], R`$x=\dfrac12\times1\times6^2=18\ \text{m}$.`],
+  ['rec', 'uni', R`Convertis $90\ \text{km/h}$ en m/s.`, [R`$25\ \text{m/s}$`, R`$324\ \text{m/s}$`, R`$9\ \text{m/s}$`, R`$15\ \text{m/s}$`], R`On divise par $3{,}6$ : $90\div3{,}6=25$.`],
+  ['fre', 'cou', R`Dans le repère de Frenet, vers où est dirigé $\vec u_N$ ?`, ['Vers le centre du cercle', 'Vers l’extérieur du cercle', 'Dans le sens du mouvement', 'Vers le haut'], R`$\vec u_T$ suit le mouvement, $\vec u_N$ pointe vers le centre.`],
+  ['fre', 'loi', 'Quelle est la coordonnée normale de l’accélération sur un cercle ?', [R`$\dfrac{v^2}{R}$`, R`$\dfrac{\mathrm dv}{\mathrm dt}$`, R`$\dfrac{v}{R}$`, R`$v^2R$`], R`$\dfrac{\mathrm dv}{\mathrm dt}$ est la coordonnée tangentielle.`],
+  ['fre', 'cal', R`Une voiture prend un virage de rayon $50\ \text{m}$ à $10\ \text{m/s}$ constants. Son accélération vaut…`, [R`$2\ \text{m/s}^2$`, R`$0\ \text{m/s}^2$`, R`$0{,}2\ \text{m/s}^2$`, R`$500\ \text{m/s}^2$`], R`$a=\dfrac{v^2}{R}=\dfrac{100}{50}=2\ \text{m/s}^2$, vers le centre du virage.`],
+  ['fre', 'cal', R`On double la vitesse dans le même virage. L’accélération normale est…`, ['multipliée par 4', 'multipliée par 2', 'inchangée', 'divisée par 2'], 'Elle dépend du carré de la vitesse. C’est pourquoi un virage pris trop vite est dangereux.'],
+  ['typ', 'jus', R`$\vec a$ est constant et a la direction de la trajectoire rectiligne. Le mouvement est…`, ['rectiligne uniformément accéléré', 'rectiligne uniforme', 'circulaire uniforme', 'immobile'], 'Une accélération constante et non nulle fait varier la vitesse régulièrement.'],
+  ['typ', 'jus', R`Sur un cercle, $a_T=0$ et $a_N\neq0$. Le mouvement est…`, ['circulaire uniforme', 'circulaire et accéléré', 'rectiligne', 'impossible'], R`$a_T=\dfrac{\mathrm dv}{\mathrm dt}=0$ : la valeur de la vitesse est constante.`],
+  ['typ', 'jus', 'Une voiture freine dans un virage. Son accélération est…', ['dirigée vers l’intérieur du virage et vers l’arrière', 'exactement dirigée vers le centre', 'nulle', 'dirigée vers l’avant'], R`$a_N$ pointe vers le centre et $a_T<0$ pointe vers l’arrière.`],
+  ['chr', 'loi', R`Quelle formule donne une valeur approchée de $v_5$ ?`, [R`$\dfrac{M_4M_6}{2\Delta t}$`, R`$\dfrac{M_4M_6}{\Delta t}$`, R`$\dfrac{M_4M_5}{2\Delta t}$`, R`$M_4M_6\times2\Delta t$`], R`Entre $M_4$ et $M_6$, il s’écoule deux intervalles.`],
+  ['chr', 'uni', R`Sur une image, $1\ \text{cm}$ représente $20\ \text{cm}$. Une distance de $4{,}5\ \text{cm}$ correspond à…`, [R`$0{,}90\ \text{m}$`, R`$90\ \text{m}$`, R`$0{,}225\ \text{m}$`, R`$9{,}0\ \text{m}$`], R`$4{,}5\times20=90\ \text{cm}=0{,}90\ \text{m}$.`],
+  ['chr', 'jus', 'Les points d’une chronophotographie se resserrent en ligne droite. Le mouvement est…', ['rectiligne ralenti', 'rectiligne accéléré', 'rectiligne uniforme', 'circulaire'], 'À durée égale, la distance parcourue diminue : la vitesse baisse.']
+],
+OFFICIELS: [off('me1', 'Exercice A, mouvement sur un plan incliné'), off('g2', 'Exercice B, lancer de marteau')],
+EXOS: [
+{ id: 'bases', niv: 'Les bases', t: 'Un robot de livraison', min: 25, intro: R`Un robot se déplace sur un sol horizontal. Dans le référentiel terrestre, sa position est donnée, pour $0\leqslant t\leqslant 5$, par $x(t)=0{,}2t^2$ et $y(t)=1{,}5$, en mètres, avec $t$ en secondes.`, q: [
+  { s: 'der', q: '**1.** Établir les coordonnées des vecteurs vitesse et accélération.', h: 'Dérive chaque coordonnée par rapport au temps.', c: [R`Système : le robot, modélisé par un point $M$. Référentiel terrestre.`, R`$v_x(t)=\dfrac{\mathrm dx}{\mathrm dt}=0{,}4t$ et $v_y(t)=\dfrac{\mathrm dy}{\mathrm dt}=0$, en m/s.`, R`$a_x(t)=\dfrac{\mathrm dv_x}{\mathrm dt}=0{,}4$ et $a_y(t)=0$, en m/s².`], g: [[1, 'J’ai précisé le système et le référentiel', 'cou'], [3, 'Les coordonnées de la vitesse sont justes', 'cal'], [2, 'Les coordonnées de l’accélération sont justes, avec les unités', 'uni']] },
+  { s: 'typ', q: '**2.** Caractériser le mouvement du robot, en justifiant.', h: 'Quelle est la trajectoire ? Comment est le vecteur accélération ?', c: [R`La coordonnée $y$ est constante : le robot se déplace sur la droite d’équation $y=1{,}5$. Le mouvement est rectiligne.`, R`Le vecteur accélération $\vec a=0{,}4\,\vec i$ est constant et a la direction du mouvement.`, 'Le mouvement est donc **rectiligne uniformément accéléré**.'], g: [[2, 'J’ai justifié que la trajectoire est une droite', 'jus'], [2, 'J’ai justifié que l’accélération est constante', 'jus'], [1, 'La conclusion est complète', 'cou']] },
+  { s: 'rec', q: R`**3.** Calculer la vitesse du robot et la distance parcourue à $t=5\ \text{s}$.`, h: R`Remplace $t$ par $5$ dans $v_x(t)$ et $x(t)$.`, c: [R`$v_x(5)=0{,}4\times5=2{,}0\ \text{m/s}$ et $v_y(5)=0$, donc $v=2{,}0\ \text{m/s}$.`, R`$x(5)-x(0)=0{,}2\times5^2-0=5{,}0\ \text{m}$. Le mouvement est rectiligne et se fait toujours dans le même sens : c’est la distance parcourue.`, 'À 5 s, le robot roule à **2,0 m/s** et a parcouru **5,0 m**.'], g: [[2, 'La vitesse est juste, avec son unité', 'cal'], [2, 'La distance est juste, avec son unité', 'cal']] },
+  { s: 'fre', q: R`**4.** Le robot tourne ensuite à $2{,}0\ \text{m/s}$ constants sur un arc de cercle de rayon $1{,}6\ \text{m}$. Calculer son accélération et donner sa direction.`, h: 'Utilise le repère de Frenet : la vitesse est constante.', c: [R`Le mouvement est circulaire uniforme. Dans le repère de Frenet, $\vec a=\dfrac{\mathrm dv}{\mathrm dt}\,\vec u_T+\dfrac{v^2}{R}\,\vec u_N$, avec $\dfrac{\mathrm dv}{\mathrm dt}=0$.`, R`$a=\dfrac{v^2}{R}=\dfrac{2{,}0^2}{1{,}6}=2{,}5\ \text{m/s}^2$.`, 'L’accélération vaut **2,5 m/s²**. Elle est dirigée vers le centre du cercle.'], g: [[2, 'J’ai écrit l’accélération dans le repère de Frenet', 'loi'], [1, 'J’ai justifié que la coordonnée tangentielle est nulle', 'jus'], [1, 'Le calcul est juste', 'cal'], [1, 'La direction est précisée', 'cou']] }] },
+{ id: 'bac', bac: 1, niv: 'Type bac', t: 'Une nacelle de grande roue', min: 35, intro: R`Une grande roue a un rayon $R=30\ \text{m}$. On étudie une nacelle, modélisée par un point $M$, dans le référentiel terrestre.
+**Phase 1.** La roue démarre : la vitesse de $M$ vaut $v(t)=0{,}050t$, en m/s, pendant $20\ \text{s}$.
+**Phase 2.** La vitesse reste ensuite constante.`, q: [
+  { s: 'fre', q: R`**1.** Rappeler l’expression du vecteur accélération dans le repère de Frenet et faire un schéma des vecteurs $\vec u_T$ et $\vec u_N$.`, h: 'L’un suit le mouvement, l’autre pointe vers le centre.', c: [R`Sur le schéma, $\vec u_T$ est tangent au cercle en $M$, dans le sens du mouvement ; $\vec u_N$ est dirigé de $M$ vers le centre de la roue.`, R`$\vec a=\dfrac{\mathrm dv}{\mathrm dt}\,\vec u_T+\dfrac{v^2}{R}\,\vec u_N$.`], g: [[2, 'L’expression est complète, avec les vecteurs unitaires', 'loi'], [2, 'Le schéma est juste', 'sch']] },
+  { s: 'fre', q: R`**2.** Pendant la phase 1, établir les coordonnées $a_T$ et $a_N$ en fonction de $t$. Calculer leurs valeurs à $t=20\ \text{s}$.`, h: R`Dérive $v(t)$ pour l’une, calcule $\dfrac{v^2}{R}$ pour l’autre.`, c: [R`$a_T=\dfrac{\mathrm dv}{\mathrm dt}=0{,}050\ \text{m/s}^2$ : elle est constante.`, R`$a_N=\dfrac{v^2}{R}=\dfrac{(0{,}050t)^2}{30}$.`, R`À $t=20\ \text{s}$ : $v=1{,}0\ \text{m/s}$, donc $a_N=\dfrac{1{,}0^2}{30}\approx0{,}033\ \text{m/s}^2$.`], g: [[1.5, 'La coordonnée tangentielle est juste', 'cal'], [1.5, 'La coordonnée normale est exprimée en fonction de t', 'cal'], [1, 'Les valeurs à 20 s sont justes, avec l’unité', 'uni']] },
+  { s: 'der', q: R`**3.** En déduire la valeur de l’accélération à $t=20\ \text{s}$, juste avant la phase 2.`, h: 'Les deux coordonnées sont perpendiculaires.', c: [R`Les vecteurs $\vec u_T$ et $\vec u_N$ sont unitaires et perpendiculaires, donc $a=\sqrt{a_T^2+a_N^2}$.`, R`$a=\sqrt{0{,}050^2+0{,}033^2}\approx0{,}060\ \text{m/s}^2$.`], g: [[1.5, 'J’ai utilisé la racine de la somme des carrés', 'loi'], [1.5, 'La valeur est juste', 'cal']] },
+  { s: 'typ', q: '**4.** Caractériser le mouvement et le vecteur accélération pendant la phase 2.', h: 'La vitesse est constante : que devient chaque coordonnée ?', c: [R`La trajectoire est un cercle et la valeur de la vitesse est constante : le mouvement est **circulaire uniforme**.`, R`$a_T=0$ et $a_N=\dfrac{v^2}{R}\approx0{,}033\ \text{m/s}^2$. L’accélération est dirigée vers le centre de la roue ; sa valeur est constante, mais sa direction change à chaque instant.`], g: [[2, 'Le mouvement est nommé et justifié', 'jus'], [2, 'La direction et la valeur de l’accélération sont données', 'cou']] },
+  { s: 'chr', q: R`**5.** Une vidéo donne deux positions de la nacelle, $M_7$ et $M_9$, distantes de $2{,}0\ \text{m}$. L’intervalle entre deux positions successives est $\Delta t=1{,}0\ \text{s}$. Cette mesure est-elle compatible avec la phase 2 ? Calculer aussi la durée d’un tour complet à cette vitesse.`, h: R`Entre $M_7$ et $M_9$, il s’écoule $2\Delta t$. Un tour mesure $2\pi R$.`, c: [R`$v_8\approx\dfrac{M_7M_9}{2\Delta t}=\dfrac{2{,}0}{2\times1{,}0}=1{,}0\ \text{m/s}$. La mesure est compatible avec la vitesse de la phase 2.`, R`$T=\dfrac{2\pi R}{v}=\dfrac{2\pi\times30}{1{,}0}\approx1{,}9\times10^2\ \text{s}$.`, 'Un tour dure environ **190 s**, soit un peu plus de trois minutes.'], g: [[2, 'La vitesse approchée est juste', 'cal'], [1, 'J’ai comparé avec la phase 2', 'jus'], [2, 'La durée d’un tour est juste, avec l’unité', 'cal']] }] }
+]
+};
+
+CH.h3 = {
+slug: 'newton', court: 'la deuxième loi de Newton', sur: 'sur la deuxième loi de Newton', debut: 'Commence la deuxième loi de Newton', src: ['progh'], ess: 3,
+note: 'Exemples et valeurs numériques inventés pour l’appli.',
+act: { pen: 20 },
+ACT: {
+  pente() {
+    const d = act.pen, r = d * Math.PI / 180, g = 9.81, a = g * Math.sin(r), W = 270, h = W * Math.tan(r), x0 = 300, y0 = 172, mx = x0 - W * .5, my = y0 - h * .5, P = 62;
+    const n = [-Math.sin(r), -Math.cos(r)], N = P * Math.cos(r);
+    return `<h3>Incline le plan</h3><p>Un palet glisse sans frottement. Les flèches montrent le poids et la réaction du plan.</p><svg viewBox="0 -40 330 260" role="img" aria-label="Palet sur un plan incliné de ${nb(d)} degrés"><path d="M${x0 - W} ${y0 - h}L${x0} ${y0}H${x0 - W}z" fill="var(--pale)" stroke="var(--encre)" stroke-width="2"/><rect x="-16" y="-14" width="32" height="14" fill="var(--bleu)" transform="translate(${mx} ${my}) rotate(${d})"/><path d="M${mx} ${my - 6}v${P}" stroke="var(--orange)" stroke-width="4"/><path d="M${mx - 6} ${my - 6 + P}l6 10l6 -10z" fill="var(--orange)"/><text x="${mx + 10}" y="${my + P}">P</text><path d="M${mx} ${my - 6}l${n[0] * -1 * N} ${n[1] * N}" stroke="var(--vert)" stroke-width="4"/><circle cx="${mx - n[0] * N}" cy="${my - 6 + n[1] * N}" r="5" fill="var(--vert)"/><text x="${mx - n[0] * N + 10}" y="${my - 4 + n[1] * N}">N</text></svg><label>Angle : <b>${nb(d)}°</b><input type="range" data-i="pen" min="0" max="28" step="1" value="${d}"></label><p>Accélération a = g sin α = <b>${nb(a, 2)} m/s²</b>. ${d ? 'Elle ne dépend pas de la masse du palet.' : 'Le plan est horizontal : les deux forces se compensent.'}</p>`;
+  }
+},
+COMP: {
+  ref: ['Centre de masse et référentiel galiléen', 1, 'Écris pour trois mouvements le référentiel que tu choisirais, et pourquoi.'],
+  bil: ['Bilan des forces', 2, 'Pour chaque force, donne : direction, sens, valeur et point d’application.'],
+  acc: ['Trouver l’accélération à partir des forces', 3, 'Refais la méthode en cinq étapes sur un objet en chute libre.'],
+  pro: ['Projeter sur des axes', 4, 'Dessine un plan incliné et projette le poids sur les deux axes.'],
+  inv: ['Trouver une force à partir du mouvement', 5, 'Refais l’exemple de l’ascenseur dans les trois cas : accéléré, uniforme, ralenti.']
+},
+LECONS: [
+{ t: 'Centre de masse et référentiel galiléen', min: 7, b: [
+  ['def', 'Centre de masse', R`Point $G$ où l’on peut considérer que toute la masse du système est concentrée. Pour un objet homogène et symétrique, c’est son centre de symétrie.`],
+  ['p', 'Le centre de masse est plus proche de la partie la plus lourde : pour un marteau, il est près de la tête. Son mouvement est souvent simple, même si l’objet tourne sur lui-même.'],
+  ['def', 'Référentiel galiléen', 'Référentiel dans lequel un système soumis à des forces qui se compensent est immobile ou en mouvement rectiligne uniforme.'],
+  ['tab', 'Quel référentiel choisir ?', [['Terrestre', 'Mouvement court à la surface de la Terre : voiture, ballon, ascenseur'], ['Géocentrique', 'Satellite autour de la Terre'], ['Héliocentrique', 'Planète autour du Soleil']]],
+  ['p', 'Ces référentiels sont considérés comme galiléens si l’étude est assez courte pour que leur propre rotation soit négligeable. **Écris-le** : « le référentiel terrestre est supposé galiléen ».'],
+  ['piege', 'Un bus qui freine n’est pas un référentiel galiléen : un sac posé au sol part vers l’avant sans qu’aucune force ne le pousse.']],
+  k: { q: 'Quel référentiel pour étudier un satellite de la Terre ?', o: ['Géocentrique', 'Terrestre', 'Celui du satellite'], e: 'Le centre de la Terre sert d’origine, avec des axes dirigés vers des étoiles lointaines.' } },
+{ t: 'Faire un bilan des forces', min: 8, b: [
+  ['p', 'Une force est une action d’un objet extérieur sur le système. Pour les trouver, demande-toi : **qui touche le système, et qui agit à distance ?**'],
+  ['tab', 'Les forces courantes', [['Poids', R`$\vec P=m\vec g$, vertical, vers le bas, avec $g\approx9{,}81\ \text{m/s}^2$`], ['Réaction du support', 'Perpendiculaire au support s’il n’y a pas de frottement'], ['Frottements', 'Opposés au mouvement'], ['Tension d’un fil', 'Le long du fil, vers le fil'], ['Force électrique', R`$\vec F=q\vec E$`], ['Gravitation', R`$F=G\dfrac{m_1m_2}{d^2}$, attractive`]]],
+  ['meth', 'un bilan complet', '**1.** Nomme le système.\n**2.** Liste les actions à distance : poids, force électrique.\n**3.** Liste les contacts : support, fil, air.\n**4.** Dessine les vecteurs à partir du centre de masse, sans oublier la flèche.'],
+  ['av', 'Une balle monte. Forces : le poids et la force du lancer.', 'Une balle monte, une fois lâchée. Force : le poids, si l’on néglige l’action de l’air.', 'Dès que la main ne touche plus la balle, elle n’exerce plus de force. La balle monte grâce à sa vitesse, pas grâce à une force.'],
+  ['piege', R`La masse $m$ s’exprime en kilogrammes, le poids $P$ en newtons. Ne les confonds pas.`]],
+  k: { q: 'Un colis posé sur une table est immobile. Quelles forces subit-il ?', o: ['Son poids et la réaction de la table', 'Son poids seulement', 'Aucune, puisqu’il est immobile'], e: 'Les deux forces se compensent : leur somme est nulle, mais elles existent.' } },
+{ t: 'La deuxième loi de Newton', min: 9, b: [
+  ['th', 'Deuxième loi de Newton', R`Dans un référentiel galiléen, pour un système de masse $m$ constante et de centre de masse $G$ : $\sum\vec F_{\text{ext}}=m\,\vec a_G$`],
+  ['p', 'Elle se lit dans les deux sens : les forces donnent l’accélération, et l’accélération donne la somme des forces. L’accélération a toujours **la direction et le sens de la somme des forces**.'],
+  ['meth', 'les cinq étapes', '**1.** Système.\n**2.** Référentiel, supposé galiléen.\n**3.** Bilan des forces extérieures, avec un schéma.\n**4.** Deuxième loi de Newton, écrite avec des vecteurs.\n**5.** Projection sur les axes, puis calcul.'],
+  ['ex', R`Une fusée miniature de masse $0{,}20\ \text{kg}$ décolle verticalement. Son moteur la pousse avec une force de $5{,}0\ \text{N}$. Calculer son accélération au décollage, sans l’action de l’air.`, [R`**Système :** la fusée. **Référentiel :** terrestre, supposé galiléen.`, R`**Forces :** le poids $\vec P=m\vec g$, vers le bas ; la poussée $\vec F$, vers le haut.`, R`**Deuxième loi de Newton :** $\vec P+\vec F=m\vec a$.`, R`**Projection** sur un axe vertical vers le haut : $-mg+F=ma$, donc $a=\dfrac Fm-g=\dfrac{5{,}0}{0{,}20}-9{,}81\approx15\ \text{m/s}^2$.`, 'La fusée accélère vers le haut avec **15 m/s²**.']],
+  ['piege', R`N’écris pas $\vec P+\vec F=0$ par habitude : la somme est nulle seulement si le centre de masse est immobile ou en mouvement rectiligne uniforme.`]],
+  k: { q: 'La somme des forces est nulle. Le système est…', o: ['immobile ou en mouvement rectiligne uniforme', 'forcément immobile', 'en train d’accélérer'], e: R`$\vec a_G=\vec 0$ : la vitesse est constante, pas forcément nulle.` } },
+{ t: 'Projeter : le plan incliné', min: 10, b: [
+  ['p', 'Quand les forces n’ont pas la même direction, on choisit deux axes perpendiculaires. **Choisis un axe dans le sens du mouvement** : l’autre coordonnée de l’accélération est alors nulle.'],
+  ['act', 'pente'],
+  ['ex', R`Un palet de masse $m$ glisse sans frottement sur un plan incliné d’un angle $\alpha=20°$. Exprimer son accélération, puis la calculer.`, [R`**Système :** le palet. **Référentiel :** terrestre, supposé galiléen.`, R`**Forces :** le poids $\vec P$, vertical vers le bas ; la réaction $\vec N$, perpendiculaire au plan car il n’y a pas de frottement.`, R`**Deuxième loi de Newton :** $\vec P+\vec N=m\vec a$.`, R`**Axes :** $(Ox)$ le long du plan, vers le bas ; $(Oy)$ perpendiculaire au plan, vers le haut. Le mouvement se fait selon $(Ox)$, donc $a_y=0$.`, R`Sur $(Ox)$ : $mg\sin\alpha=ma_x$. Sur $(Oy)$ : $-mg\cos\alpha+N=0$.`, R`D’où $a_x=g\sin\alpha=9{,}81\times\sin(20°)\approx3{,}4\ \text{m/s}^2$ et $N=mg\cos\alpha$.`, 'L’accélération vaut **3,4 m/s²**. Elle ne dépend pas de la masse.']],
+  ['meth', 'sinus ou cosinus ?', R`Teste avec un angle nul. À plat, le poids n’entraîne plus le palet : la coordonnée le long du plan doit être nulle. Comme $\sin0=0$, c’est bien $mg\sin\alpha$.`],
+  ['piege', 'Vérifie que ta calculatrice est en degrés quand l’angle est donné en degrés.']],
+  k: { q: R`Sans frottement, on double la masse du palet. Son accélération…`, o: ['ne change pas', 'double', 'est divisée par deux'], e: R`$a=g\sin\alpha$ : la masse se simplifie.` } },
+{ t: 'Trouver une force à partir du mouvement', min: 8, b: [
+  ['p', 'Si l’on connaît le mouvement, on calcule d’abord l’accélération, puis on en déduit la force inconnue.'],
+  ['ex', R`Une personne de $60\ \text{kg}$ est dans un ascenseur qui démarre vers le haut avec une accélération de $1{,}5\ \text{m/s}^2$. Quelle force le sol exerce-t-il sur elle ?`, [R`**Système :** la personne. **Référentiel :** terrestre, supposé galiléen.`, R`**Forces :** le poids $\vec P$ et la réaction du sol $\vec N$, vers le haut.`, R`**Deuxième loi de Newton :** $\vec P+\vec N=m\vec a$. Sur un axe vertical vers le haut : $-mg+N=ma$.`, R`$N=m(g+a)=60\times(9{,}81+1{,}5)\approx6{,}8\times10^2\ \text{N}$.`, 'Le sol pousse avec **680 N** environ, plus que le poids (590 N) : elle se sent plus lourde.']],
+  ['ex', R`Une voiture de $1200\ \text{kg}$ prend un virage de rayon $50\ \text{m}$ à $15\ \text{m/s}$ constants, sur une route horizontale. Quelle force la route exerce-t-elle vers l’intérieur du virage ?`, [R`Mouvement circulaire uniforme : $\vec a=\dfrac{v^2}{R}\vec u_N$, avec $a=\dfrac{15^2}{50}=4{,}5\ \text{m/s}^2$.`, R`Le poids et la réaction verticale de la route se compensent. Il reste l’action horizontale $\vec f$ de la route sur les pneus : $\vec f=m\vec a$.`, R`$f=1200\times4{,}5=5{,}4\times10^3\ \text{N}$, vers le centre du virage.`]],
+  ['piege', 'Aucune force ne « pousse vers l’extérieur » dans le référentiel terrestre. Les frottements des pneus tirent la voiture vers l’intérieur ; sans eux, elle irait tout droit.']],
+  k: { q: 'L’ascenseur monte à vitesse constante. La réaction du sol est…', o: ['égale au poids', 'plus grande que le poids', 'plus petite que le poids'], e: 'L’accélération est nulle, donc les forces se compensent, même en montant.' } }
+],
+QUESTIONS: [
+  ['ref', 'cou', 'Dans un référentiel galiléen, un objet dont les forces se compensent…', ['est immobile ou va tout droit à vitesse constante', 's’arrête toujours', 'tombe', 'accélère'], 'C’est la propriété qui définit un référentiel galiléen.'],
+  ['ref', 'jus', 'Où est le centre de masse d’un haltère dont une boule est plus lourde ?', ['Plus près de la boule la plus lourde', 'Exactement au milieu', 'Plus près de la boule la plus légère', 'Hors de l’axe'], 'Il se rapproche de la partie qui a le plus de masse.'],
+  ['ref', 'jus', 'Lequel de ces référentiels n’est pas galiléen ?', ['Un bus qui freine', 'Le sol, pour une chute de deux secondes', 'Le référentiel géocentrique, pour un satellite', 'Un train à vitesse constante en ligne droite'], 'Dans le bus qui freine, un objet peut partir vers l’avant sans force.'],
+  ['bil', 'sch', 'Un ballon a quitté le pied du joueur. On néglige l’air. Quelles forces subit-il ?', ['Son poids seulement', 'Son poids et la force du pied', 'La force du pied seulement', 'Aucune'], 'Le pied ne touche plus le ballon : il n’agit plus.'],
+  ['bil', 'uni', R`Quel est le poids d’un objet de $2{,}0\ \text{kg}$, avec $g=9{,}81\ \text{m/s}^2$ ?`, ['Environ 20 N', '2,0 kg', 'Environ 4,9 N', '2,0 N'], R`$P=mg=2{,}0\times9{,}81\approx20\ \text{N}$.`],
+  ['bil', 'sch', 'Sans frottement, la réaction d’un plan incliné est…', ['perpendiculaire au plan', 'verticale vers le haut', 'parallèle au plan', 'horizontale'], 'Une composante le long du plan serait un frottement.'],
+  ['acc', 'loi', 'Quelle est la deuxième loi de Newton ?', [R`$\sum\vec F_{\text{ext}}=m\vec a_G$`, R`$\sum\vec F_{\text{ext}}=m\vec v_G$`, R`$\sum\vec F_{\text{ext}}=\vec 0$`, R`$\vec P=m\vec v$`], 'Elle relie la somme des forces à l’accélération, et non à la vitesse.'],
+  ['acc', 'cal', R`Un chariot de $4{,}0\ \text{kg}$ est soumis à une force totale de $10\ \text{N}$. Son accélération vaut…`, [R`$2{,}5\ \text{m/s}^2$`, R`$40\ \text{m/s}^2$`, R`$0{,}40\ \text{m/s}^2$`, R`$6{,}0\ \text{m/s}^2$`], R`$a=\dfrac Fm=\dfrac{10}{4{,}0}=2{,}5\ \text{m/s}^2$.`],
+  ['acc', 'jus', 'En chute libre, l’accélération d’un objet…', [R`est égale à $\vec g$, quelle que soit sa masse`, 'est plus grande s’il est lourd', 'est nulle au départ', 'dépend de sa forme'], R`Le poids est la seule force : $m\vec g=m\vec a$, donc $\vec a=\vec g$.`],
+  ['acc', 'jus', 'La somme des forces est opposée à la vitesse. Le système…', ['ralentit', 'accélère', 'tourne', 'va à vitesse constante'], 'L’accélération a le sens de la somme des forces, donc opposé au mouvement.'],
+  ['pro', 'cal', R`Sur un plan incliné d’un angle $\alpha$, la coordonnée du poids le long du plan est…`, [R`$mg\sin\alpha$`, R`$mg\cos\alpha$`, R`$mg\tan\alpha$`, R`$mg$`], R`Elle doit être nulle quand $\alpha=0$ : c’est le sinus.`],
+  ['pro', 'cal', R`Sans frottement, quelle est l’accélération sur un plan incliné à $30°$ ? On prend $g=9{,}8\ \text{m/s}^2$.`, [R`$4{,}9\ \text{m/s}^2$`, R`$8{,}5\ \text{m/s}^2$`, R`$9{,}8\ \text{m/s}^2$`, R`$0\ \text{m/s}^2$`], R`$a=g\sin30°=9{,}8\times0{,}5=4{,}9\ \text{m/s}^2$.`],
+  ['pro', 'jus', 'Pourquoi choisir un axe dans le sens du mouvement rectiligne ?', ['L’accélération n’a alors qu’une seule coordonnée non nulle', 'C’est obligatoire', 'La masse disparaît', 'Le poids devient nul'], 'Les équations sont plus simples : l’autre coordonnée est nulle.'],
+  ['inv', 'jus', 'Un ascenseur descend en accélérant. La réaction du sol sur le passager est…', ['plus petite que son poids', 'plus grande que son poids', 'égale à son poids', 'nulle'], 'L’accélération est vers le bas, donc la somme des forces aussi : le poids l’emporte.'],
+  ['inv', 'cal', R`Une voiture de $1000\ \text{kg}$ passe de $0$ à $20\ \text{m/s}$ en $10\ \text{s}$, à accélération constante. Quelle est la valeur de la somme des forces ?`, [R`$2{,}0\times10^3\ \text{N}$`, R`$2{,}0\times10^4\ \text{N}$`, R`$1{,}0\times10^4\ \text{N}$`, R`$50\ \text{N}$`], R`$a=\dfrac{20}{10}=2{,}0\ \text{m/s}^2$ et $\sum F=1000\times2{,}0=2000\ \text{N}$.`],
+  ['inv', 'loi', 'Une bille attachée à un fil tourne à vitesse constante sur un plan horizontal sans frottement. La somme des forces est dirigée…', ['vers le centre du cercle', 'vers l’extérieur', 'dans le sens de la vitesse', 'vers le haut'], 'L’accélération est vers le centre, donc la somme des forces aussi. C’est la tension du fil.'],
+  ['ref', 'cou', 'Pourquoi étudier le centre de masse d’un objet qui tourne sur lui-même ?', ['Son mouvement est plus simple que celui des autres points', 'Il est toujours immobile', 'Il n’a pas de masse', 'Les forces y sont nulles'], 'La deuxième loi de Newton porte sur l’accélération du centre de masse.'],
+  ['bil', 'uni', 'Dans quelle unité exprime-t-on une force ?', ['Le newton', 'Le kilogramme', 'Le joule', 'Le watt'], R`$1\ \text{N}=1\ \text{kg}\cdot\text{m/s}^2$, d’après $F=ma$.`]
+],
+OFFICIELS: [off('me1', 'Exercice A, mouvement sur un plan incliné'), off('g2', 'Exercice B, lancer de marteau'), off('me2', 'Sciences de l’ingénieur, question 1.3, robot dans une pente')],
+EXOS: [
+{ id: 'bases', niv: 'Les bases', t: 'Le démarrage d’un vélo électrique', min: 25, intro: R`Un cycliste et son vélo électrique ont une masse totale $m=100\ \text{kg}$. Ils démarrent sur une route horizontale. La route exerce une force motrice horizontale $F=120\ \text{N}$ et les frottements de l’air et de roulement valent $f=20\ \text{N}$. Ces valeurs sont constantes.`, q: [
+  { s: 'bil', q: '**1.** Définir le système et le référentiel, puis faire le bilan des forces avec un schéma.', h: 'Quatre forces : deux verticales, deux horizontales.', c: [R`**Système :** le cycliste et son vélo. **Référentiel :** terrestre, supposé galiléen.`, R`**Forces :** le poids $\vec P$, vertical vers le bas ; la réaction verticale de la route $\vec N$, vers le haut ; la force motrice $\vec F$, vers l’avant ; les frottements $\vec f$, vers l’arrière.`], g: [[2, 'Le système et le référentiel supposé galiléen sont donnés', 'cou'], [3, 'Les quatre forces sont citées et bien orientées sur le schéma', 'sch']] },
+  { s: 'acc', q: '**2.** Établir l’expression de l’accélération, puis la calculer.', h: 'Projette sur un axe horizontal dans le sens du mouvement.', c: [R`**Deuxième loi de Newton :** $\vec P+\vec N+\vec F+\vec f=m\vec a$.`, R`Sur un axe horizontal orienté vers l’avant, le poids et $\vec N$ ont une coordonnée nulle : $F-f=ma$.`, R`$a=\dfrac{F-f}{m}=\dfrac{120-20}{100}=1{,}0\ \text{m/s}^2$.`], g: [[2, 'La loi est écrite avec des vecteurs', 'loi'], [3, 'La projection est justifiée', 'jus'], [2, 'La valeur est juste, avec l’unité', 'cal']] },
+  { s: 'acc', q: R`**3.** En déduire la vitesse après $6{,}0\ \text{s}$, en m/s puis en km/h.`, h: 'Le mouvement est uniformément accéléré et la vitesse initiale est nulle.', c: [R`$a_x$ est constante, donc $v_x(t)=a_xt+v_0$. Le vélo démarre, donc $v_0=0$.`, R`$v_x(6{,}0)=1{,}0\times6{,}0=6{,}0\ \text{m/s}$, soit $6{,}0\times3{,}6\approx22\ \text{km/h}$.`], g: [[2, 'J’ai justifié la primitive et la vitesse initiale', 'jus'], [1, 'La vitesse en m/s est juste', 'cal'], [1, 'La conversion est juste', 'uni']] },
+  { s: 'inv', q: '**4.** Le vélo roule ensuite à vitesse constante, avec les mêmes frottements. Que vaut la force motrice ?', h: 'Que vaut alors l’accélération ?', c: [R`Le mouvement est rectiligne uniforme, donc $\vec a=\vec 0$ et la somme des forces est nulle.`, R`Sur l’axe horizontal : $F'-f=0$, donc $F'=f=20\ \text{N}$.`, 'Il suffit d’une force motrice de **20 N** pour compenser les frottements.'], g: [[2, 'J’ai utilisé une accélération nulle, en le justifiant', 'jus'], [2, 'La valeur est juste', 'cal']] }] },
+{ id: 'bac', bac: 1, niv: 'Type bac', t: 'Un wagon sur un plan incliné', min: 35, intro: R`Pour tester un frein, on lâche sans vitesse initiale un wagonnet de masse $m=250\ \text{kg}$ sur une voie rectiligne inclinée d’un angle $\alpha=10°$. On prend $g=9{,}81\ \text{m/s}^2$. L’origine de l’axe $(Ox)$, dirigé vers le bas de la pente, est la position de départ.
+**Partie A.** Les frottements sont négligés. **Partie B.** Un frein agit.`, q: [
+  { s: 'bil', q: '**A. 1.** Faire le bilan des forces et les représenter sur un schéma, sans souci d’échelle.', h: 'Sans frottement, la réaction est perpendiculaire à la voie.', c: [R`**Système :** le wagonnet. **Référentiel :** terrestre, supposé galiléen.`, R`**Forces :** le poids $\vec P=m\vec g$, vertical vers le bas ; la réaction $\vec N$ de la voie, perpendiculaire à la voie, vers le haut.`, R`Sur le schéma, les deux vecteurs partent du centre de masse $G$ et ne sont **pas** alignés.`], g: [[1, 'Le système et le référentiel sont donnés', 'cou'], [2, 'Les deux forces sont bien orientées', 'sch']] },
+  { s: 'pro', q: R`**A. 2.** Montrer que $a_x=g\sin\alpha$, puis calculer cette valeur.`, h: R`Projette sur $(Ox)$ et sur un axe $(Oy)$ perpendiculaire à la voie.`, c: [R`**Deuxième loi de Newton :** $\vec P+\vec N=m\vec a$.`, R`Sur $(Ox)$ : $P_x=mg\sin\alpha$ et $N_x=0$, donc $mg\sin\alpha=ma_x$.`, R`La masse n’est pas nulle, donc $a_x=g\sin\alpha=9{,}81\times\sin(10°)\approx1{,}70\ \text{m/s}^2$.`], g: [[1.5, 'La loi est écrite avec des vecteurs', 'loi'], [2.5, 'La projection du poids est juste et justifiée', 'jus'], [1, 'La valeur est juste', 'cal']] },
+  { s: 'acc', q: R`**A. 3.** Établir $v_x(t)$ et $x(t)$. Calculer la vitesse après $25\ \text{m}$ de descente.`, h: R`Cherche d’abord l’instant où $x=25\ \text{m}$.`, c: [R`$a_x$ est constante, donc $v_x(t)=a_xt+C_1$. Or $v_x(0)=0$, donc $v_x(t)=a_xt$.`, R`$x(t)=\dfrac12a_xt^2+C_2$. Or $x(0)=0$, donc $x(t)=\dfrac12a_xt^2$.`, R`$x=25\ \text{m}$ pour $t=\sqrt{\dfrac{2x}{a_x}}=\sqrt{\dfrac{50}{1{,}70}}\approx5{,}4\ \text{s}$.`, R`Alors $v_x=1{,}70\times5{,}42\approx9{,}2\ \text{m/s}$, soit environ 33 km/h.`], g: [[2, 'Les deux constantes sont déterminées avec les conditions initiales', 'jus'], [1.5, 'L’instant est juste', 'cal'], [1.5, 'La vitesse est juste, avec l’unité', 'cal']] },
+  { s: 'inv', q: R`**B. 1.** Un frein est ensuite actionné : le wagonnet descend alors à vitesse constante. Calculer la valeur $f$ de la force de freinage, parallèle à la voie.`, h: 'Vitesse constante en ligne droite : que vaut la somme des forces ?', c: [R`Le mouvement est rectiligne uniforme, donc $\vec a=\vec 0$ et $\vec P+\vec N+\vec f=\vec 0$.`, R`Sur $(Ox)$ : $mg\sin\alpha-f=0$, donc $f=mg\sin\alpha=250\times9{,}81\times\sin(10°)\approx4{,}3\times10^2\ \text{N}$.`], g: [[2, 'J’ai justifié que la somme des forces est nulle', 'jus'], [2, 'La valeur est juste, avec l’unité', 'cal']] },
+  { s: 'inv', q: R`**B. 2.** On veut maintenant que le wagonnet ralentisse avec $a_x=-0{,}80\ \text{m/s}^2$. Quelle force de freinage faut-il ?`, h: R`Écris la deuxième loi de Newton avec $a_x$ négative.`, c: [R`Sur $(Ox)$ : $mg\sin\alpha-f'=ma_x$, donc $f'=m(g\sin\alpha-a_x)$.`, R`$f'=250\times(1{,}70+0{,}80)\approx6{,}3\times10^2\ \text{N}$.`, 'Il faut une force de freinage d’environ **630 N**, plus grande que celle qui maintient la vitesse constante : c’est cohérent.'], g: [[1.5, 'L’expression littérale est juste', 'loi'], [0.5, 'Le signe de l’accélération est respecté', 'cal'], [1, 'La valeur est comparée à la précédente', 'jus']] }] }
+]
+};
+
+CH.h4 = {
+slug: 'champ', court: 'le mouvement dans un champ uniforme', sur: 'sur le mouvement dans un champ uniforme', titre: 'Champ uniforme', debut: 'Commence le mouvement dans un champ uniforme', src: ['progh'], ess: 1,
+note: 'Exemples et valeurs numériques inventés pour l’appli.',
+act: { tir: 45 },
+ACT: {
+  tir() {
+    const d = act.tir, r = d * Math.PI / 180, v = 10, g = 9.81, p = v * v * Math.sin(2 * r) / g, h = (v * Math.sin(r)) ** 2 / 2 / g, X = x => 15 + x * 28, Y = y => 172 - y * 28; let s = '', fant = '';
+    const tr = a => { let q = ''; const T = 2 * v * Math.sin(a) / g; for (let i = 0; i <= 24; i++) { const t = T * i / 24; q += (i ? 'L' : 'M') + X(v * Math.cos(a) * t).toFixed(1) + ' ' + Y(v * Math.sin(a) * t - g * t * t / 2).toFixed(1); } return q; };
+    s = tr(r); fant = tr(Math.PI / 4);
+    return `<h3>Change l’angle du lancer</h3><p>La vitesse initiale vaut toujours 10 m/s. En pointillé, le lancer à 45°.</p><svg viewBox="0 0 330 190" role="img" aria-label="Trajectoire pour un angle de ${nb(d)} degrés, portée ${nb(p)} mètres"><path d="M10 172h310" stroke="var(--encre)" stroke-width="2"/><path d="${fant}" fill="none" stroke="var(--clair)" stroke-width="2" stroke-dasharray="5 4"/><path d="${s}" fill="none" stroke="var(--bleu)" stroke-width="3"/><circle cx="${X(p)}" cy="172" r="4" fill="var(--orange)"/></svg><label>Angle : <b>${nb(d)}°</b><input type="range" data-i="tir" min="10" max="85" step="5" value="${d}"></label><p>Portée : <b>${nb(p)} m</b>. Hauteur maximale : <b>${nb(h)} m</b>. ${d === 45 ? 'C’est la plus grande portée possible.' : 'L’angle ' + (90 - d) + '° donne la même portée.'}</p>`;
+  }
+},
+COMP: {
+  hor: ['Équations horaires', 1, 'Refais la démonstration de l’accélération à la position, en justifiant chaque constante.'],
+  tra: ['Trajectoire, portée et flèche', 2, 'Élimine t pour retrouver l’équation de la trajectoire.'],
+  con: ['Champ électrique d’un condensateur', 3, 'Écris E = U/d avec les unités, puis dis ce qui change si d double.'],
+  par: ['Particule chargée dans un champ', 3, 'Refais l’exemple de l’électron en faisant attention au signe de la charge.'],
+  ene: ['Énergie dans un champ uniforme', 4, 'Refais le calcul de la vitesse d’arrivée par l’énergie, sans utiliser le temps.']
+},
+LECONS: [
+{ t: 'Établir les équations horaires', min: 11, b: [
+  ['p', 'Un champ est **uniforme** quand il a la même direction, le même sens et la même valeur en tout point de la zone étudiée. Près du sol, le champ de pesanteur est considéré comme uniforme.'],
+  ['ex', R`On lance un ballon de masse $m$ depuis l’origine $O$, avec une vitesse $\vec v_0$ de valeur $v_0$ faisant un angle $\alpha$ avec l’horizontale. L’action de l’air est négligée. Établir les équations horaires.`, [
+    R`**Système :** le ballon. **Référentiel :** terrestre, supposé galiléen. **Repère :** $(O\,;\vec i\,;\vec j)$, avec $\vec j$ vertical vers le haut et $\vec v_0$ dans le plan $(xOy)$.`,
+    R`**Forces :** seulement le poids $\vec P=m\vec g$.`,
+    R`**Deuxième loi de Newton :** $m\vec g=m\vec a$, donc $\vec a=\vec g$. Coordonnées : $a_x=0$ et $a_y=-g$.`,
+    R`**Vitesse.** On cherche les primitives : $v_x=C_1$ et $v_y=-gt+C_2$. À $t=0$, $v_x=v_0\cos\alpha$ et $v_y=v_0\sin\alpha$. Donc $v_x(t)=v_0\cos\alpha$ et $v_y(t)=-gt+v_0\sin\alpha$.`,
+    R`**Position.** $x=v_0\cos\alpha\ t+C_3$ et $y=-\dfrac12gt^2+v_0\sin\alpha\ t+C_4$. À $t=0$, le ballon est en $O$, donc $C_3=C_4=0$.`,
+    R`$x(t)=v_0\cos\alpha\ t$ et $y(t)=-\dfrac12gt^2+v_0\sin\alpha\ t$.`]],
+  ['p', R`**Pourquoi le mouvement est plan.** Si l’on ajoute un troisième axe $(Oz)$, on a $a_z=0$, puis $v_z=0$ car $\vec v_0$ n’a pas de coordonnée sur cet axe, donc $z(t)=0$. Le mouvement reste dans le plan qui contient $\vec v_0$ et $\vec g$.`],
+  ['tab', 'Deux mouvements en un', [['Sur l’horizontale', 'Aucune force : vitesse constante'], ['Sur la verticale', 'Le poids : mouvement uniformément accéléré']]],
+  ['piege', R`Écris $a_y=-g$ si l’axe est vers le **haut**. Si l’axe est vers le bas, $a_y=+g$. Le choix de l’axe décide du signe.`]],
+  k: { q: 'Sans action de l’air, quelle coordonnée de la vitesse reste constante ?', o: ['La coordonnée horizontale', 'La coordonnée verticale', 'Les deux'], e: R`$a_x=0$, donc $v_x$ est constante. $v_y$ diminue régulièrement.` } },
+{ t: 'Trajectoire, portée et flèche', min: 10, b: [
+  ['meth', 'obtenir l’équation de la trajectoire', R`On élimine $t$. De $x=v_0\cos\alpha\ t$, on tire $t=\dfrac{x}{v_0\cos\alpha}$ (avec $\cos\alpha\neq0$), puis on remplace dans $y(t)$.`],
+  ['th', 'Équation de la trajectoire', R`$y(x)=-\dfrac{g}{2v_0^2\cos^2\alpha}\,x^2+x\tan\alpha$
+C’est une **parabole** (un arc de parabole).`],
+  ['act', 'tir'],
+  ['tab', 'Deux points à savoir trouver', [['Le sommet', R`La vitesse y est horizontale : on résout $v_y(t)=0$`], ['Le point de chute', R`On résout $y(t)=0$ avec $t>0$, si le sol est à la hauteur du départ`]]],
+  ['ex', R`Un ballon part du sol avec $v_0=10\ \text{m/s}$ et $\alpha=45°$. Calculer sa hauteur maximale. On prend $g=9{,}81\ \text{m/s}^2$.`, [R`Au sommet, $v_y=0$ : $t_S=\dfrac{v_0\sin\alpha}{g}=\dfrac{10\times\sin45°}{9{,}81}\approx0{,}72\ \text{s}$.`, R`$y(t_S)=-\dfrac12gt_S^2+v_0\sin\alpha\ t_S=\dfrac{(v_0\sin\alpha)^2}{2g}\approx2{,}5\ \text{m}$.`, 'Le ballon monte à **2,5 m** environ.']],
+  ['piege', 'Au sommet, la vitesse n’est pas nulle : seule sa coordonnée verticale l’est.']],
+  k: { q: 'Comment trouver le sommet de la trajectoire ?', o: [R`Résoudre $v_y(t)=0$`, R`Résoudre $x(t)=0$`, R`Résoudre $v_x(t)=0$`], e: R`Le ballon cesse de monter quand $v_y=0$.` } },
+{ t: 'Une particule chargée dans un condensateur', min: 11, b: [
+  ['p', 'Deux plaques métalliques parallèles, soumises à une tension, forment un condensateur plan. Entre elles, le champ électrique est uniforme.'],
+  ['th', 'Champ électrique entre les plaques', R`$E=\dfrac{U}{d}$, avec $U$ la valeur de la tension en volts, $d$ la distance entre les plaques en mètres et $E$ en V/m. Le champ $\vec E$ est perpendiculaire aux plaques, dirigé de la plaque positive vers la plaque négative.`],
+  ['p', R`Le champ est plus intense si l’on augmente la tension ou si l’on rapproche les plaques.`],
+  ['th', 'Force électrique', R`$\vec F=q\vec E$. Si $q>0$, la force a le sens de $\vec E$. Si $q<0$, elle a le sens **contraire**.`],
+  ['ex', R`Un électron entre en $O$ dans un condensateur avec une vitesse $\vec v_0=v_0\,\vec i$, parallèle aux plaques. Le champ est $\vec E=-E\,\vec j$. Établir l’équation de sa trajectoire. Son poids est négligeable devant la force électrique.`, [
+    R`**Système :** l’électron, de masse $m$ et de charge $-e$. **Référentiel :** terrestre, supposé galiléen.`,
+    R`**Force :** $\vec F=-e\vec E=eE\,\vec j$, vers le haut.`,
+    R`**Deuxième loi de Newton :** $m\vec a=eE\,\vec j$, donc $a_x=0$ et $a_y=\dfrac{eE}{m}$.`,
+    R`Avec $v_x(0)=v_0$ et $v_y(0)=0$ : $v_x=v_0$ et $v_y=\dfrac{eE}{m}t$. L’électron part de $O$, donc $x=v_0t$ et $y=\dfrac{eE}{2m}t^2$.`,
+    R`$t=\dfrac{x}{v_0}$, d’où $y(x)=\dfrac{eE}{2mv_0^2}\,x^2$ : c’est un arc de parabole, dévié vers la plaque positive.`]],
+  ['piege', R`N’oublie pas de convertir la distance en mètres : $d=2{,}0\ \text{cm}=0{,}020\ \text{m}$.`]],
+  k: { q: 'Un électron passe entre deux plaques. Vers laquelle est-il dévié ?', o: ['La plaque positive', 'La plaque négative', 'Aucune'], e: 'Sa charge est négative : il est attiré par la plaque positive.' } },
+{ t: 'Raisonner avec l’énergie', min: 9, b: [
+  ['p', 'Si l’on cherche une **vitesse** et non un instant, l’énergie est souvent plus rapide.'],
+  ['tab', 'Les énergies utiles', [['Cinétique', R`$E_c=\dfrac12mv^2$`], ['Potentielle de pesanteur', R`$E_{pp}=mgy$, avec $(Oy)$ vers le haut`], ['Mécanique', R`$E_m=E_c+E_{pp}$`]]],
+  ['th', 'Conservation de l’énergie mécanique', R`Si seul le poids travaille (pas de frottement), l’énergie mécanique est constante.`],
+  ['th', 'Théorème de l’énergie cinétique', R`Entre deux points $A$ et $B$, $\dfrac12mv_B^2-\dfrac12mv_A^2=\sum W_{AB}(\vec F)$. Pour une force constante, $W_{AB}(\vec F)=\vec F\cdot\overrightarrow{AB}$.`],
+  ['ex', R`Un proton, de charge $e$ et de masse $m$, part sans vitesse de la plaque positive. Quelle est sa vitesse quand il atteint la plaque négative, sous une tension $U$ ?`, [R`Seule la force électrique $\vec F=e\vec E$ est prise en compte. Elle est constante, de même sens que le déplacement, sur la distance $d$.`, R`Son travail vaut $W=eE\times d=e\times\dfrac Ud\times d=eU$.`, R`Théorème de l’énergie cinétique : $\dfrac12mv^2-0=eU$, donc $v=\sqrt{\dfrac{2eU}{m}}$.`, 'La vitesse ne dépend pas de la distance entre les plaques.']],
+  ['piege', 'Une balle lâchée et une balle lancée horizontalement de la même hauteur touchent le sol au même instant, mais pas avec la même vitesse.']],
+  k: { q: 'Sans frottement, pendant la montée d’un ballon…', o: ['l’énergie cinétique diminue et l’énergie potentielle augmente', 'l’énergie mécanique diminue', 'les deux énergies augmentent'], e: 'L’énergie passe d’une forme à l’autre. Leur somme reste constante.' } }
+],
+QUESTIONS: [
+  ['hor', 'jus', 'Un ballon n’est soumis qu’à son poids. Son accélération est…', [R`$\vec g$, pendant tout le mouvement`, R`$\vec g$ en descente et nulle au sommet`, 'dirigée vers l’avant', 'dépendante de sa masse'], R`$m\vec a=m\vec g$ : l’accélération est la même à la montée, au sommet et à la descente.`],
+  ['hor', 'cal', R`$(Oy)$ est vertical vers le haut. Quelle est la coordonnée $v_y(t)$ ?`, [R`$-gt+v_0\sin\alpha$`, R`$gt+v_0\sin\alpha$`, R`$-gt+v_0\cos\alpha$`, R`$-\dfrac12gt^2$`], R`On cherche une primitive de $a_y=-g$, avec $v_y(0)=v_0\sin\alpha$.`],
+  ['hor', 'jus', 'À quoi servent les conditions initiales ?', ['À trouver les constantes des primitives', 'À choisir le référentiel', 'À calculer la masse', 'À supprimer le poids'], 'Chaque primitive fait apparaître une constante, fixée par la vitesse ou la position à l’instant initial.'],
+  ['hor', 'cal', R`Une bille est lancée horizontalement à $3{,}0\ \text{m/s}$. Quelle distance horizontale parcourt-elle en $0{,}50\ \text{s}$ ?`, [R`$1{,}5\ \text{m}$`, R`$1{,}2\ \text{m}$`, R`$6{,}0\ \text{m}$`, R`$4{,}9\ \text{m}$`], R`$x=v_0t=3{,}0\times0{,}50=1{,}5\ \text{m}$. $1{,}2\ \text{m}$ est la hauteur de chute.`],
+  ['tra', 'cou', 'Dans un champ de pesanteur uniforme, sans air, la trajectoire d’un objet lancé en biais est…', ['un arc de parabole', 'un arc de cercle', 'une droite', 'une ellipse'], R`$y$ s’exprime comme un polynôme du second degré en $x$.`],
+  ['tra', 'jus', 'Au sommet de la trajectoire, la vitesse est…', ['horizontale', 'nulle', 'verticale', 'maximale'], R`$v_y=0$, mais $v_x=v_0\cos\alpha$ reste constante.`],
+  ['tra', 'jus', R`Pour une vitesse initiale donnée et un sol horizontal, quel angle donne la plus grande portée ?`, [R`$45°$`, R`$90°$`, R`$30°$`, R`$60°$`], R`La portée vaut $\dfrac{v_0^2\sin(2\alpha)}{g}$ : elle est maximale pour $2\alpha=90°$.`],
+  ['tra', 'cal', 'Comment obtenir l’équation de la trajectoire ?', ['En éliminant t entre x(t) et y(t)', 'En dérivant y(t)', 'En posant t = 0', 'En ajoutant x(t) et y(t)'], R`On tire $t$ de $x(t)$ et on le remplace dans $y(t)$.`],
+  ['con', 'cal', R`$U=1000\ \text{V}$ et $d=5{,}0\ \text{cm}$. Quelle est la valeur du champ ?`, [R`$2{,}0\times10^4\ \text{V/m}$`, R`$200\ \text{V/m}$`, R`$5000\ \text{V/m}$`, R`$50\ \text{V/m}$`], R`$E=\dfrac Ud=\dfrac{1000}{0{,}050}=2{,}0\times10^4\ \text{V/m}$. Il faut convertir les centimètres.`],
+  ['con', 'loi', 'On double la distance entre les plaques, sans changer la tension. Le champ…', ['est divisé par deux', 'double', 'ne change pas', 'est divisé par quatre'], R`$E=\dfrac Ud$ : il est inversement proportionnel à $d$.`],
+  ['con', 'cou', 'Le champ électrique entre les plaques est dirigé…', ['de la plaque positive vers la plaque négative', 'de la plaque négative vers la plaque positive', 'parallèlement aux plaques', 'au hasard'], 'Il indique le sens de la force subie par une charge positive.'],
+  ['par', 'loi', 'La force électrique sur un électron est…', [R`de sens contraire à $\vec E$`, R`de même sens que $\vec E$`, R`perpendiculaire à $\vec E$`, 'nulle'], R`$\vec F=q\vec E$ avec $q=-e<0$.`],
+  ['par', 'jus', 'Pourquoi néglige-t-on souvent le poids d’un électron dans un condensateur ?', ['Il est très petit devant la force électrique', 'L’électron n’a pas de masse', 'Le champ annule la gravité', 'Le poids est horizontal'], 'On peut le vérifier en calculant le rapport des deux forces.'],
+  ['par', 'jus', 'Une particule entre parallèlement aux plaques. Entre les plaques, sa vitesse parallèle aux plaques…', ['reste constante', 'augmente', 'diminue', 's’annule'], 'La force est perpendiculaire aux plaques : aucune accélération parallèle à celles-ci.'],
+  ['ene', 'loi', 'Quand l’énergie mécanique se conserve-t-elle ?', ['Quand seul le poids travaille', 'Toujours', 'Quand la vitesse est constante', 'Quand il y a des frottements'], 'Les frottements font diminuer l’énergie mécanique.'],
+  ['ene', 'cal', R`On lâche une pierre d’une hauteur de $5{,}0\ \text{m}$. À quelle vitesse touche-t-elle le sol ? On prend $g=9{,}8\ \text{m/s}^2$.`, [R`Environ $9{,}9\ \text{m/s}$`, R`Environ $98\ \text{m/s}$`, R`Environ $49\ \text{m/s}$`, R`Environ $7{,}0\ \text{m/s}$`], R`$mgh=\dfrac12mv^2$, donc $v=\sqrt{2gh}=\sqrt{98}\approx9{,}9\ \text{m/s}$.`],
+  ['ene', 'cal', R`On multiplie par $4$ la tension qui accélère une particule partie sans vitesse. Sa vitesse finale est…`, ['multipliée par 2', 'multipliée par 4', 'multipliée par 16', 'inchangée'], R`$v=\sqrt{\dfrac{2qU}{m}}$ : elle est proportionnelle à $\sqrt U$.`],
+  ['ene', 'uni', 'Pour obtenir une énergie en joules, la masse doit être en…', ['kilogrammes', 'grammes', 'tonnes', 'newtons'], R`$1\ \text{J}=1\ \text{kg}\cdot\text{m}^2\text{/s}^2$.`]
+],
+OFFICIELS: [off('g1', 'Exercice B, moteur ionique : force électrique et théorème de l’énergie cinétique')],
+EXOS: [
+{ id: 'bases', niv: 'Les bases', t: 'Un colis largué par un drone', min: 30, intro: R`Un drone vole horizontalement à $v_0=8{,}0\ \text{m/s}$, à une hauteur $h=20\ \text{m}$ au-dessus d’un sol plat. À $t=0$, il lâche un colis de masse $m$. L’action de l’air est négligée et $g=9{,}81\ \text{m/s}^2$. Le repère $(O\,;\vec i\,;\vec j)$ a son origine au sol, à la verticale du point de largage ; $\vec i$ a le sens de $\vec v_0$ et $\vec j$ est vertical vers le haut.`, q: [
+  { s: 'hor', q: '**1.** Établir les coordonnées du vecteur accélération du colis.', h: 'Une seule force agit.', c: [R`**Système :** le colis. **Référentiel :** terrestre, supposé galiléen. **Force :** le poids $\vec P=m\vec g$.`, R`**Deuxième loi de Newton :** $m\vec g=m\vec a$, donc $\vec a=\vec g$.`, R`L’axe $(Oy)$ est vers le haut : $a_x=0$ et $a_y=-g$.`], g: [[2, 'Système, référentiel et force sont donnés', 'cou'], [2, 'La deuxième loi de Newton est écrite', 'loi'], [1, 'Le signe de la coordonnée verticale est juste', 'jus']] },
+  { s: 'hor', q: '**2.** Établir les équations horaires de la position.', h: 'Au départ, le colis a la vitesse du drone et se trouve à la hauteur h.', c: [R`À $t=0$ : $v_x=v_0$ et $v_y=0$, car le colis a la vitesse du drone. Donc $v_x(t)=v_0$ et $v_y(t)=-gt$.`, R`À $t=0$ : $x=0$ et $y=h$. Donc $x(t)=v_0t$ et $y(t)=-\dfrac12gt^2+h$.`], g: [[3, 'Les vitesses sont justes, avec les conditions initiales', 'jus'], [3, 'Les positions sont justes, avec la hauteur h', 'cal']] },
+  { s: 'tra', q: '**3.** Calculer la durée de la chute, puis la distance horizontale parcourue.', h: R`Au sol, $y=0$.`, c: [R`Le colis touche le sol quand $y(t)=0$ : $\dfrac12gt^2=h$. Comme $t>0$, $t=\sqrt{\dfrac{2h}{g}}=\sqrt{\dfrac{40}{9{,}81}}\approx2{,}0\ \text{s}$.`, R`$x=v_0t=8{,}0\times2{,}02\approx16\ \text{m}$.`, 'Il faut lâcher le colis environ **16 m** avant la cible.'], g: [[2, 'La durée est juste et la solution positive est choisie', 'cal'], [2, 'La distance est juste, avec l’unité', 'cal']] },
+  { s: 'ene', q: '**4.** Calculer la vitesse du colis juste avant l’impact, par une méthode énergétique.', h: 'L’énergie mécanique se conserve.', c: [R`Seul le poids travaille, donc l’énergie mécanique est constante : $\dfrac12mv_0^2+mgh=\dfrac12mv^2+0$.`, R`$v=\sqrt{v_0^2+2gh}=\sqrt{8{,}0^2+2\times9{,}81\times20}\approx21\ \text{m/s}$.`, 'Le colis arrive au sol à environ **21 m/s**, soit 76 km/h : un parachute serait utile.'], g: [[1, 'J’ai justifié la conservation de l’énergie mécanique', 'jus'], [2, 'L’égalité contient l’énergie cinétique initiale', 'loi'], [2, 'La vitesse est juste', 'cal']] }] },
+{ id: 'bac', bac: 1, niv: 'Type bac', t: 'Un canon à électrons', min: 40, intro: R`Un canon à électrons sert à dévier un faisceau.
+**Partie A : accélération.** Les électrons partent sans vitesse initiale d’une plaque et sont accélérés par une tension $U_1=2{,}0\times10^3\ \text{V}$.
+**Partie B : déviation.** Ils entrent ensuite en $O$ entre deux plaques horizontales, de longueur $L=6{,}0\ \text{cm}$, distantes de $d=2{,}0\ \text{cm}$, avec une vitesse horizontale $\vec v_0=v_0\,\vec i$. La tension entre elles est $U_2=100\ \text{V}$ et le champ est $\vec E=-E\,\vec j$, avec $\vec j$ vers le haut.
+Données : $e=1{,}60\times10^{-19}\ \text{C}$ ; masse de l’électron $m=9{,}11\times10^{-31}\ \text{kg}$ ; $g=9{,}81\ \text{m/s}^2$.`, q: [
+  { s: 'ene', q: R`**A.** Montrer que la vitesse des électrons à la fin de l’accélération est $v_0=\sqrt{\dfrac{2eU_1}{m}}$, puis la calculer.`, h: 'Applique le théorème de l’énergie cinétique.', c: [R`**Système :** un électron. **Référentiel :** terrestre, supposé galiléen. Le travail de la force électrique, dans le sens du mouvement, vaut $W=eU_1$.`, R`Théorème de l’énergie cinétique, avec une vitesse initiale nulle : $\dfrac12mv_0^2-0=eU_1$, d’où $v_0=\sqrt{\dfrac{2eU_1}{m}}$.`, R`$v_0=\sqrt{\dfrac{2\times1{,}60\times10^{-19}\times2{,}0\times10^3}{9{,}11\times10^{-31}}}\approx2{,}7\times10^7\ \text{m/s}$.`], g: [[2, 'Le théorème est nommé et écrit', 'loi'], [1, 'La vitesse initiale nulle est utilisée', 'jus'], [2, 'La valeur est juste, avec l’unité', 'cal']] },
+  { s: 'con', q: R`**B. 1.** Calculer la valeur du champ $E$, puis montrer que le poids de l’électron est négligeable devant la force électrique.`, h: R`Compare $eE$ et $mg$.`, c: [R`$E=\dfrac{U_2}{d}=\dfrac{100}{0{,}020}=5{,}0\times10^3\ \text{V/m}$.`, R`$F=eE=1{,}60\times10^{-19}\times5{,}0\times10^3=8{,}0\times10^{-16}\ \text{N}$ et $P=mg\approx8{,}9\times10^{-30}\ \text{N}$.`, R`$\dfrac FP\approx9\times10^{13}$ : le poids est négligeable.`], g: [[1.5, 'Le champ est juste, avec d en mètres', 'uni'], [1.5, 'Les deux forces sont calculées et comparées', 'jus']] },
+  { s: 'par', q: '**B. 2.** Établir les équations horaires du mouvement entre les plaques.', h: R`Attention au signe : $q=-e$.`, c: [R`**Deuxième loi de Newton :** $m\vec a=-e\vec E=eE\,\vec j$, donc $a_x=0$ et $a_y=\dfrac{eE}{m}$.`, R`À $t=0$, $v_x=v_0$ et $v_y=0$, donc $v_x(t)=v_0$ et $v_y(t)=\dfrac{eE}{m}t$.`, R`À $t=0$, l’électron est en $O$, donc $x(t)=v_0t$ et $y(t)=\dfrac{eE}{2m}t^2$.`], g: [[2, 'L’accélération est juste, avec le bon signe', 'loi'], [2, 'Les conditions initiales sont écrites', 'jus'], [1, 'Les équations horaires sont justes', 'cal']] },
+  { s: 'tra', q: R`**B. 3.** En déduire l’équation de la trajectoire, puis montrer qu’elle peut s’écrire $y(x)=\dfrac{E}{4U_1}\,x^2$.`, h: R`Remplace $v_0^2$ par l’expression trouvée dans la partie A.`, c: [R`$t=\dfrac{x}{v_0}$, donc $y(x)=\dfrac{eE}{2mv_0^2}\,x^2$ : c’est un arc de parabole.`, R`Or $mv_0^2=2eU_1$, donc $y(x)=\dfrac{eE}{4eU_1}x^2=\dfrac{E}{4U_1}x^2$.`, 'La trajectoire ne dépend ni de la masse ni de la charge.'], g: [[2, 'J’ai éliminé le temps', 'cal'], [2, 'J’ai utilisé le résultat de la partie A', 'jus']] },
+  { s: 'tra', q: '**B. 4.** Les électrons touchent-ils une plaque ? Ils entrent à égale distance des deux plaques.', h: R`Calcule $y(L)$ et compare avec $\dfrac d2$.`, c: [R`À la sortie, $x=L=0{,}060\ \text{m}$ : $y(L)=\dfrac{5{,}0\times10^3}{4\times2{,}0\times10^3}\times0{,}060^2=2{,}25\times10^{-3}\ \text{m}\approx2{,}3\ \text{mm}$.`, R`Les plaques sont à $\dfrac d2=10\ \text{mm}$ du point d’entrée. Comme $2{,}3<10$, les électrons **sortent sans toucher de plaque**.`], g: [[2, 'La déviation est juste, avec l’unité', 'cal'], [1, 'La comparaison est faite avec la moitié de d', 'jus']] }] }
+]
+};
+
+CH.h5 = {
+slug: 'kepler', court: 'les satellites', sur: 'sur les satellites', debut: 'Commence les satellites et les lois de Kepler', src: ['progh'], ess: 2,
+note: 'Exemples rédigés pour l’appli. Valeurs utilisées : G = 6,67 × 10⁻¹¹ N·m²·kg⁻², masse de la Terre 5,97 × 10²⁴ kg, rayon de la Terre 6,37 × 10⁶ m.',
+act: { alt: 5 },
+ACT: {
+  orbite() {
+    const h = act.alt * 1000, r = 6370 + h, GM = 6.67e-11 * 5.97e24, v = Math.sqrt(GM / (r * 1e3)) / 1e3, T = 2 * Math.PI * r / v / 3600, e = 88 / 42370, R = 6370 * e, q = r * e, a = -.9;
+    return `<h3>Éloigne le satellite</h3><svg viewBox="0 0 330 190" role="img" aria-label="Orbite à ${nb(h, 0)} kilomètres d’altitude"><circle cx="165" cy="95" r="${88}" fill="none" stroke="var(--clair)" stroke-dasharray="4 5"/><circle cx="165" cy="95" r="${R}" fill="var(--bleu)"/><circle cx="165" cy="95" r="${q}" fill="none" stroke="var(--encre)" stroke-width="2"/><circle cx="${165 + q * Math.cos(a)}" cy="${95 + q * Math.sin(a)}" r="5" fill="var(--orange)"/></svg><label>Altitude : <b>${nb(h, 0)} km</b><input type="range" data-i="alt" min="0.4" max="35.8" step="0.2" value="${act.alt}"></label><p>Vitesse : <b>${nb(v)} km/s</b>. Période : <b>${nb(T)} h</b>. ${act.alt > 35.7 ? 'Une période d’environ un jour : c’est l’altitude géostationnaire.' : 'Plus il est haut, plus il est lent.'}</p>`;
+  }
+},
+COMP: {
+  gra: ['Force de gravitation et accélération', 1, 'Écris la force avec le vecteur unitaire et vérifie son sens.'],
+  vit: ['Vitesse d’un satellite', 1, 'Refais la démonstration de la vitesse en partant du repère de Frenet.'],
+  per: ['Période et troisième loi de Kepler', 2, 'Démontre la troisième loi à partir de la vitesse.'],
+  loi: ['Les trois lois de Kepler', 3, 'Énonce les trois lois et dessine les aires de la deuxième.'],
+  geo: ['Satellite géostationnaire et masse d’un astre', 4, 'Récite les trois conditions d’un satellite géostationnaire.']
+},
+LECONS: [
+{ t: 'La vitesse d’un satellite', min: 11, b: [
+  ['th', 'Force de gravitation', R`Un astre de masse $M$ attire un satellite de masse $m$, situé à la distance $r$ de son centre, avec la force $\vec F=G\dfrac{mM}{r^2}\,\vec u_N$, où $\vec u_N$ est dirigé du satellite vers le centre de l’astre.`],
+  ['p', R`**Attention à $r$.** C’est la distance au **centre**, pas l’altitude : $r=R+h$, avec $R$ le rayon de l’astre et $h$ l’altitude.`],
+  ['ex', R`Un satellite de masse $m$ est en orbite circulaire de rayon $r$ autour de la Terre, de masse $M_T$. Montrer que son mouvement est uniforme et exprimer sa vitesse.`, [
+    R`**Système :** le satellite. **Référentiel :** géocentrique, supposé galiléen. **Force :** l’attraction de la Terre, $\vec F=G\dfrac{mM_T}{r^2}\,\vec u_N$.`,
+    R`**Deuxième loi de Newton :** $m\vec a=G\dfrac{mM_T}{r^2}\,\vec u_N$, donc $\vec a=\dfrac{GM_T}{r^2}\,\vec u_N$. L’accélération est dirigée vers le centre de la Terre.`,
+    R`**Repère de Frenet :** sur un cercle, $\vec a=\dfrac{\mathrm dv}{\mathrm dt}\,\vec u_T+\dfrac{v^2}{r}\,\vec u_N$.`,
+    R`On identifie : $\dfrac{\mathrm dv}{\mathrm dt}=0$, donc $v$ est constante et le mouvement est **uniforme**.`,
+    R`Et $\dfrac{v^2}{r}=\dfrac{GM_T}{r^2}$, donc $v=\sqrt{\dfrac{GM_T}{r}}$.`]],
+  ['p', 'La vitesse ne dépend pas de la masse du satellite. Elle diminue quand on s’éloigne.'],
+  ['act', 'orbite'],
+  ['piege', 'Un satellite ne « flotte » pas faute de gravité. Il tombe sans cesse vers la Terre, mais sa vitesse le fait passer à côté.']],
+  k: { q: R`Un satellite est à l’altitude $h$. Quelle distance met-on dans la formule ?`, o: [R`$R_T+h$`, R`$h$`, R`$R_T$`], e: 'La formule utilise la distance entre les centres.' } },
+{ t: 'La période et la troisième loi de Kepler', min: 10, b: [
+  ['def', 'Période de révolution', R`Durée $T$ d’un tour complet autour de l’astre.`],
+  ['ex', 'Établir la troisième loi de Kepler dans le cas d’une orbite circulaire.', [
+    R`Le mouvement est circulaire uniforme : en une période, le satellite parcourt $2\pi r$, donc $T=\dfrac{2\pi r}{v}$.`,
+    R`On remplace $v=\sqrt{\dfrac{GM}{r}}$ : $T=2\pi r\sqrt{\dfrac{r}{GM}}=2\pi\sqrt{\dfrac{r^3}{GM}}$.`,
+    R`On élève au carré : $T^2=\dfrac{4\pi^2r^3}{GM}$, donc $\dfrac{T^2}{r^3}=\dfrac{4\pi^2}{GM}$.`,
+    R`Ce quotient ne dépend que de l’astre central : il est le **même pour tous ses satellites**.`]],
+  ['ex', R`Calculer la vitesse et la période d’un satellite à $400\ \text{km}$ d’altitude.`, [R`$r=R_T+h=6{,}37\times10^6+0{,}400\times10^6=6{,}77\times10^6\ \text{m}$.`, R`$v=\sqrt{\dfrac{GM_T}{r}}=\sqrt{\dfrac{6{,}67\times10^{-11}\times5{,}97\times10^{24}}{6{,}77\times10^6}}\approx7{,}67\times10^3\ \text{m/s}$.`, R`$T=\dfrac{2\pi r}{v}=\dfrac{2\pi\times6{,}77\times10^6}{7{,}67\times10^3}\approx5{,}55\times10^3\ \text{s}$, soit environ 92 min.`]],
+  ['piege', R`Dans les formules, $r$ est en **mètres** et $T$ en **secondes**. Convertis avant de calculer.`]],
+  k: { q: R`Que vaut $\dfrac{T^2}{r^3}$ pour deux satellites de la même planète ?`, o: ['La même valeur', 'Une valeur plus grande pour le plus lourd', 'Une valeur plus grande pour le plus lointain'], e: R`Il vaut $\dfrac{4\pi^2}{GM}$, où $M$ est la masse de la planète.` } },
+{ t: 'Les trois lois de Kepler', min: 9, b: [
+  ['th', 'Première loi : les orbites', 'Dans le référentiel héliocentrique, une planète décrit une ellipse dont le Soleil occupe un foyer.'],
+  ['th', 'Deuxième loi : les aires', 'Le segment qui relie le Soleil à la planète balaie des aires égales pendant des durées égales.'],
+  ['p', 'Conséquence : la planète va **plus vite quand elle est plus près** du Soleil, et plus lentement quand elle en est loin.'],
+  ['th', 'Troisième loi : les périodes', R`$\dfrac{T^2}{a^3}$ a la même valeur pour toutes les planètes du système solaire, où $a$ est le demi-grand axe de l’ellipse.`],
+  ['p', R`Un cercle est une ellipse particulière dont les deux foyers sont confondus avec le centre : $a$ est alors le rayon $r$. Ces lois valent aussi pour les satellites d’une planète.`],
+  ['ex', R`La distance Soleil-Jupiter vaut $5{,}2$ fois la distance Soleil-Terre. Calculer la période de Jupiter en années.`, [R`Troisième loi de Kepler : $\dfrac{T_J^2}{a_J^3}=\dfrac{T_T^2}{a_T^3}$.`, R`$T_J=T_T\sqrt{\left(\dfrac{a_J}{a_T}\right)^3}=1\times\sqrt{5{,}2^3}\approx11{,}9$ ans.`, 'Jupiter fait le tour du Soleil en près de **12 ans**.']],
+  ['piege', 'Le Soleil n’est pas au centre de l’ellipse : il est à l’un des deux foyers.']],
+  k: { q: 'Où une planète va-t-elle le plus vite ?', o: ['Au plus près du Soleil', 'Au plus loin du Soleil', 'Sa vitesse est toujours constante'], e: 'Pour balayer la même aire avec un segment plus court, elle doit parcourir un arc plus long.' } },
+{ t: 'Satellite géostationnaire et masse d’un astre', min: 9, b: [
+  ['def', 'Satellite géostationnaire', 'Satellite qui reste immobile au-dessus d’un même point de la Terre.'],
+  ['tab', 'Trois conditions', [['Le plan', 'Son orbite est dans le plan de l’équateur'], ['Le sens', 'Il tourne dans le même sens que la Terre'], ['La période', 'Elle est égale à la période de rotation de la Terre, 23 h 56 min']]],
+  ['ex', 'Calculer son altitude.', [R`$T=23\ \text{h}\ 56\ \text{min}=86\,160\ \text{s}$.`, R`$T^2=\dfrac{4\pi^2r^3}{GM_T}$, donc $r=\left(\dfrac{GM_T\,T^2}{4\pi^2}\right)^{1/3}\approx4{,}22\times10^7\ \text{m}$.`, R`$h=r-R_T=4{,}22\times10^7-0{,}637\times10^7\approx3{,}58\times10^7\ \text{m}$, soit environ **36 000 km**.`]],
+  ['meth', 'peser une planète', R`On observe un de ses satellites : on mesure $r$ et $T$. Alors $M=\dfrac{4\pi^2r^3}{GT^2}$. La masse trouvée est celle de l’astre **central**, pas celle du satellite.`],
+  ['piege', 'Un satellite ne peut pas être géostationnaire au-dessus de Paris : son orbite doit être autour du centre de la Terre et au-dessus de l’équateur.']],
+  k: { q: 'Que faut-il connaître pour calculer la masse de Jupiter ?', o: ['Le rayon de l’orbite et la période d’une de ses lunes', 'La masse d’une de ses lunes', 'La couleur de Jupiter'], e: 'La masse de la lune se simplifie dans la deuxième loi de Newton.' } }
+],
+QUESTIONS: [
+  ['gra', 'loi', 'Quelle est la valeur de la force de gravitation ?', [R`$G\dfrac{mM}{r^2}$`, R`$G\dfrac{mM}{r}$`, R`$G\dfrac{m+M}{r^2}$`, R`$\dfrac{mM}{Gr^2}$`], 'Elle est proportionnelle aux deux masses et inversement proportionnelle au carré de la distance.'],
+  ['gra', 'cal', 'On double la distance entre deux astres. La force de gravitation est…', ['divisée par 4', 'divisée par 2', 'multipliée par 4', 'inchangée'], 'Elle dépend du carré de la distance.'],
+  ['gra', 'jus', 'L’accélération d’un satellite en orbite circulaire est dirigée…', ['vers le centre de l’astre', 'dans le sens du mouvement', 'vers l’extérieur', 'elle est nulle'], 'Elle a la direction et le sens de la seule force qui s’exerce sur lui.'],
+  ['gra', 'cou', 'Dans quel référentiel étudie-t-on un satellite de la Terre ?', ['Géocentrique', 'Terrestre', 'Héliocentrique', 'Celui du satellite'], 'Il a pour origine le centre de la Terre et est supposé galiléen.'],
+  ['vit', 'loi', 'Quelle est la vitesse d’un satellite en orbite circulaire ?', [R`$\sqrt{\dfrac{GM}{r}}$`, R`$\sqrt{\dfrac{Gm}{r}}$`, R`$\dfrac{GM}{r}$`, R`$\sqrt{GMr}$`], R`$M$ est la masse de l’astre attracteur. La masse $m$ du satellite se simplifie.`],
+  ['vit', 'jus', 'Deux satellites de masses différentes sont sur la même orbite. Le plus lourd va…', ['à la même vitesse', 'plus vite', 'moins vite', 'deux fois plus vite'], 'La vitesse ne dépend pas de la masse du satellite.'],
+  ['vit', 'jus', 'Comment montre-t-on que le mouvement circulaire d’un satellite est uniforme ?', [R`La coordonnée tangentielle de l’accélération est nulle, donc $\dfrac{\mathrm dv}{\mathrm dt}=0$`, 'Sa masse est constante', 'Son accélération est nulle', 'Il n’y a pas de force'], R`L’accélération est portée par $\vec u_N$ seulement.`],
+  ['vit', 'uni', R`Un satellite est à $600\ \text{km}$ d’altitude ; $R_T=6{,}37\times10^6\ \text{m}$. Quel est le rayon de son orbite ?`, [R`$6{,}97\times10^6\ \text{m}$`, R`$6{,}00\times10^5\ \text{m}$`, R`$1{,}24\times10^7\ \text{m}$`, R`$6{,}37\times10^6\ \text{m}$`], R`$r=R_T+h=6{,}37\times10^6+0{,}60\times10^6\ \text{m}$.`],
+  ['per', 'loi', 'Quelle est la relation entre période et vitesse sur une orbite circulaire ?', [R`$T=\dfrac{2\pi r}{v}$`, R`$T=\dfrac{v}{2\pi r}$`, R`$T=\dfrac{r}{v}$`, R`$T=2\pi rv$`], 'En une période, le satellite parcourt la circonférence.'],
+  ['per', 'cal', 'On multiplie par 4 le rayon de l’orbite. La période est…', ['multipliée par 8', 'multipliée par 4', 'multipliée par 16', 'multipliée par 64'], R`$T^2$ est proportionnel à $r^3$ : $T$ est multipliée par $\sqrt{4^3}=8$.`],
+  ['per', 'cou', R`De quoi dépend le quotient $\dfrac{T^2}{r^3}$ ?`, ['De la masse de l’astre central', 'De la masse du satellite', 'De l’altitude', 'De la vitesse initiale'], R`Il vaut $\dfrac{4\pi^2}{GM}$.`],
+  ['loi', 'cou', 'Quelle est la forme de l’orbite d’une planète, selon la première loi de Kepler ?', ['Une ellipse dont le Soleil est un foyer', 'Un cercle dont le Soleil est le centre', 'Une ellipse dont le Soleil est le centre', 'Une parabole'], 'Le cercle est un cas particulier d’ellipse.'],
+  ['loi', 'jus', 'Que dit la deuxième loi de Kepler ?', ['Des aires égales sont balayées en des durées égales', 'La vitesse est constante', 'Les périodes sont égales', 'Les orbites sont dans le même plan'], 'La vitesse varie donc sur une ellipse.'],
+  ['loi', 'cal', R`Une planète imaginaire est $4$ fois plus loin du Soleil que la Terre. Sa période est de…`, ['8 ans', '4 ans', '16 ans', '64 ans'], R`$T=\sqrt{4^3}=8$ ans, avec la Terre comme référence.`],
+  ['geo', 'cou', 'Quelle est la période d’un satellite géostationnaire ?', ['Environ 24 h, la période de rotation de la Terre', '12 h', '92 min', '27 jours'], 'Il doit tourner au même rythme que la Terre.'],
+  ['geo', 'jus', 'Où se trouve l’orbite d’un satellite géostationnaire ?', ['Dans le plan de l’équateur', 'Au-dessus des pôles', 'Au-dessus de Paris', 'N’importe où, à 36 000 km'], 'Sinon, il passerait tour à tour au nord et au sud de l’équateur.'],
+  ['geo', 'loi', 'Comment calcule-t-on la masse d’une planète à partir d’une de ses lunes ?', [R`$M=\dfrac{4\pi^2r^3}{GT^2}$`, R`$M=\dfrac{GT^2}{4\pi^2r^3}$`, R`$M=\dfrac{4\pi^2T^2}{Gr^3}$`, R`$M=\dfrac{r^3}{T^2}$`], R`On isole $M$ dans la troisième loi de Kepler.`]
+],
+OFFICIELS: [off('me2', 'Exercice B, mission JUICE autour de Ganymède'), off('ag1', 'Exercice A, Neptune et Triton')],
+EXOS: [
+{ id: 'bases', niv: 'Les bases', t: 'Un satellite d’observation', min: 30, intro: R`Un satellite observe la Terre depuis une orbite circulaire, à l’altitude $h=800\ \text{km}$.
+Données : $G=6{,}67\times10^{-11}\ \text{N}\cdot\text{m}^2\cdot\text{kg}^{-2}$ ; $M_T=5{,}97\times10^{24}\ \text{kg}$ ; $R_T=6{,}37\times10^6\ \text{m}$.`, q: [
+  { s: 'gra', q: '**1.** Préciser le système et le référentiel, puis exprimer la force exercée par la Terre sur le satellite.', h: R`Utilise $\vec u_N$, dirigé vers le centre de la Terre.`, c: [R`**Système :** le satellite, de masse $m$. **Référentiel :** géocentrique, supposé galiléen.`, R`$\vec F=G\dfrac{mM_T}{r^2}\,\vec u_N$, avec $r=R_T+h$ et $\vec u_N$ dirigé du satellite vers le centre de la Terre.`], g: [[2, 'Le système et le référentiel sont justes', 'cou'], [2, 'La force est écrite avec un vecteur unitaire bien défini', 'loi'], [1, 'La distance est bien R + h', 'cou']] },
+  { s: 'vit', q: '**2.** Montrer que le mouvement est uniforme et établir l’expression de la vitesse.', h: 'Compare l’accélération donnée par Newton et celle du repère de Frenet.', c: [R`**Deuxième loi de Newton :** $m\vec a=G\dfrac{mM_T}{r^2}\,\vec u_N$, donc $\vec a=\dfrac{GM_T}{r^2}\,\vec u_N$.`, R`Sur un cercle, $\vec a=\dfrac{\mathrm dv}{\mathrm dt}\,\vec u_T+\dfrac{v^2}{r}\,\vec u_N$.`, R`Par identification, $\dfrac{\mathrm dv}{\mathrm dt}=0$ : la vitesse est constante, le mouvement est uniforme.`, R`De plus, $\dfrac{v^2}{r}=\dfrac{GM_T}{r^2}$, donc $v=\sqrt{\dfrac{GM_T}{r}}$, car $v>0$.`], g: [[2, 'La deuxième loi de Newton est écrite', 'loi'], [2, 'L’accélération est écrite dans le repère de Frenet', 'loi'], [2, 'J’ai justifié que le mouvement est uniforme', 'jus'], [2, 'L’expression de la vitesse est établie', 'cal']] },
+  { s: 'vit', q: '**3.** Calculer cette vitesse.', h: R`Calcule d’abord $r$ en mètres.`, c: [R`$r=6{,}37\times10^6+0{,}800\times10^6=7{,}17\times10^6\ \text{m}$.`, R`$v=\sqrt{\dfrac{6{,}67\times10^{-11}\times5{,}97\times10^{24}}{7{,}17\times10^6}}\approx7{,}45\times10^3\ \text{m/s}$, soit environ **7,5 km/s**.`], g: [[1, 'Le rayon de l’orbite est converti en mètres', 'uni'], [2, 'La vitesse est juste', 'cal']] },
+  { s: 'per', q: '**4.** Calculer la période du satellite. Combien de tours fait-il en 24 h ?', h: R`$T=\dfrac{2\pi r}{v}$.`, c: [R`$T=\dfrac{2\pi r}{v}=\dfrac{2\pi\times7{,}17\times10^6}{7{,}45\times10^3}\approx6{,}04\times10^3\ \text{s}$, soit environ 101 min.`, R`$\dfrac{24\times3600}{6{,}04\times10^3}\approx14{,}3$ : il fait un peu plus de **14 tours** par jour.`], g: [[2, 'La période est juste, avec l’unité', 'cal'], [2, 'Le nombre de tours est juste', 'cal']] }] },
+{ id: 'bac', bac: 1, niv: 'Type bac', t: 'Peser Mars grâce à ses lunes', min: 35, intro: R`Phobos et Deimos sont deux satellites naturels de Mars. On suppose leurs orbites circulaires et le référentiel lié au centre de Mars galiléen.
+Données : rayon de l’orbite de Phobos $r_P=9{,}38\times10^6\ \text{m}$ ; période de Phobos $T_P=7\ \text{h}\ 39\ \text{min}$ ; rayon de l’orbite de Deimos $r_D=2{,}35\times10^7\ \text{m}$ ; $G=6{,}67\times10^{-11}\ \text{N}\cdot\text{m}^2\cdot\text{kg}^{-2}$ ; période de rotation de Mars sur elle-même : $24\ \text{h}\ 37\ \text{min}$.`, q: [
+  { s: 'gra', q: R`**1.** Représenter sur un schéma Mars, Phobos, le vecteur $\vec u_N$ et la force $\vec F$ exercée par Mars. Donner l’expression vectorielle de $\vec F$.`, h: 'La force est attractive.', c: [R`Sur le schéma, $\vec u_N$ et $\vec F$ partent de Phobos et sont dirigés vers le centre de Mars.`, R`$\vec F=G\dfrac{mM}{r_P^2}\,\vec u_N$, avec $m$ la masse de Phobos et $M$ celle de Mars.`], g: [[2, 'Le schéma est juste', 'sch'], [2, 'L’expression vectorielle est juste', 'loi']] },
+  { s: 'vit', q: R`**2.** Montrer que la vitesse de Phobos est constante et que $v=\sqrt{\dfrac{GM}{r_P}}$.`, h: 'Deuxième loi de Newton, puis repère de Frenet.', c: [R`**Système :** Phobos. **Deuxième loi de Newton :** $m\vec a=G\dfrac{mM}{r_P^2}\,\vec u_N$, donc $\vec a=\dfrac{GM}{r_P^2}\,\vec u_N$.`, R`Dans le repère de Frenet, $\vec a=\dfrac{\mathrm dv}{\mathrm dt}\,\vec u_T+\dfrac{v^2}{r_P}\,\vec u_N$.`, R`Par identification : $\dfrac{\mathrm dv}{\mathrm dt}=0$, donc $v$ est constante ; et $\dfrac{v^2}{r_P}=\dfrac{GM}{r_P^2}$, donc $v=\sqrt{\dfrac{GM}{r_P}}$.`], g: [[1.5, 'La deuxième loi de Newton est écrite', 'loi'], [1.5, 'Le repère de Frenet est utilisé', 'loi'], [2, 'Les deux conclusions sont justifiées', 'jus']] },
+  { s: 'per', q: R`**3.** En déduire que $\dfrac{T_P^2}{r_P^3}=\dfrac{4\pi^2}{GM}$.`, h: 'Exprime la vitesse avec la période.', c: [R`Le mouvement est circulaire uniforme, donc $v=\dfrac{2\pi r_P}{T_P}$.`, R`D’où $\dfrac{4\pi^2r_P^2}{T_P^2}=\dfrac{GM}{r_P}$, puis $\dfrac{T_P^2}{r_P^3}=\dfrac{4\pi^2}{GM}$. C’est la troisième loi de Kepler.`], g: [[1.5, 'La vitesse est exprimée avec la période', 'loi'], [1.5, 'Le calcul littéral est mené jusqu’au bout', 'cal']] },
+  { s: 'geo', q: '**4.** Calculer la masse de Mars.', h: 'Convertis la période en secondes.', c: [R`$T_P=7\times3600+39\times60=27\,540\ \text{s}$.`, R`$M=\dfrac{4\pi^2r_P^3}{GT_P^2}=\dfrac{4\pi^2\times(9{,}38\times10^6)^3}{6{,}67\times10^{-11}\times27\,540^2}\approx6{,}44\times10^{23}\ \text{kg}$.`, 'La masse de Mars vaut environ **6,4 × 10²³ kg**, près de dix fois moins que celle de la Terre.'], g: [[1, 'La période est convertie en secondes', 'uni'], [1, 'La masse est isolée', 'cal'], [2, 'La valeur est juste, avec l’unité', 'cal']] },
+  { s: 'loi', q: '**5.** Sans utiliser la masse de Mars, calculer la période de Deimos.', h: 'Le quotient est le même pour les deux lunes.', c: [R`Troisième loi de Kepler : $\dfrac{T_D^2}{r_D^3}=\dfrac{T_P^2}{r_P^3}$, donc $T_D=T_P\left(\dfrac{r_D}{r_P}\right)^{3/2}$.`, R`$T_D=27\,540\times\left(\dfrac{2{,}35\times10^7}{9{,}38\times10^6}\right)^{3/2}\approx1{,}09\times10^5\ \text{s}$, soit environ **30 h**.`], g: [[1, 'La loi est écrite pour les deux lunes', 'loi'], [1, 'La valeur est juste', 'cal']] },
+  { s: 'geo', q: '**6.** Vu depuis Mars, Phobos reste-t-il immobile dans le ciel ? Justifier.', h: 'Compare les deux périodes.', c: [R`Un satellite reste au-dessus d’un même point si sa période est égale à la période de rotation de la planète.`, R`Or $7\ \text{h}\ 39\ \text{min}\neq24\ \text{h}\ 37\ \text{min}$ : Phobos **n’est pas immobile** dans le ciel de Mars. Il tourne plus vite que la planète.`], g: [[1, 'La condition sur les périodes est écrite', 'cou'], [1, 'La conclusion est justifiée', 'jus']] }] }
+]
+};
 
 // Chapitre « Limites de fonctions »
 Object.assign(SRC, {
@@ -1188,10 +1583,10 @@ const SUJET = (t, o) => ({ id: 'sujet', niv: 'Les bases', t: 'Sujet : ' + t, min
   { s: o.s[0], q: '**1.** Définis les termes du sujet, puis écris le problème.', h: o.h || 'Cherche deux réponses opposées qui ont chacune une bonne raison. Le problème naît de leur conflit.', c: o.a, g: [[2, 'Les termes importants sont définis dans le sens du sujet', 'def'], [2, 'Deux réponses opposées sont envisagées, chacune avec une raison', 'pbm'], [2, 'Le problème est formulé par une question qui ne répète pas le sujet', 'pbm']] },
   { s: 'dis', q: '**2.** Propose un plan en trois parties, avec un auteur et un exemple dans chacune.', h: 'Première partie : la réponse la plus naturelle. Deuxième : ce qui la met en difficulté. Troisième : une réponse qui tient compte des deux.', c: o.p, g: [[3, 'Chaque partie répond au sujet par une phrase affirmative', 'pbm'], [2, 'Chaque auteur est cité avec son idée exacte, pas seulement son nom', 'aut'], [1.5, 'Chaque partie a un exemple précis', 'exe'], [1.5, 'Les transitions disent pourquoi il faut dépasser la partie précédente', 'lie']] },
   { s: 'dis', q: '**3.** Rédige l’introduction complète.', h: 'Quatre temps : une situation ou un constat, le sujet, le problème, l’annonce du plan.', c: o.i, g: [[1.5, 'L’accroche mène vraiment au sujet, sans « de tout temps »', 'phr'], [1.5, 'Le sujet est posé et ses termes sont précisés', 'def'], [2, 'Le problème est développé, pas seulement affirmé', 'pbm'], [1, 'Le plan est annoncé en phrases complètes', 'lon']] }] });
-// Explication de texte : introduction (10 points, barème de l’appli) et un paragraphe (10 points, barème donné en classe)
-const TEXTE = (t, o) => ({ id: 'texte', bac: 1, niv: 'Type bac', t, min: 60, src: [o.k, 'bareme'], intro: '« ' + o.txt + ' »\n**' + SRC[o.k][0] + '**\nAu bac, on explique le texte entier. Ici, tu travailles l’introduction et un paragraphe.', q: [
-  { s: 'dis', q: '**1.** Rédige l’introduction de l’explication : thème, question, thèse, étapes.', h: 'Demande-toi à quelle question l’auteur répond, puis ce qu’il répond, en une phrase de ta main.', c: o.i, g: [[1, 'L’auteur, l’œuvre et le thème sont indiqués', 'lie'], [2.5, 'La question à laquelle le texte répond est posée', 'pbm'], [3.5, 'La thèse est reformulée exactement, avec tes mots', 'par'], [3, 'Les étapes du raisonnement sont distinguées, avec leur rôle', 'lie']] },
-  { s: o.s, q: '**2.** Explique dans un paragraphe d’environ 200 mots cette idée du texte : ' + o.idee, h: 'Première phrase affirmative d’environ 7 mots, puis trois citations très courtes, définies et expliquées. Dis pourquoi c’est vrai.', c: ['**Un paragraphe possible**', ...o.p, '**Pourquoi il répond au barème**', ...o.n], g: [[2, 'La première phrase est affirmative, courte (environ 7 mots) et annonce l’idée précise', 'phr'], [2, 'Environ trois citations de moins de 7 mots, définies et expliquées', 'cit'], [2, 'J’explique pourquoi c’est vrai, sans répéter le texte', 'par'], [1, 'Un exemple illustre l’idée du paragraphe', 'exe'], [1, 'Le lien avec le reste du texte est fait', 'lie'], [1, 'Le paragraphe compte environ 200 mots', 'lon'], [1, 'Les mots importants du texte sont définis', 'def']] }] });
+// Explication de texte : introduction (11 points, barème de l’appli) et un paragraphe (9 points : exactement les pénalités du barème donné en classe)
+const TEXTE = (t, o) => ({ id: 'texte', bac: 1, niv: 'Type bac', t, min: 60, src: [o.k, 'bareme'], intro: '« ' + o.txt + ' »\n**' + SRC[o.k][0] + '**\nAu bac, on explique le texte entier. Ici, tu travailles l’introduction (11 points, barème proposé par l’appli) et un paragraphe (9 points : les pénalités du barème de ta classe, sans rien y ajouter).', q: [
+  { s: 'dis', q: '**1.** Rédige l’introduction de l’explication : thème, question, thèse, étapes.', h: 'Demande-toi à quelle question l’auteur répond, puis ce qu’il répond, en une phrase de ta main.', c: o.i, g: [[1, 'L’auteur, l’œuvre et le thème sont indiqués', 'lie'], [3, 'La question à laquelle le texte répond est posée', 'pbm'], [4, 'La thèse est reformulée exactement, avec tes mots', 'par'], [3, 'Les étapes du raisonnement sont distinguées, avec leur rôle', 'lie']] },
+  { s: o.s, q: '**2.** Explique dans un paragraphe d’environ 200 mots cette idée du texte : ' + o.idee, h: 'Première phrase affirmative d’environ 7 mots, puis trois citations très courtes, définies et expliquées. Dis pourquoi c’est vrai.', c: ['**Un paragraphe possible**', ...o.p, '**Pourquoi il répond au barème**', ...o.n, '**Conseil, sans points :** définis aussi les mots importants du texte, même hors des citations.'], g: [[2, 'La première phrase est affirmative, courte (environ 7 mots) et annonce l’idée précise', 'phr'], [2, 'Environ trois citations de moins de 7 mots, définies et expliquées', 'cit'], [2, 'J’explique pourquoi c’est vrai, sans répéter le texte', 'par'], [1, 'Un exemple illustre l’idée du paragraphe', 'exe'], [1, 'Le lien avec le reste du texte est fait', 'lie'], [1, 'Le paragraphe compte environ 200 mots', 'lon']] }] });
 
 CH.p1 = {
 slug: 'art', court: 'l’art', sur: 'sur l’art', debut: 'Commence la notion d’art', src: ['progp', 'platon', 'aripo', 'berire'], ess: 2, note: NOTE_P,
@@ -1780,6 +2175,382 @@ SUJET('Suffit-il de travailler pour être libre ?', { src: ['progp', 'marx'], s:
   i: ['« Gagner sa vie » : l’expression laisse entendre que le travail nous rendrait maîtres de notre existence. Mais suffit-il de travailler pour être libre ?', 'Travailler, c’est fournir un effort en vue d’un résultat utile ; être libre, c’est agir selon ses propres choix. Le travail semble mener à la liberté, puisqu’il donne des moyens de vivre et un savoir-faire. Pourtant, celui qui exécute des ordres toute la journée travaille sans choisir. Comment le travail pourrait-il suffire à nous rendre libres, s’il peut lui-même nous placer sous la dépendance d’un autre ?', 'Nous verrons d’abord que le travail nous rend moins dépendants, puis qu’il peut aussi nous asservir. Nous chercherons enfin à quelles conditions il devient réellement libérateur.'] })
 ].map((e, i) => i ? { ...e, bac: 1, niv: 'Type bac', q: e.q.map((q, j) => ({ ...q, s: j ? 'pla' : 'pbm' })) } : e)
 };
+
+CH.s5 = {
+slug: 'liaisons', court: 'les mouvements et les liaisons', sur: 'sur les mouvements et les liaisons', debut: 'Commence les mouvements et les liaisons', src: ['progs'], ess: 2,
+note: 'Les notions de cinématique viennent du programme de première et restent évaluées en terminale. Les mécanismes étudiés sont inventés pour l’appli.',
+act: { z2: 40, eg: 0 },
+ACT: {
+  engrenage() {
+    const a = 20, b = act.z2, R1 = a * 1.15, R2 = b * 1.15, x = 40 + R1, y = 84, x2 = x + R1 + R2, t = act.eg * Math.PI / 6;
+    const roue = (cx, r, z, an, c) => `<circle cx="${cx}" cy="${y}" r="${r}" fill="var(--pale)" stroke="${c}" stroke-width="3"/><circle cx="${cx}" cy="${y}" r="${r + 2.5}" fill="none" stroke="${c}" stroke-width="4" stroke-dasharray="${Math.PI * (r + 2.5) / z} ${Math.PI * (r + 2.5) / z}" transform="rotate(${an * 180 / Math.PI} ${cx} ${y})"/><path d="M${cx} ${y}L${cx + (r - 4) * Math.cos(an)} ${y + (r - 4) * Math.sin(an)}" stroke="${c}" stroke-width="4"/>`;
+    return `<h3>Change la roue menée</h3><p>Le pignon moteur a 20 dents et tourne à 1500 tr/min.</p><svg viewBox="0 0 330 168" role="img" aria-label="Pignon de 20 dents entraînant une roue de ${b} dents">${roue(x, R1, a, t, 'var(--orange)')}${roue(x2, R2, b, -t * a / b, 'var(--bleu)')}</svg><label>Dents de la roue : <b>${b}</b><input type="range" data-i="z2" min="20" max="60" step="5" value="${b}"></label><p>Rapport : 20/${b} = <b>${nb(a / b, 2)}</b>. Vitesse de la roue : <b>${nb(1500 * a / b, 0)} tr/min</b>, dans le sens contraire.</p><div class="rang">${bt('pasact', 'Tourner le pignon', 'engrenage,eg,1', 'b2')}</div>`;
+  }
+},
+COMP: {
+  lia: ['Liaisons et degrés de liberté', 1, 'Trouve chez toi un exemple de pivot, de glissière, de rotule et d’hélicoïdale.'],
+  sch: ['Schéma cinématique et graphe', 2, 'Dessine le graphe des liaisons d’une paire de ciseaux ou d’un étau.'],
+  vit: ['Vitesse d’un point et vitesse angulaire', 3, 'Entraîne-toi à passer des tr/min aux rad/s, puis à calculer v = Rω.'],
+  tra: ['Transmission et réduction', 4, 'Calcule un rapport de réduction à deux étages, puis vérifie s’il est inférieur à 1.'],
+  fer: ['Composition et loi d’entrée-sortie', 5, 'Refais la fermeture géométrique du système bielle-manivelle.']
+},
+LECONS: [
+{ t: 'Les liaisons et leurs degrés de liberté', min: 9, b: [
+  ['def', 'Degré de liberté', 'Mouvement élémentaire indépendant possible entre deux solides. Dans l’espace, il y en a au plus **six** : trois translations et trois rotations.'],
+  ['p', 'Une **liaison** supprime certains de ces mouvements. Pour la reconnaître, on se demande : autour de quels axes ça tourne ? Le long de quels axes ça glisse ?'],
+  ['tab', 'Les liaisons à connaître', [['Encastrement', '0 : aucun mouvement (pièces vissées ensemble)'], ['Pivot', '1 : une rotation (roue sur son axe)'], ['Glissière', '1 : une translation (tiroir)'], ['Hélicoïdale', '1 : rotation et translation liées par le pas (vis-écrou)'], ['Pivot glissant', '2 : une rotation et une translation de même axe'], ['Rotule', '3 : trois rotations (attache de remorque)'], ['Appui plan', '3 : deux translations et une rotation (boîte sur une table)']]],
+  ['p', '**Toujours donner les trois informations :** le nom de la liaison, son **centre** si besoin, et son **axe** ou sa normale. Exemple : « liaison pivot d’axe $(Oz)$ ».'],
+  ['piege', R`Dans une liaison hélicoïdale, la rotation et la translation ne sont pas indépendantes : $x=\dfrac{p\,\theta}{2\pi}$, avec $p$ le pas et $\theta$ en radians. Il n’y a donc qu’**un** degré de liberté.`]],
+  k: { q: 'Combien de degrés de liberté a une liaison pivot glissant ?', o: ['Deux', 'Un', 'Trois'], e: 'La pièce peut tourner autour de l’axe et glisser le long de celui-ci, indépendamment.' } },
+{ t: 'Du mécanisme au schéma cinématique', min: 9, b: [
+  ['def', 'Classe d’équivalence cinématique', 'Ensemble de pièces sans mouvement relatif entre elles. On la traite comme un seul solide.'],
+  ['meth', 'modéliser un mécanisme', '1. Repérer les classes d’équivalence : ce qui bouge ensemble.\n2. Chercher les contacts entre ces classes.\n3. Identifier la liaison de chaque contact, avec son axe.\n4. Tracer le **graphe des liaisons** : un cercle par solide, un trait par liaison.\n5. Tracer le **schéma cinématique** avec les symboles normalisés.'],
+  ['ex', 'Faire le graphe des liaisons d’un système bielle-manivelle : une manivelle 1 tourne par rapport au bâti 0 ; elle entraîne une bielle 2, qui pousse un piston 3 dans un cylindre fixe. On étudie le mécanisme dans son plan.', ['**Solides :** bâti 0, manivelle 1, bielle 2, piston 3.', '0 et 1 : pivot d’axe $(Oz)$.', '1 et 2 : pivot d’axe $(Az)$.', '2 et 3 : pivot d’axe $(Bz)$.', '3 et 0 : glissière d’axe $(Ox)$, dans cette étude plane.', 'Le graphe revient au bâti : c’est une **chaîne fermée**.']],
+  ['tab', 'Deux types de chaînes', [['Chaîne ouverte', 'Les solides se suivent sans revenir au bâti : bras de robot'], ['Chaîne fermée', 'Le graphe forme une boucle : bielle-manivelle']]],
+  ['piege', 'Le bâti est aussi un solide. L’oublier dans le graphe fait perdre des liaisons.']],
+  k: { q: 'Dans un graphe des liaisons, que représente un trait ?', o: ['Une liaison', 'Une pièce', 'Une force'], e: 'Les cercles sont les solides ; les traits sont les liaisons.' } },
+{ t: 'Vitesse angulaire et vitesse d’un point', min: 10, b: [
+  ['tab', 'Reconnaître le mouvement', [['Translation', 'Tous les points ont la même vitesse au même instant'], ['Rotation autour d’un axe fixe', 'Chaque point décrit un cercle centré sur l’axe']]],
+  ['th', 'Vitesse angulaire', R`$\omega=\dfrac{\mathrm d\theta}{\mathrm dt}$, en radians par seconde. Si $N$ est en tours par minute, $\omega=\dfrac{2\pi N}{60}$.`],
+  ['th', 'Vitesse d’un point d’un solide en rotation', R`Un point à la distance $R$ de l’axe a une vitesse de valeur $v=R\,\omega$. Le vecteur vitesse est **perpendiculaire au rayon**, dans le sens de la rotation.`],
+  ['p', R`La vitesse augmente donc régulièrement quand on s’éloigne de l’axe : c’est le **champ des vitesses**. Pour deux points $A$ et $B$ d’un même solide, on a la relation générale $\vec V_B=\vec V_A+\overrightarrow{BA}\wedge\vec\Omega$, où $\vec\Omega$ est le vecteur rotation du solide.`],
+  ['ex', R`Une roue de rayon $R=0{,}30\ \text{m}$ tourne à $200\ \text{tr/min}$. Elle roule sans glisser. Calculer la vitesse du véhicule.`, [R`$\omega=\dfrac{2\pi\times200}{60}\approx20{,}9\ \text{rad/s}$.`, R`Sans glissement, le véhicule avance à $v=R\,\omega=0{,}30\times20{,}9\approx6{,}3\ \text{m/s}$, soit environ 23 km/h.`]],
+  ['piege', R`$v=R\omega$ n’est juste qu’avec $\omega$ en **rad/s** et $R$ en **mètres**. Utiliser le diamètre à la place du rayon double le résultat.`]],
+  k: { q: 'Deux points d’un ventilateur, l’un au bout de la pale, l’autre au milieu. Que peut-on dire ?', o: ['Même vitesse angulaire, vitesses différentes', 'Même vitesse, vitesses angulaires différentes', 'Tout est identique'], e: R`Le solide tourne d’un bloc : $\omega$ est la même. Mais $v=R\omega$ double quand $R$ double.` } },
+{ t: 'Transmettre et réduire une vitesse', min: 10, b: [
+  ['act', 'engrenage'],
+  ['th', 'Engrenage extérieur', R`$\dfrac{\omega_2}{\omega_1}=-\dfrac{Z_1}{Z_2}$, où $Z_1$ et $Z_2$ sont les nombres de dents. Le signe moins indique que les deux roues tournent en sens contraires.`],
+  ['p', R`**Pourquoi ?** Au point de contact, les deux roues ont la même vitesse : $R_1\omega_1=R_2\omega_2$ en valeur. Et le nombre de dents est proportionnel au rayon.`],
+  ['tab', 'Les autres transmissions', [['Poulies et courroie', R`$\dfrac{\omega_2}{\omega_1}=\dfrac{R_1}{R_2}$, même sens (courroie non croisée, sans glissement)`], ['Pignon-crémaillère', R`$v=R\,\omega$ : une rotation devient une translation`], ['Vis-écrou', R`$v=\dfrac{p\,\omega}{2\pi}$, avec $p$ le pas en mètres`]]],
+  ['th', 'Plusieurs étages', R`Le rapport global est le **produit** des rapports : en valeur absolue, $r=\dfrac{\text{produit des dents des roues menantes}}{\text{produit des dents des roues menées}}$.`],
+  ['ex', R`Une vis de pas $5\ \text{mm}$ tourne à $600\ \text{tr/min}$. À quelle vitesse avance l’écrou ?`, [R`L’écrou avance de $5\ \text{mm}$ par tour, et la vis fait $\dfrac{600}{60}=10$ tours par seconde.`, R`$v=5\times10=50\ \text{mm/s}$.`]],
+  ['piege', 'Si un réducteur te donne une vitesse de sortie plus grande que la vitesse d’entrée, tu as inversé les dents.']],
+  k: { q: 'Un pignon de 20 dents entraîne une roue de 60 dents. La roue tourne…', o: ['3 fois moins vite', '3 fois plus vite', 'à la même vitesse'], e: R`$\dfrac{20}{60}=\dfrac13$ : la vitesse est divisée par trois.` } },
+{ t: 'Composer les vitesses et fermer une chaîne', min: 12, b: [
+  ['th', 'Composition des vitesses', R`$\vec V_{M,2/0}=\vec V_{M,2/1}+\vec V_{M,1/0}$
+La vitesse de $M$ par rapport au bâti est la somme de sa vitesse par rapport au solide 1 et de la vitesse d’entraînement du solide 1.`],
+  ['ex', R`Un robot avance à $1{,}2\ \text{m/s}$ sur un tapis roulant qui avance dans le même sens à $0{,}5\ \text{m/s}$. Quelle est sa vitesse par rapport au sol ?`, [R`$\vec V_{\text{robot/sol}}=\vec V_{\text{robot/tapis}}+\vec V_{\text{tapis/sol}}$.`, R`Les deux vecteurs ont même direction et même sens : $v=1{,}2+0{,}5=1{,}7\ \text{m/s}$.`]],
+  ['def', 'Loi d’entrée-sortie', 'Relation entre le mouvement d’entrée d’un mécanisme et son mouvement de sortie.'],
+  ['meth', 'fermeture géométrique', '1. Écrire la boucle de vecteurs qui revient au point de départ.\n2. La projeter sur deux axes.\n3. Éliminer l’inconnue intermédiaire.'],
+  ['ex', R`Dans un système bielle-manivelle, $OA=e$, $AB=L$ avec $L>e$, et $B$ se déplace sur $(Ox)$. On note $\theta$ l’angle de la manivelle avec $(Ox)$ et $x=OB$. Exprimer $x$ en fonction de $\theta$.`, [
+    R`**Fermeture :** $\overrightarrow{OA}+\overrightarrow{AB}+\overrightarrow{BO}=\vec 0$, donc $\overrightarrow{AB}=\overrightarrow{OB}-\overrightarrow{OA}$.`,
+    R`**Coordonnées :** $\overrightarrow{AB}\begin{pmatrix}x-e\cos\theta\\-e\sin\theta\end{pmatrix}$.`,
+    R`**On élimine l’angle de la bielle** avec sa longueur : $(x-e\cos\theta)^2+e^2\sin^2\theta=L^2$.`,
+    R`Comme $B$ est du côté des $x$ positifs, $x-e\cos\theta>0$, donc $x(\theta)=e\cos\theta+\sqrt{L^2-e^2\sin^2\theta}$.`,
+    R`**Vérification :** $x(0)=e+L$ et $x(\pi)=L-e$. Le piston se déplace sur une **course** de $2e$.`]],
+  ['piege', 'Vérifie toujours une loi d’entrée-sortie avec une position simple, comme 0 ou 180°.']],
+  k: { q: 'Quelle est la course du piston d’un système bielle-manivelle ?', o: ['Deux fois la longueur de la manivelle', 'La longueur de la bielle', 'La longueur de la manivelle'], e: R`$(L+e)-(L-e)=2e$.` } }
+],
+QUESTIONS: [
+  ['lia', 'cou', 'Quelle liaison permet une seule rotation ?', ['La liaison pivot', 'La liaison glissière', 'La liaison rotule', 'L’encastrement'], 'La glissière permet une translation, la rotule trois rotations.'],
+  ['lia', 'jus', 'Un tiroir coulisse dans un meuble. Quelle est la liaison ?', ['Glissière', 'Pivot', 'Pivot glissant', 'Hélicoïdale'], 'Il glisse dans une direction, sans pouvoir tourner.'],
+  ['lia', 'cou', 'Combien de degrés de liberté a une rotule ?', ['3', '1', '2', '6'], 'Trois rotations et aucune translation.'],
+  ['lia', 'jus', 'Pourquoi une liaison hélicoïdale n’a-t-elle qu’un degré de liberté ?', ['La translation est liée à la rotation par le pas', 'Elle ne permet que la rotation', 'Elle est bloquée', 'Elle n’a pas d’axe'], 'Connaître la rotation suffit à connaître la translation.'],
+  ['sch', 'cou', 'Qu’est-ce qu’une classe d’équivalence cinématique ?', ['Des pièces sans mouvement entre elles', 'Des pièces de même matière', 'Des pièces de même taille', 'Des pièces qui se touchent'], 'Une vis serrée et la pièce qu’elle fixe sont dans la même classe.'],
+  ['sch', 'sch', 'Dans un graphe des liaisons, le bâti…', ['est un solide comme les autres', 'n’est jamais représenté', 'est un trait', 'est une force'], 'On le note souvent 0.'],
+  ['sch', 'jus', 'Un bras de robot soudeur, qui ne touche rien au bout, est une…', ['chaîne ouverte', 'chaîne fermée', 'liaison hélicoïdale', 'classe d’équivalence'], 'Le graphe ne revient pas au bâti.'],
+  ['vit', 'uni', R`Convertir $3000\ \text{tr/min}$ en rad/s.`, [R`Environ $314\ \text{rad/s}$`, R`Environ $50\ \text{rad/s}$`, R`Environ $18\,850\ \text{rad/s}$`, R`Environ $157\ \text{rad/s}$`], R`$\omega=\dfrac{2\pi\times3000}{60}=100\pi\approx314\ \text{rad/s}$.`],
+  ['vit', 'cal', R`Un point est à $5{,}0\ \text{cm}$ d’un axe qui tourne à $20\ \text{rad/s}$. Quelle est sa vitesse ?`, [R`$1{,}0\ \text{m/s}$`, R`$100\ \text{m/s}$`, R`$4{,}0\ \text{m/s}$`, R`$0{,}10\ \text{m/s}$`], R`$v=R\omega=0{,}050\times20=1{,}0\ \text{m/s}$.`],
+  ['vit', 'jus', 'Le vecteur vitesse d’un point d’un solide en rotation est…', ['perpendiculaire au rayon', 'dirigé vers l’axe', 'parallèle au rayon', 'parallèle à l’axe'], 'Il est tangent au cercle décrit par le point.'],
+  ['vit', 'cou', 'Dans un solide en translation, à un instant donné, tous les points…', ['ont la même vitesse', 'sont immobiles', 'décrivent des cercles de même centre', 'ont des vitesses proportionnelles à leur distance à l’axe'], 'C’est ce qui caractérise la translation, même si la trajectoire est courbe.'],
+  ['tra', 'cal', 'Un pignon de 15 dents tourne à 1200 tr/min et entraîne une roue de 45 dents. Vitesse de la roue ?', ['400 tr/min', '3600 tr/min', '1200 tr/min', '800 tr/min'], R`$1200\times\dfrac{15}{45}=400\ \text{tr/min}$.`],
+  ['tra', 'cal', R`Un réducteur a deux étages de rapports $\dfrac14$ et $\dfrac15$. Quel est son rapport global ?`, [R`$\dfrac1{20}$`, R`$\dfrac19$`, R`$\dfrac9{20}$`, R`$\dfrac45$`], 'On multiplie les rapports.'],
+  ['tra', 'jus', 'Deux roues dentées extérieures en contact tournent…', ['en sens contraires', 'dans le même sens', 'toujours à la même vitesse', 'autour du même axe'], 'Au point de contact, elles ont la même vitesse, de part et d’autre.'],
+  ['tra', 'uni', R`Une vis de pas $2\ \text{mm}$ fait $5$ tours par seconde. L’écrou avance à…`, [R`$10\ \text{mm/s}$`, R`$2{,}5\ \text{mm/s}$`, R`$10\ \text{m/s}$`, R`$0{,}4\ \text{mm/s}$`], 'Il avance de 2 mm à chaque tour.'],
+  ['fer', 'loi', 'Quelle est la relation de composition des vitesses ?', [R`$\vec V_{M,2/0}=\vec V_{M,2/1}+\vec V_{M,1/0}$`, R`$\vec V_{M,2/0}=\vec V_{M,2/1}-\vec V_{M,1/0}$`, R`$\vec V_{M,2/0}=\vec V_{M,1/2}+\vec V_{M,0/1}$`, R`$\vec V_{M,2/1}=\vec V_{M,2/0}+\vec V_{M,1/0}$`], 'Comme pour la relation de Chasles, l’indice 1 se simplifie.'],
+  ['fer', 'jus', 'Quand utilise-t-on une fermeture géométrique ?', ['Pour une chaîne fermée', 'Pour une chaîne ouverte', 'Pour calculer une force', 'Pour tout solide en translation'], 'La somme des vecteurs le long de la boucle est nulle.'],
+  ['fer', 'cal', R`Une manivelle de $25\ \text{mm}$ entraîne un piston par une bielle de $90\ \text{mm}$. Quelle est la course du piston ?`, [R`$50\ \text{mm}$`, R`$25\ \text{mm}$`, R`$90\ \text{mm}$`, R`$115\ \text{mm}$`], 'La course vaut deux fois la longueur de la manivelle.']
+],
+OFFICIELS: [off('ag2', 'Première sous-partie : schéma cinématique du siège d’un simulateur')],
+EXOS: [
+{ id: 'bases', niv: 'Les bases', t: 'Un robot de tonte', min: 30, intro: R`Un robot de tonte avance grâce à un moteur qui tourne à $N_m=3000\ \text{tr/min}$. Un réducteur à deux étages entraîne la roue.
+**Étage 1 :** un pignon de $15$ dents entraîne une roue de $75$ dents.
+**Étage 2 :** un pignon de $12$ dents, solidaire de cette roue, entraîne une roue de $72$ dents, solidaire de la roue du robot.
+Le rayon de la roue du robot est $R=10\ \text{cm}$. Elle roule sans glisser.`, q: [
+  { s: 'lia', q: '**1.** Donner la liaison entre la roue du robot et le châssis, son axe et son nombre de degrés de liberté.', h: 'Quel mouvement la roue peut-elle faire par rapport au châssis ?', c: ['La roue peut seulement tourner autour de son axe par rapport au châssis.', 'C’est une **liaison pivot**, dont l’axe est celui de la roue. Elle a **un** degré de liberté : une rotation.'], g: [[2, 'La liaison est nommée avec son axe', 'cou'], [2, 'Le nombre de degrés de liberté est justifié', 'jus']] },
+  { s: 'sch', q: '**2.** Citer les classes d’équivalence cinématique : quelles pièces bougent ensemble ?', h: 'Il y en a quatre, avec le châssis.', c: ['**Classe 0 :** le châssis, avec le corps du moteur.', '**Classe 1 :** l’arbre du moteur et le pignon de 15 dents.', '**Classe 2 :** la roue de 75 dents et le pignon de 12 dents.', '**Classe 3 :** la roue de 72 dents et la roue du robot.'], g: [[2, 'Les quatre classes sont données', 'sch'], [2, 'Les pièces solidaires sont bien réunies', 'jus']] },
+  { s: 'tra', q: '**3.** Calculer le rapport de réduction, puis la vitesse de rotation de la roue du robot en tr/min. Dans quel sens tourne-t-elle par rapport au moteur ?', h: 'Menantes au numérateur, menées au dénominateur.', c: [R`$r=\dfrac{15\times12}{75\times72}=\dfrac15\times\dfrac16=\dfrac1{30}$.`, R`$N_r=r\times N_m=\dfrac{3000}{30}=100\ \text{tr/min}$.`, 'Il y a deux engrenages extérieurs, donc deux inversions : la roue tourne dans le **même sens** que le moteur.'], g: [[2, 'Le rapport est juste', 'loi'], [2, 'La vitesse de la roue est juste', 'cal'], [1, 'Le sens est justifié', 'jus']] },
+  { s: 'vit', q: '**4.** Calculer la vitesse du robot, en m/s puis en km/h.', h: 'Convertis d’abord en rad/s.', c: [R`$\omega_r=\dfrac{2\pi\times100}{60}\approx10{,}5\ \text{rad/s}$.`, R`La roue roule sans glisser, donc $v=R\,\omega_r=0{,}10\times10{,}5\approx1{,}05\ \text{m/s}$.`, R`$1{,}05\times3{,}6\approx3{,}8\ \text{km/h}$ : c’est l’allure d’une marche tranquille.`], g: [[2, 'La vitesse angulaire est en rad/s', 'uni'], [1, 'Le roulement sans glissement est cité', 'jus'], [2, 'La vitesse est juste dans les deux unités', 'cal']] },
+  { s: 'fer', q: R`**5.** Le robot embarque un petit bras, qui recule par rapport au châssis à $0{,}25\ \text{m/s}$. Quelle est la vitesse du bras par rapport au sol ?`, h: 'Écris la composition des vitesses.', c: [R`$\vec V_{\text{bras/sol}}=\vec V_{\text{bras/châssis}}+\vec V_{\text{châssis/sol}}$.`, R`On projette sur le sens de marche : $v=-0{,}25+1{,}05=0{,}80\ \text{m/s}$, vers l’avant.`], g: [[1, 'La relation vectorielle est écrite', 'loi'], [1, 'La valeur et le sens sont justes', 'cal']] }] },
+{ id: 'bac', bac: 1, niv: 'Type bac', t: 'Une pompe à piston', min: 40, intro: R`Une pompe est entraînée par un moteur qui tourne à $N_m=1500\ \text{tr/min}$. Un engrenage extérieur ($Z_1=20$ dents sur le moteur, $Z_2=80$ dents) entraîne une manivelle 1, de longueur $OA=e=30\ \text{mm}$. Une bielle 2, de longueur $AB=L=100\ \text{mm}$, pousse le piston 3 dans le corps fixe 0, le long de $(Ox)$.
+On note $\theta$ l’angle entre $(Ox)$ et $(OA)$, et $x=OB>0$. La section du piston est $S=12\ \text{cm}^2$. Le besoin est un débit moyen d’au moins $25\ \text{L/min}$.`, q: [
+  { s: 'sch', q: '**1.** Tracer le graphe des liaisons des solides 0, 1, 2 et 3, dans le plan du mécanisme. La chaîne est-elle ouverte ou fermée ?', h: 'Quatre solides, quatre liaisons.', c: [R`0 et 1 : pivot d’axe $(Oz)$. 1 et 2 : pivot d’axe $(Az)$. 2 et 3 : pivot d’axe $(Bz)$. 3 et 0 : glissière d’axe $(Ox)$.`, 'Le graphe part du corps 0 et y revient : la chaîne est **fermée**.'], g: [[2, 'Les quatre liaisons sont nommées avec leurs axes', 'sch'], [1, 'Le type de chaîne est justifié', 'jus']] },
+  { s: 'tra', q: '**2.** Calculer la vitesse angulaire de la manivelle, en rad/s.', h: 'Rapport de l’engrenage, puis conversion.', c: [R`$N_1=N_m\times\dfrac{Z_1}{Z_2}=1500\times\dfrac{20}{80}=375\ \text{tr/min}$ en valeur absolue.`, R`$\omega_1=\dfrac{2\pi\times375}{60}\approx39{,}3\ \text{rad/s}$.`], g: [[1.5, 'Le rapport est dans le bon sens', 'loi'], [1.5, 'La conversion est juste', 'uni']] },
+  { s: 'vit', q: '**3.** Calculer la valeur de la vitesse du point A par rapport au corps, et préciser la direction du vecteur vitesse.', h: 'A est à la distance e de l’axe.', c: [R`La manivelle est en rotation autour de l’axe fixe $(Oz)$, donc $v_A=e\,\omega_1=0{,}030\times39{,}3\approx1{,}2\ \text{m/s}$.`, R`Le vecteur vitesse est perpendiculaire à $(OA)$, dans le sens de la rotation.`], g: [[2, 'La valeur est juste, avec e en mètres', 'cal'], [1, 'La direction est donnée', 'jus']] },
+  { s: 'fer', q: R`**4.** Montrer que $x(\theta)=e\cos\theta+\sqrt{L^2-e^2\sin^2\theta}$.`, h: 'Écris la fermeture, puis utilise la longueur de la bielle.', c: [R`**Fermeture géométrique :** $\overrightarrow{OA}+\overrightarrow{AB}+\overrightarrow{BO}=\vec 0$, donc $\overrightarrow{AB}=\overrightarrow{OB}-\overrightarrow{OA}$.`, R`En projection : $\overrightarrow{AB}\begin{pmatrix}x-e\cos\theta\\-e\sin\theta\end{pmatrix}$.`, R`Or $AB=L$, donc $(x-e\cos\theta)^2+e^2\sin^2\theta=L^2$.`, R`Comme $L>e$, $L^2-e^2\sin^2\theta>0$. On retient la racine positive, car $x>0$ : $x(\theta)=e\cos\theta+\sqrt{L^2-e^2\sin^2\theta}$.`], g: [[2, 'La fermeture géométrique est écrite', 'loi'], [2, 'Les projections sont justes', 'cal'], [1, 'Le choix de la racine est justifié', 'jus']] },
+  { s: 'fer', q: '**5.** Calculer les deux positions extrêmes du piston, puis sa course.', h: R`Prends $\theta=0$ et $\theta=\pi$.`, c: [R`$x(0)=e+L=130\ \text{mm}$ et $x(\pi)=L-e=70\ \text{mm}$.`, R`La course vaut $C=130-70=60\ \text{mm}$, soit $2e$.`], g: [[1, 'Les deux positions sont justes', 'cal'], [1, 'La course est juste', 'cal']] },
+  { s: 'tra', q: '**6.** Le piston refoule un volume égal à S × C à chaque tour. Calculer le débit moyen et conclure sur le besoin.', h: 'Mets la section en cm² et la course en cm.', c: [R`Volume par tour : $V=S\times C=12\times6{,}0=72\ \text{cm}^3=0{,}072\ \text{L}$.`, R`Débit moyen : $Q=0{,}072\times375=27\ \text{L/min}$.`, R`$27>25$ : le besoin est **satisfait**, avec un écart de $\dfrac{27-25}{25}=8\ \%$ au-dessus du minimum. Ce modèle néglige les fuites.`], g: [[2, 'Le débit est juste, avec les bonnes unités', 'uni'], [2, 'La conclusion compare au besoin et cite une limite du modèle', 'jus']] }] }
+]
+};
+
+CH.s8 = {
+slug: 'asservis', court: 'les systèmes asservis', sur: 'sur les systèmes asservis', debut: 'Commence les systèmes asservis', src: ['progs'], ess: 2,
+note: 'Le programme limite l’étude calculatoire au régime permanent, avec un correcteur proportionnel. Les systèmes chiffrés sont inventés pour l’appli.',
+act: { kp: 2 },
+ACT: {
+  gain() {
+    const K = act.kp, fin = K / (1 + K), tau = 2 / (1 + K), X = t => 25 + t * 48, Y = s => 150 - s * 120; let p = '';
+    for (let i = 0; i <= 60; i++) p += (i ? 'L' : 'M') + X(i / 10).toFixed(1) + ' ' + Y(fin * (1 - Math.exp(-i / 10 / tau))).toFixed(1);
+    return `<h3>Règle le correcteur</h3><p>La consigne vaut 1. Le modèle utilisé est du premier ordre, avec un gain de 1 et un retour unitaire.</p><svg viewBox="0 0 330 175" role="img" aria-label="Réponse pour K égal ${nb(K)}, valeur finale ${nb(fin, 2)}"><path d="M25 10V150H320" fill="none" stroke="var(--encre)" stroke-width="1.5"/><path d="M25 ${Y(1)}H320" stroke="var(--orange)" stroke-width="2" stroke-dasharray="6 5"/><path d="${p}" fill="none" stroke="var(--bleu)" stroke-width="3"/><text x="30" y="22" fill="currentColor">Consigne</text><text x="225" y="168" fill="currentColor">Temps (s)</text></svg><label>Correcteur K = <b>${nb(K)}</b><input type="range" data-i="kp" min="0.5" max="20" step="0.5" value="${K}"></label><p>Valeur finale : <b>${nb(fin, 2)}</b>. Erreur statique : <b>${nb(100 / (1 + K))} %</b>. ${K >= 19 ? 'L’erreur est faible, mais elle n’est pas nulle.' : 'Augmente K : que devient l’erreur ?'}</p>`;
+  }
+},
+COMP: {
+  voc: ['Vocabulaire et schéma-bloc', 1, 'Décris un radiateur à thermostat avec les mots consigne, sortie, erreur et perturbation.'],
+  btf: ['Relation entre consigne et sortie', 2, 'Refais la démonstration de la boucle fermée en partant de l’erreur.'],
+  err: ['Erreur statique et correcteur', 3, 'Calcule l’erreur pour trois valeurs de K et compare.'],
+  per: ['Lire les performances sur une courbe', 4, 'Trace une réponse et repère valeur finale, dépassement et temps de réponse.']
+},
+LECONS: [
+{ t: 'Pourquoi asservir ?', min: 8, b: [
+  ['def', 'Système asservi', 'Système qui **mesure** sa sortie, la **compare** à la consigne et agit pour réduire l’écart.'],
+  ['p', 'Un grille-pain à minuterie ne mesure pas la couleur du pain : c’est une commande en **chaîne directe**. Un régulateur de vitesse mesure la vitesse et corrige sans cesse : c’est une commande en **boucle fermée**.'],
+  ['tab', 'Les mots à connaître', [['Consigne', 'La valeur demandée'], ['Sortie', 'La valeur réellement obtenue'], ['Capteur', 'Il mesure la sortie'], ['Comparateur', 'Il calcule l’erreur : consigne moins mesure'], ['Correcteur', 'Il transforme l’erreur en ordre de commande'], ['Perturbation', 'Une action extérieure qui modifie la sortie : une côte, le vent']]],
+  ['ex', 'Décrire un régulateur de vitesse de voiture avec ces mots.', ['**Consigne :** la vitesse choisie, 110 km/h.', '**Sortie :** la vitesse réelle.', '**Capteur :** le capteur de vitesse des roues.', '**Erreur :** 110 km/h moins la vitesse mesurée.', '**Correcteur :** le calculateur, qui demande plus ou moins de puissance au moteur.', '**Perturbation :** la pente de la route ou le vent.']],
+  ['piege', 'La perturbation n’est pas l’erreur. La perturbation est une **cause** extérieure, l’erreur est l’**écart** qui en résulte.']],
+  k: { q: 'Que fait le comparateur ?', o: ['Il calcule consigne moins mesure', 'Il mesure la sortie', 'Il alimente le moteur'], e: 'Sa sortie est l’erreur, envoyée au correcteur.' } },
+{ t: 'Du schéma-bloc à la formule', min: 11, b: [
+  ['p', R`Dans un schéma-bloc, chaque rectangle multiplie son entrée par un **gain**. Un cercle fait une somme ou une différence. On travaille ici en **régime permanent** : la sortie ne varie plus.`],
+  ['p', '```\nE →(+)─ ε →[ K ]→[ A ]─┬→ S\n    (−)                │\n     └──────[ B ]──────┘\n```'],
+  ['tab', 'Lire ce schéma', [[R`$E$ et $S$`, 'Consigne et sortie'], [R`$\varepsilon$`, 'Erreur, ou écart, en sortie du comparateur'], [R`$K$`, 'Gain du correcteur proportionnel'], [R`$A$`, 'Gain du système commandé'], [R`$B$`, 'Gain du capteur']]],
+  ['ex', R`Exprimer $S$ en fonction de $E$.`, [
+    R`**Chaîne directe :** $S=KA\,\varepsilon$.`, R`**Comparateur :** $\varepsilon=E-BS$.`,
+    R`On remplace : $S=KA(E-BS)$, donc $S+KAB\,S=KA\,E$.`, R`$S=\dfrac{KA}{1+KAB}\,E$.`]],
+  ['th', 'Gain en boucle fermée', R`$\dfrac SE=\dfrac{\text{gain de la chaîne directe}}{1+\text{gain de la boucle ouverte}}=\dfrac{KA}{1+KAB}$`],
+  ['p', R`Le gain de la **boucle ouverte** est le produit de tous les gains de la boucle : $KAB$. Si $KAB$ est très grand devant $1$, alors $S\approx\dfrac EB$ : la sortie dépend surtout du capteur, d’où l’importance d’un bon capteur.`],
+  ['piege', 'Le signe est + au dénominateur car le comparateur fait une **différence**.']],
+  k: { q: R`Quel est le gain en boucle fermée si $K=3$, $A=3$ et $B=1$ ?`, o: [R`$0{,}9$`, R`$9$`, R`$1$`], e: R`$\dfrac{9}{1+9}=0{,}9$.` } },
+{ t: 'L’erreur statique et le correcteur proportionnel', min: 11, b: [
+  ['def', 'Correcteur proportionnel', R`Il multiplie l’erreur par un gain $K$ : plus l’écart est grand, plus il agit.`],
+  ['def', 'Erreur statique', 'Écart qui subsiste entre la consigne et la mesure une fois le régime permanent atteint.'],
+  ['ex', R`Exprimer l’erreur statique du schéma précédent.`, [R`$\varepsilon=E-BS=E-\dfrac{KAB}{1+KAB}E$.`, R`$\varepsilon=\dfrac{E}{1+KAB}$.`, R`Pour $KAB=9$, l’erreur vaut $10\ \%$ de la consigne.`]],
+  ['act', 'gain'],
+  ['p', R`**Pourquoi l’erreur n’est-elle pas nulle ?** Dans ce modèle, si l’erreur était nulle, la commande $K\varepsilon$ serait nulle aussi, et la sortie retomberait à zéro. Il faut donc un petit écart pour entretenir l’action.`],
+  ['tab', 'Le compromis', [['K faible', 'Réponse lente, erreur importante'], ['K élevé', 'Erreur plus faible, mais risque de dépassements et d’oscillations sur un système réel']]],
+  ['piege', R`Avec ce modèle, augmenter $K$ **réduit** l’erreur sans l’annuler. Écris « diminue », pas « supprime ».`]],
+  k: { q: 'Un correcteur proportionnel plus fort…', o: ['réduit l’erreur statique', 'annule toujours l’erreur', 'augmente l’erreur statique'], e: R`$\varepsilon=\dfrac{E}{1+KAB}$ diminue quand $K$ augmente.` } },
+{ t: 'Lire une courbe et choisir un réglage', min: 9, b: [
+  ['tab', 'Trois performances', [['Stabilité', 'La sortie se stabilise autour d’une valeur finale, sans osciller sans fin'], ['Rapidité', 'Le temps de réponse à 5 % : durée au bout de laquelle la sortie reste à moins de 5 % de sa valeur finale'], ['Précision', 'L’écart final avec la consigne']]],
+  ['def', 'Dépassement', R`$D=\dfrac{s_{\max}-s_{\text{finale}}}{s_{\text{finale}}}$, souvent donné en pourcentage.`],
+  ['meth', 'choisir un correcteur', '1. Relever dans le cahier des charges chaque critère et sa limite.\n2. Lire sur chaque courbe la valeur finale, le dépassement et le temps de réponse.\n3. Éliminer les réglages qui ne respectent pas un critère, en disant lequel.\n4. Conclure avec des valeurs.'],
+  ['ex', R`Une réponse a pour consigne $10$, pour valeur finale $9{,}6$ et pour maximum $10{,}8$. Calculer l’erreur relative et le dépassement.`, [R`Erreur relative : $\dfrac{10-9{,}6}{10}=4\ \%$.`, R`Dépassement : $\dfrac{10{,}8-9{,}6}{9{,}6}=12{,}5\ \%$.`]],
+  ['piege', 'Le dépassement et le temps de réponse à 5 % se mesurent par rapport à la **valeur finale**. L’erreur se mesure par rapport à la **consigne**.']],
+  k: { q: 'Le temps de réponse à 5 % se lit par rapport…', o: ['à la valeur finale', 'à la consigne, dans tous les cas', 'au maximum'], e: 'On trace une bande de ± 5 % autour de la valeur finale.' } }
+],
+QUESTIONS: [
+  ['voc', 'cou', 'Qu’est-ce qui distingue une boucle fermée d’une chaîne directe ?', ['La sortie est mesurée et comparée à la consigne', 'Il y a un moteur', 'Il n’y a pas de consigne', 'Elle consomme moins'], 'La boucle de retour contient un capteur.'],
+  ['voc', 'jus', 'Un drone doit rester à 10 m. Une rafale le fait descendre. La rafale est…', ['une perturbation', 'une consigne', 'une erreur', 'un correcteur'], 'C’est une cause extérieure. L’erreur est l’écart d’altitude qui en résulte.'],
+  ['voc', 'cou', 'Que reçoit le correcteur en entrée ?', ['L’erreur', 'La sortie', 'La perturbation', 'La puissance du moteur'], 'Il transforme l’erreur en ordre de commande.'],
+  ['voc', 'sch', 'Où se place le capteur dans le schéma-bloc ?', ['Dans la chaîne de retour', 'Avant la consigne', 'Entre le correcteur et le moteur', 'Après la perturbation, en dehors de la boucle'], 'Il ramène l’image de la sortie vers le comparateur.'],
+  ['btf', 'loi', R`Chaîne directe de gain $G$, retour de gain $B$. Le gain en boucle fermée est…`, [R`$\dfrac{G}{1+GB}$`, R`$\dfrac{G}{1-GB}$`, R`$\dfrac{1}{1+GB}$`, R`$G+B$`], R`On part de $S=G(E-BS)$.`],
+  ['btf', 'cal', R`$K=4$, $A=5$, $B=1$. Que vaut $\dfrac SE$ ?`, [R`$\dfrac{20}{21}$`, R`$20$`, R`$\dfrac{1}{21}$`, R`$\dfrac{20}{19}$`], R`$\dfrac{KA}{1+KAB}=\dfrac{20}{21}$.`],
+  ['btf', 'jus', R`Si $KAB$ est très grand devant $1$, la sortie vaut environ…`, [R`$\dfrac EB$`, R`$KA\,E$`, R`$0$`, R`$B\,E$`], R`$\dfrac{KA}{1+KAB}\approx\dfrac{KA}{KAB}=\dfrac1B$.`],
+  ['btf', 'cou', 'Le régime permanent, c’est quand…', ['la sortie ne varie plus', 'le système démarre', 'la consigne est nulle', 'le système oscille'], 'Avant, on parle de régime transitoire.'],
+  ['err', 'loi', R`Quelle est l’erreur statique avec une boucle ouverte de gain $KAB$ ?`, [R`$\dfrac{E}{1+KAB}$`, R`$\dfrac{KAB\,E}{1+KAB}$`, R`$KAB\,E$`, R`$E(1+KAB)$`], R`$\varepsilon=E-BS$.`],
+  ['err', 'cal', R`Le gain de boucle ouverte vaut $24$. Quelle est l’erreur statique relative ?`, [R`$4\ \%$`, R`$24\ \%$`, R`$96\ \%$`, R`$1\ \%$`], R`$\dfrac{1}{1+24}=\dfrac1{25}=4\ \%$.`],
+  ['err', 'jus', 'Quel est le risque si on augmente beaucoup K sur un système réel ?', ['Des oscillations', 'Une erreur plus grande', 'Une réponse toujours plus lente', 'La consigne change'], 'La précision s’améliore, mais la stabilité peut se dégrader.'],
+  ['err', 'cou', 'Que fait un correcteur proportionnel ?', ['Il multiplie l’erreur par une constante', 'Il annule la perturbation', 'Il mesure la sortie', 'Il additionne toutes les erreurs passées'], R`Sa sortie est $K\varepsilon$.`],
+  ['per', 'cal', R`Consigne $50$, valeur finale $48$. Quelle est l’erreur relative ?`, [R`$4\ \%$`, R`$2\ \%$`, R`$96\ \%$`, R`$48\ \%$`], R`$\dfrac{50-48}{50}=4\ \%$.`],
+  ['per', 'cal', R`Valeur finale $20$, maximum $23$. Quel est le dépassement ?`, [R`$15\ \%$`, R`$3\ \%$`, R`$13\ \%$`, R`$23\ \%$`], R`$\dfrac{23-20}{20}=15\ \%$.`],
+  ['per', 'jus', 'Le cahier des charges interdit tout dépassement. Une courbe monte au-dessus de sa valeur finale, puis redescend.', ['Ce réglage est à éliminer', 'Ce réglage convient s’il est rapide', 'On ne peut rien dire', 'Il faut changer la consigne'], 'Un seul critère non respecté suffit à éliminer un réglage.'],
+  ['per', 'cou', 'La précision d’un système asservi se juge…', ['sur l’écart final avec la consigne', 'sur la durée du régime transitoire', 'sur le nombre d’oscillations', 'sur la puissance du moteur'], 'La durée concerne la rapidité, les oscillations la stabilité.']
+],
+OFFICIELS: [off('me1', 'Questions 1.3 et 1.4 : choix du correcteur d’un catamaran'), off('g2', 'Question 1.6 : réglage du correcteur de l’angle de braquage')],
+EXOS: [
+{ id: 'bases', niv: 'Les bases', t: 'La vitesse d’un treuil', min: 30, intro: R`Un treuil doit tourner à une vitesse choisie. Un capteur mesure la vitesse, et un correcteur proportionnel de gain $K$ commande le moteur.
+En régime permanent, le moteur a un gain $A=2{,}0$ (en rad/s par volt) et le retour est unitaire ($B=1$). La consigne est $E=45\ \text{rad/s}$.`, q: [
+  { s: 'voc', q: '**1.** Identifier la consigne, la sortie, l’erreur, et proposer une perturbation.', h: 'Qu’est-ce qui peut freiner un treuil ?', c: ['**Consigne :** la vitesse demandée, 45 rad/s. **Sortie :** la vitesse réelle du treuil.', '**Erreur :** la différence entre la consigne et la vitesse mesurée.', '**Perturbation :** le poids de la charge à lever, qui freine le treuil.'], g: [[2, 'Consigne, sortie et erreur sont justes', 'cou'], [1, 'La perturbation est une cause extérieure', 'jus']] },
+  { s: 'voc', q: '**2.** Tracer le schéma-bloc de l’asservissement.', h: 'Comparateur, correcteur, moteur, puis retour.', c: ['Le schéma part de la consigne E, passe par le comparateur, puis par les blocs K et A jusqu’à la sortie S. Le retour va de S au signe moins du comparateur.', '```\nE →(+)─ ε →[ K ]→[ A ]─┬→ S\n    (−)                │\n     └─────────────────┘\n```'], g: [[2, 'Les blocs sont dans le bon ordre', 'sch'], [2, 'Le retour arrive sur le signe moins', 'sch']] },
+  { s: 'btf', q: R`**3.** Établir l’expression de $S$ en fonction de $E$, $K$ et $A$.`, h: R`Pars de $\varepsilon=E-S$.`, c: [R`Chaîne directe : $S=KA\,\varepsilon$. Comparateur, avec un retour unitaire : $\varepsilon=E-S$.`, R`$S=KA(E-S)$, donc $S(1+KA)=KA\,E$.`, R`Or $1+KA\neq0$ car $K>0$ et $A>0$. Donc $S=\dfrac{KA}{1+KA}\,E$.`], g: [[2, 'Les deux relations de départ sont écrites', 'loi'], [2, 'Le calcul est complet', 'cal']] },
+  { s: 'err', q: R`**4.** On règle $K=4{,}0$ (en volts par rad/s). Calculer $S$, puis l’erreur en pourcentage.`, h: R`Calcule d’abord $KA$.`, c: [R`$KA=4{,}0\times2{,}0=8{,}0$, donc $S=\dfrac89\times45=40\ \text{rad/s}$.`, R`$\varepsilon=45-40=5\ \text{rad/s}$, soit $\dfrac5{45}\approx11\ \%$ de la consigne.`], g: [[2, 'La sortie est juste, avec l’unité', 'cal'], [2, 'L’erreur relative est juste', 'cal']] },
+  { s: 'err', q: R`**5.** Quelle valeur minimale de $K$ donne une erreur d’au plus $2\ \%$ ? Quel risque faut-il vérifier ensuite ?`, h: R`L’erreur relative vaut $\dfrac{1}{1+KA}$.`, c: [R`$\dfrac{\varepsilon}{E}=\dfrac{1}{1+KA}$. On veut $\dfrac{1}{1+2K}\leqslant0{,}02$.`, R`Comme $1+2K>0$, cela équivaut à $1+2K\geqslant50$, donc $K\geqslant24{,}5$.`, 'Un gain élevé peut provoquer des oscillations : il faut vérifier la **stabilité** et le dépassement par un essai ou une simulation.'], g: [[2, 'L’inéquation est posée', 'loi'], [2, 'La valeur minimale est juste', 'cal'], [1, 'Le risque d’oscillation est cité', 'jus']] }] },
+{ id: 'bac', bac: 1, niv: 'Type bac', t: 'Le ventilateur d’un respirateur', min: 40, intro: R`Le ventilateur d’un respirateur médical doit tourner à $100\ \text{rad/s}$, même si le tuyau se bouche en partie. En régime permanent :
+- le moteur a un gain $A=10\ \text{rad/s/V}$ ;
+- le capteur a un gain $B=0{,}050\ \text{V/(rad/s)}$ ;
+- le correcteur a un gain $K$ (sans unité) ;
+- la consigne est une tension $U_e=5{,}0\ \text{V}$ ;
+- quand le tuyau est en partie bouché, la vitesse baisse de $D=30\ \text{rad/s}$ en l’absence d’asservissement.
+On modélise donc la sortie par $S=KA\,\varepsilon-D$.
+**Cahier des charges, tuyau en partie bouché :** erreur sur la vitesse d’au plus $7\ \%$ ; dépassement d’au plus $10\ \%$ ; temps de réponse à $5\ \%$ d’au plus $0{,}5\ \text{s}$.`, q: [
+  { s: 'voc', q: R`**1.** Quelle est la perturbation ? Vérifier que la consigne de $5{,}0\ \text{V}$ correspond bien à $100\ \text{rad/s}$.`, h: 'Compare la consigne et la tension du capteur.', c: ['La perturbation est l’obstruction partielle du tuyau, qui fait baisser la vitesse.', R`À $100\ \text{rad/s}$, le capteur délivre $0{,}050\times100=5{,}0\ \text{V}$ : c’est bien la consigne.`], g: [[1, 'La perturbation est identifiée', 'cou'], [2, 'La correspondance est vérifiée avec le gain du capteur', 'jus']] },
+  { s: 'btf', q: R`**2.** Montrer que $S=\dfrac{KA\,U_e-D}{1+KAB}$.`, h: R`$\varepsilon=U_e-BS$.`, c: [R`Comparateur : $\varepsilon=U_e-BS$. On remplace dans $S=KA\,\varepsilon-D$ :`, R`$S=KA\,U_e-KAB\,S-D$, donc $S(1+KAB)=KA\,U_e-D$.`, R`Comme $1+KAB>0$, $S=\dfrac{KA\,U_e-D}{1+KAB}$.`], g: [[1, 'L’erreur est exprimée avec le gain du capteur', 'loi'], [3, 'Le calcul littéral est complet', 'cal']] },
+  { s: 'err', q: R`**3.** On choisit $K=38$. Calculer la vitesse sans obstruction, puis avec obstruction.`, h: R`Calcule d’abord $KAB$.`, c: [R`$KA=380$ et $KAB=380\times0{,}050=19$, donc $1+KAB=20$.`, R`Sans obstruction ($D=0$) : $S=\dfrac{380\times5{,}0}{20}=95\ \text{rad/s}$.`, R`Avec obstruction : $S=\dfrac{1900-30}{20}=93{,}5\ \text{rad/s}$.`], g: [[2, 'La vitesse sans obstruction est juste', 'cal'], [2, 'La vitesse avec obstruction est juste', 'cal']] },
+  { s: 'err', q: '**4.** De combien l’asservissement réduit-il l’effet de la perturbation ? Commenter.', h: 'Compare les deux baisses de vitesse.', c: [R`Sans asservissement, la vitesse baisse de $30\ \text{rad/s}$. Avec, elle baisse de $95-93{,}5=1{,}5\ \text{rad/s}$.`, R`L’effet de la perturbation est divisé par $\dfrac{30}{1{,}5}=20$, c’est-à-dire par $1+KAB$. L’asservissement protège le patient d’une obstruction partielle.`], g: [[2, 'Le facteur 20 est trouvé', 'cal'], [1, 'Le commentaire relie le résultat à l’usage', 'jus']] },
+  { s: 'per', q: R`**5.** Une simulation avec obstruction donne les résultats suivants. Choisir le réglage, en justifiant.
+**$K=10$** : vitesse finale $78{,}3\ \text{rad/s}$, dépassement $0\ \%$, temps de réponse $0{,}9\ \text{s}$.
+**$K=38$** : vitesse finale $93{,}5\ \text{rad/s}$, dépassement $8\ \%$, temps de réponse $0{,}3\ \text{s}$.
+**$K=100$** : vitesse finale $97{,}5\ \text{rad/s}$, dépassement $45\ \%$, temps de réponse $0{,}8\ \text{s}$.`, h: 'Vérifie les trois critères pour chaque réglage.', c: [R`**$K=10$ :** l’erreur vaut $\dfrac{100-78{,}3}{100}\approx22\ \%>7\ \%$, et $0{,}9\ \text{s}>0{,}5\ \text{s}$. Ce réglage est éliminé.`, R`**$K=100$ :** l’erreur vaut $2{,}5\ \%$, mais le dépassement ($45\ \%$) et le temps de réponse ($0{,}8\ \text{s}$) sont trop grands. Ce réglage est éliminé.`, R`**$K=38$ :** erreur de $6{,}5\ \%\leqslant7\ \%$, dépassement de $8\ \%\leqslant10\ \%$ et temps de réponse de $0{,}3\ \text{s}\leqslant0{,}5\ \text{s}$.`, R`On choisit **$K=38$**, le seul réglage qui respecte les trois critères.`], g: [[2, 'Les erreurs sont calculées par rapport à la consigne', 'cal'], [2, 'Chaque réglage éliminé l’est avec un critère et une valeur', 'jus'], [2, 'La conclusion cite les trois critères', 'jus']] }] }
+]
+};
+
+{
+const PY = s => '```\n' + s + '\n```';
+CH.s10 = {
+slug: 'algorithmes', court: 'les algorithmes et Python', sur: 'sur les algorithmes', debut: 'Commence les algorithmes et Python', src: ['progs'], ess: 2,
+note: 'Tous les programmes de ce chapitre sont écrits pour l’appli et ont été exécutés avec Python 3.',
+act: { pas: 0 },
+ACT: {
+  trace() {
+    const L = ['niveau = 0', 'tours = 0', 'while niveau < 10:', '    niveau = niveau + 4', '    tours = tours + 1', 'print(tours)'], E = [[0, 0, null, 'On crée la variable niveau.']]; let n = 0, t = 0;
+    E.push([1, 0, 0, 'On crée la variable tours.']);
+    while (true) { E.push([2, n, t, n < 10 ? nb(n) + ' < 10 est vrai : on entre dans la boucle.' : nb(n) + ' < 10 est faux : on sort de la boucle.']); if (n >= 10) break; n += 4; E.push([3, n, t, 'On ajoute 4 au niveau.']); t++; E.push([4, n, t, 'On compte un tour de plus.']); }
+    E.push([5, n, t, 'Le programme affiche ' + t + '.']);
+    const k = Math.min(act.pas, E.length - 1), e = E[k];
+    return `<h3>Exécute le programme à la place de Python</h3><pre>${L.map((l, i) => i === e[0] ? '<b style="color:#ffd166">▶ ' + esc(l) + '</b>' : '  ' + esc(l)).join('\n')}</pre><p>${e[3]}</p><p>niveau = <b>${e[1]}</b> ; tours = <b>${e[2] === null ? 'pas encore créée' : e[2]}</b></p><div class="rang">${k < E.length - 1 ? bt('pasact', 'Instruction suivante', 'trace,pas,1') : bt('pasact', 'Recommencer', 'trace,pas,=0', 'b2')}</div>`;
+  }
+},
+COMP: {
+  var: ['Variables et conditions', 1, 'Écris un test avec if, elif et else pour trois plages de température.'],
+  bou: ['Boucles', 2, 'Fais le tableau de suivi des variables d’une boucle while, tour par tour.'],
+  fon: ['Fonctions et listes', 3, 'Réécris sans modèle la fonction qui calcule la moyenne d’une liste.'],
+  eta: ['Diagramme d’états-transitions', 4, 'Trace le diagramme d’états d’un feu tricolore pour piétons avec bouton.'],
+  ia: ['Notions d’intelligence artificielle', 5, 'Explique avec un exemple ce que sont les données d’apprentissage.']
+},
+LECONS: [
+{ t: 'Variables et conditions', min: 8, b: [
+  ['def', 'Affectation', '`temp = 21` range la valeur 21 dans la variable `temp`. Le signe `=` n’est pas une égalité : c’est un ordre.'],
+  ['tab', 'Types utiles', [['`int`', 'Un entier : `12`'], ['`float`', 'Un nombre à virgule, écrit avec un point : `3.5`'], ['`bool`', '`True` ou `False`'], ['`str`', 'Du texte : `"ouvert"`'], ['`list`', 'Une liste : `[18, 21, 19]`']]],
+  ['p', 'Un programme choisit avec `if`, `elif` et `else`. Le premier test vrai est exécuté, les suivants sont ignorés. Le décalage à droite, l’**indentation**, montre ce qui dépend du test.'],
+  ['ex', 'Commander un chauffage : pleine puissance sous 17 °C, demi-puissance de 17 à 20 °C exclus, arrêt sinon.', [PY(`if temp < 17:
+    puissance = 100
+elif temp < 20:
+    puissance = 50
+else:
+    puissance = 0`), 'Le deuxième test n’est lu que si le premier est faux : on sait alors que `temp` vaut au moins 17.']],
+  ['tab', 'Comparer et combiner', [['`==` et `!=`', 'Égal, différent'], ['`<=` et `>=`', 'Inférieur ou égal, supérieur ou égal'], ['`and`, `or`, `not`', 'Et, ou, non']]],
+  ['piege', '`=` range une valeur, `==` compare deux valeurs. Et n’oublie pas les deux-points à la fin de la ligne du `if`.']],
+  k: { q: 'Comment teste-t-on si la variable etat vaut 1 ?', o: ['`if etat == 1:`', '`if etat = 1:`', '`etat == 1 if:`'], e: 'La comparaison s’écrit avec deux signes égal, et la ligne finit par deux-points.' } },
+{ t: 'Les boucles', min: 9, b: [
+  ['tab', 'Deux boucles', [['`for i in range(5):`', 'Nombre de tours connu : `i` vaut 0, 1, 2, 3 puis 4'], ['`while condition:`', 'On recommence tant que la condition est vraie']]],
+  ['act', 'trace'],
+  ['p', 'Le **tableau de suivi** des variables est la meilleure méthode pour comprendre un programme, le jour du bac aussi : une colonne par variable, une ligne par tour.'],
+  ['ex', 'Une batterie de 50 Wh perd 8 % de son énergie à chaque heure. Au bout de combien d’heures reste-t-il moins de 30 Wh ?', [PY(`energie = 50
+heures = 0
+while energie >= 30:
+    energie = energie * 0.92
+    heures = heures + 1
+print(heures)`), 'Le programme affiche **7**. On continue **tant que** l’énergie est encore d’au moins 30 Wh : c’est le contraire de la condition d’arrêt.']],
+  ['piege', 'Dans une boucle `while`, une instruction doit faire évoluer la condition. Sinon, la boucle ne s’arrête jamais.']],
+  k: { q: 'Combien de tours fait la boucle « for i in range(4): » ?', o: ['4', '3', '5'], e: '`i` prend les valeurs 0, 1, 2 et 3 : cela fait 4 tours.' } },
+{ t: 'Fonctions et listes', min: 9, b: [
+  ['def', 'Fonction', 'Bloc d’instructions qui porte un nom, reçoit des **paramètres** et renvoie un résultat avec `return`.'],
+  ['tab', 'Manipuler une liste', [['`mes[0]`', 'Le premier élément'], ['`mes[-1]`', 'Le dernier élément'], ['`len(mes)`', 'Le nombre d’éléments'], ['`mes.append(20)`', 'Ajoute 20 à la fin'], ['`for m in mes:`', 'Parcourt les éléments un par un']]],
+  ['ex', 'Écrire une fonction qui renvoie la moyenne d’une liste de mesures.', [PY(`def moyenne(mes):
+    somme = 0
+    for m in mes:
+        somme = somme + m
+    return somme / len(mes)`), 'Exemple : `moyenne([18, 21, 24])` renvoie `21.0`. La liste ne doit pas être vide, sinon on divise par zéro.']],
+  ['ex', 'Écrire une fonction qui compte les mesures supérieures à un seuil.', [PY(`def compte(mes, seuil):
+    n = 0
+    for m in mes:
+        if m > seuil:
+            n = n + 1
+    return n`), 'La variable `n` est un **compteur** : elle part de 0 et augmente de 1 à chaque mesure trouvée.']],
+  ['piege', 'Une liste de 5 éléments va de l’indice 0 à l’indice **4**. Et `return` arrête la fonction : placé dans la boucle, il l’interrompt au premier tour.']],
+  k: { q: 'mes = [12, 15, 9]. Que vaut mes[1] ?', o: ['15', '12', '9'], e: 'Les indices commencent à 0 : `mes[1]` est le deuxième élément.' } },
+{ t: 'Du diagramme d’états au programme', min: 11, b: [
+  ['def', 'Diagramme d’états-transitions', 'Il décrit un système par ses **états** (ce qu’il fait) et ses **transitions** (l’événement ou la condition qui le fait changer d’état).'],
+  ['tab', 'Exemple : une lampe à détecteur', [['État 0, éteinte', 'Passe à l’état 1 si une présence est détectée'], ['État 1, allumée', 'Passe à l’état 0 si 30 s passent sans présence']]],
+  ['meth', 'traduire en programme', '1. Une variable `etat` retient l’état actuel.\n2. Un `if` ou un `elif` par état.\n3. Dans chaque état : on écrit les actions, puis on teste les transitions **qui partent de cet état**.\n4. Le tout est répété en boucle.'],
+  ['ex', 'Traduire la lampe en programme. La fonction est appelée en boucle.', [PY(`def suivant(etat, presence, duree):
+    if etat == 0:
+        if presence:
+            etat = 1
+    elif etat == 1:
+        if not presence and duree >= 30:
+            etat = 0
+    return etat`), '`duree` est le temps écoulé depuis la dernière présence, en secondes.']],
+  ['piege', 'Avec deux `if` à la suite au lieu de `if` et `elif`, le programme peut traverser deux états en un seul passage.']],
+  k: { q: 'Que contient une transition ?', o: ['La condition pour changer d’état', 'Le nom du programme', 'La durée de vie du système'], e: 'Elle est franchie quand l’événement se produit ou que la condition devient vraie.' } },
+{ t: 'L’intelligence artificielle, en bref', min: 7, b: [
+  ['p', 'Dans un programme classique, une personne écrit les règles. Avec l’**apprentissage automatique**, le programme règle lui-même ses paramètres à partir d’exemples.'],
+  ['tab', 'Le vocabulaire', [['Données d’apprentissage', 'Les exemples qui servent à régler le modèle'], ['Étiquette', 'La bonne réponse associée à un exemple : « fruit mûr »'], ['Modèle', 'Ce qui est réglé : il transforme une entrée en prédiction'], ['Données de test', 'Des exemples jamais vus, pour mesurer la qualité du modèle']]],
+  ['def', 'Apprentissage supervisé', 'Apprentissage à partir d’exemples **étiquetés**. On l’utilise pour classer (mûr ou non) ou pour estimer une valeur.'],
+  ['ex', 'Une machine trie des pommes par caméra. Le modèle réussit 99 % des images d’apprentissage, mais 70 % des images de test. Que conclure ?', ['Seules les images de test disent comment le modèle se comporte sur des cas nouveaux.', 'Ici, il a trop bien retenu ses exemples et généralise mal : c’est le **surapprentissage**.', 'On peut ajouter des images plus variées, puis tester à nouveau.']],
+  ['piege', 'Un modèle n’est jamais meilleur que ses données. S’il n’a vu que des pommes rouges, il se trompera sur les vertes.']],
+  k: { q: 'Pourquoi garder des données de test à part ?', o: ['Pour évaluer le modèle sur des cas nouveaux', 'Pour aller plus vite', 'Pour cacher les erreurs'], e: 'Un bon score sur des exemples déjà vus ne prouve pas que le modèle sait généraliser.' } }
+],
+QUESTIONS: [
+  ['var', 'cal', 'Que vaut x à la fin ?\n' + PY('x = 5\nx = x + 2\nx = x * 3'), ['21', '11', '15', '7'], 'x vaut 5, puis 7, puis 21.'],
+  ['var', 'sch', 'Que vaut p si t = 25 ?\n' + PY('if t > 20:\n    p = 1\nelif t > 10:\n    p = 2\nelse:\n    p = 3'), ['1', '2', '3', '1 puis 2'], 'Le premier test vrai est exécuté, les suivants sont ignorés.'],
+  ['var', 'cou', 'Quel symbole compare deux valeurs en Python ?', ['==', '=', ':=', '=>'], 'Un seul signe égal range une valeur dans une variable.'],
+  ['var', 'jus', 'Une alarme sonne si la porte est ouverte et si le système est actif. Quel test écrire ?', ['`if ouverte and actif:`', '`if ouverte or actif:`', '`if ouverte and not actif:`', '`if not ouverte and actif:`'], 'Les deux conditions doivent être vraies en même temps.'],
+  ['bou', 'cal', 'Que vaut s à la fin ?\n' + PY('s = 0\nfor i in range(4):\n    s = s + i'), ['6', '10', '4', '3'], 'i vaut 0, 1, 2 puis 3 : la somme est 6.'],
+  ['bou', 'cal', 'Que vaut n à la fin ?\n' + PY('n = 1\nwhile n < 20:\n    n = n * 3'), ['27', '20', '9', '18'], 'n vaut 1, 3, 9, puis 27. Comme 27 n’est pas inférieur à 20, la boucle s’arrête.'],
+  ['bou', 'jus', 'On veut remplir une cuve jusqu’à 100 L. Quelle condition écrire après while ?', ['`volume < 100`', '`volume >= 100`', '`volume == 100`', '`volume > 100`'], 'On continue tant que l’objectif n’est pas atteint.'],
+  ['bou', 'sch', 'Que se passe-t-il ici ?\n' + PY('n = 0\nwhile n < 5:\n    print(n)'), ['La boucle ne s’arrête jamais', 'Elle affiche 0, 1, 2, 3, 4', 'Elle n’affiche rien', 'Elle fait 5 tours'], 'n ne change pas : la condition reste toujours vraie.'],
+  ['fon', 'cal', 'Que renvoie f(4) ?\n' + PY('def f(a):\n    b = a + 1\n    return b * 2'), ['10', '9', '8', '5'], 'b vaut 5 et la fonction renvoie 10.'],
+  ['fon', 'cou', 'Une liste contient 8 éléments. Quel est l’indice du dernier ?', ['7', '8', '9', '6'], 'Les indices commencent à 0. On peut aussi écrire −1.'],
+  ['fon', 'jus', 'Que fait return ?', ['Il renvoie un résultat et arrête la fonction', 'Il affiche un résultat à l’écran', 'Il recommence la fonction', 'Il efface les variables'], 'Pour afficher, on utilise print.'],
+  ['fon', 'sch', 'Que calcule cette fonction ?\n' + PY('def f(l):\n    m = l[0]\n    for x in l:\n        if x > m:\n            m = x\n    return m'), ['Le maximum de la liste', 'La moyenne de la liste', 'Le minimum de la liste', 'Le dernier élément'], 'm est remplacé chaque fois qu’un élément est plus grand.'],
+  ['eta', 'cou', 'Dans un diagramme d’états, à quoi sert une transition ?', ['À passer d’un état à un autre sous une condition', 'À décrire une action permanente', 'À nommer le système', 'À mesurer une grandeur'], 'Elle porte l’événement ou la condition de passage.'],
+  ['eta', 'jus', 'Un portail est dans l’état « ouverture ». Quelles transitions faut-il tester ?', ['Celles qui partent de cet état', 'Toutes celles du diagramme', 'Celles qui arrivent à cet état', 'Aucune'], 'Les autres ne concernent pas l’état actuel.'],
+  ['eta', 'sch', 'Dans un programme, comment représente-t-on l’état actuel ?', ['Par une variable', 'Par une fonction différente à chaque instant', 'Par un commentaire', 'Par une boucle for'], 'On teste ensuite sa valeur avec if et elif.'],
+  ['ia', 'cou', 'Qu’est-ce que l’apprentissage supervisé ?', ['Un apprentissage à partir d’exemples étiquetés', 'Un programme surveillé par caméra', 'Un programme sans données', 'Une suite de règles écrites à la main'], 'Chaque exemple est fourni avec sa bonne réponse.'],
+  ['ia', 'jus', 'Un modèle a 98 % de réussite en apprentissage et 60 % en test. Il…', ['généralise mal', 'est excellent', 'est trop lent', 'n’a rien appris'], 'C’est le signe d’un surapprentissage.'],
+  ['ia', 'jus', 'Quelle précaution améliore la fiabilité d’un modèle ?', ['Des exemples variés et représentatifs', 'Tester sur les exemples déjà appris', 'N’utiliser qu’un seul exemple', 'Supprimer les données de test'], 'Les données doivent ressembler aux situations réelles.']
+],
+OFFICIELS: [off('me1', 'Question 1.11 : compléter un programme Python'), off('ag1', 'Questions 2 à 4 : du diagramme d’état au programme'), off('me2', 'Question 1.16 : compléter un algorithme'), off('g1', 'Questions 1.15 et 1.17 : programme d’un système de sécurité')],
+EXOS: [
+{ id: 'bases', niv: 'Les bases', t: 'Une serre connectée', min: 30, intro: 'Une serre mesure sa température toutes les heures. Les mesures d’une journée sont rangées dans une liste `temp`. Tu peux écrire les programmes sur papier, puis les tester.', q: [
+  { s: 'fon', q: '**1.** On donne `temp = [14, 16, 21, 27, 31, 24]`. Que valent `temp[0]`, `temp[3]`, `temp[-1]` et `len(temp)` ?', h: 'Le premier indice est 0.', c: ['`temp[0]` vaut 14, `temp[3]` vaut 27, `temp[-1]` vaut 24 et `len(temp)` vaut 6.'], g: [[4, 'Les quatre valeurs sont justes (1 point chacune)', 'cou']] },
+  { s: 'var', q: '**2.** Écrire une fonction `commande(t)` qui renvoie `"chauffer"` si t est inférieur à 16, `"ventiler"` si t est supérieur à 28, et `"rien"` sinon.', h: 'if, elif, else.', c: [PY(`def commande(t):
+    if t < 16:
+        return "chauffer"
+    elif t > 28:
+        return "ventiler"
+    else:
+        return "rien"`), 'On vérifie les limites : pour 16 et pour 28, la fonction renvoie « rien ».'], g: [[2, 'Les trois cas sont traités', 'sch'], [1, 'Les comparaisons sont strictes', 'jus'], [1, 'La syntaxe est juste : deux-points et indentation', 'cou']] },
+  { s: 'bou', q: '**3.** Écrire une fonction `heures_chaudes(temp, seuil)` qui renvoie le nombre de mesures strictement supérieures au seuil. Donner le résultat pour un seuil de 23.', h: 'Utilise un compteur.', c: [PY(`def heures_chaudes(temp, seuil):
+    n = 0
+    for t in temp:
+        if t > seuil:
+            n = n + 1
+    return n`), 'Les mesures 27, 31 et 24 dépassent 23 : la fonction renvoie **3**.'], g: [[1, 'Le compteur est créé avant la boucle', 'sch'], [2, 'La boucle parcourt toute la liste', 'sch'], [2, 'Le return est après la boucle', 'jus'], [1, 'Le résultat est juste', 'cal']] },
+  { s: 'bou', q: '**4.** La nuit, le chauffage est coupé. La serre est à 20 °C et l’écart avec l’extérieur, à 5 °C, diminue de 10 % chaque heure. Écrire un programme qui affiche au bout de combien d’heures la serre passe sous 12 °C.', h: 'Au départ, l’écart vaut 15. La serre est à 5 + écart.', c: [PY(`ecart = 15
+heures = 0
+while 5 + ecart >= 12:
+    ecart = ecart * 0.9
+    heures = heures + 1
+print(heures)`), 'Le programme affiche **8**. Après 7 heures, il fait encore environ 12,2 °C ; après 8 heures, environ 11,5 °C.'], g: [[2, 'Les variables sont créées avec la bonne valeur de départ', 'sch'], [2, 'La condition est bien « tant que la serre est à 12 °C ou plus »', 'jus'], [2, 'Les deux variables évoluent dans la boucle', 'sch']] }] },
+{ id: 'bac', bac: 1, niv: 'Type bac', t: 'Un portail automatique', min: 40, intro: `Un portail coulissant a quatre états.
+**État 0, fermé.** Moteur à l’arrêt. Il passe à l’état 1 si la télécommande est actionnée (\`cmd\`).
+**État 1, ouverture.** Moteur dans le sens 1. Il passe à l’état 2 quand le capteur de fin d’ouverture est actionné (\`fin_o\`).
+**État 2, ouvert.** Moteur à l’arrêt. Il passe à l’état 3 après 20 s, si aucun obstacle n’est présent.
+**État 3, fermeture.** Moteur dans le sens −1. Il passe à l’état 1 si un obstacle est détecté (\`obs\`), sinon à l’état 0 quand le capteur de fin de fermeture est actionné (\`fin_f\`).
+Les variables \`cmd\`, \`fin_o\`, \`fin_f\` et \`obs\` valent \`True\` ou \`False\`. La variable \`duree\` est le temps passé dans l’état actuel, en secondes.`, q: [
+  { s: 'eta', q: '**1.** Tracer le diagramme d’états-transitions du portail.', h: 'Quatre états, cinq flèches.', c: ['Le diagramme a quatre états et **cinq** transitions :', 'De 0 vers 1 : `cmd`. De 1 vers 2 : `fin_o`. De 2 vers 3 : `duree >= 20` et `non obs`.', 'De 3 vers 1 : `obs`. De 3 vers 0 : `fin_f` et `non obs`.', 'L’état initial est repéré par une flèche sans origine, ici vers l’état 0. Chaque état porte la commande du moteur.'], g: [[2, 'Les cinq transitions sont présentes, dans le bon sens', 'sch'], [1, 'Chaque transition porte sa condition', 'sch'], [1, 'Les commandes du moteur et l’état initial sont indiqués', 'cou']] },
+  { s: 'fon', q: '**2.** Écrire une fonction `moteur(etat)` qui renvoie 1, −1 ou 0 selon l’état.', h: 'Deux états arrêtent le moteur.', c: [PY(`def moteur(etat):
+    if etat == 1:
+        return 1
+    elif etat == 3:
+        return -1
+    else:
+        return 0`)], g: [[2, 'Les quatre états sont traités', 'sch'], [1, 'La syntaxe est juste', 'cou']] },
+  { s: 'eta', q: '**3.** Compléter les parties notées A, B, C et D.\n' + PY(`def suivant(etat, cmd, fin_o, fin_f, obs, duree):
+    if etat == 0:
+        if cmd:
+            etat = 1
+    elif etat == 1:
+        if A:
+            etat = 2
+    elif etat == 2:
+        if B:
+            etat = 3
+    elif etat == 3:
+        if C:
+            etat = 1
+        elif D:
+            etat = 0
+    return etat`), h: 'Lis les transitions qui partent de chaque état.', c: ['**A :** `fin_o`', '**B :** `duree >= 20 and not obs`', '**C :** `obs`', '**D :** `fin_f`', 'Dans l’état 3, l’obstacle est testé **en premier** : la sécurité passe avant la fin de course.'], g: [[1, 'A est juste', 'sch'], [2, 'B contient les deux conditions', 'sch'], [2, 'C et D sont justes et dans cet ordre', 'jus']] },
+  { s: 'eta', q: '**4.** Le portail est dans l’état 3. Au même instant, `obs` et `fin_f` valent `True`. Quel est l’état suivant ? Pourquoi est-ce important ?', h: 'Suis l’ordre des tests.', c: ['Le test sur `obs` est vrai, donc `etat` prend la valeur **1**. Le `elif` est alors ignoré.', 'Le portail se rouvre : une personne ou un objet coincé est libéré.'], g: [[1.5, 'L’état suivant est justifié par l’ordre des tests', 'jus'], [1.5, 'L’explication relie le programme à la sécurité', 'jus']] },
+  { s: 'bou', q: '**5.** Les durées des dernières ouvertures, en secondes, sont rangées dans une liste. Écrire une fonction `alerte(durees)` qui renvoie `True` si la moyenne dépasse 12 s, et `False` sinon. Tester à la main avec `[10, 12, 11, 17]`.', h: 'Calcule la somme avec une boucle, puis la moyenne.', c: [PY(`def alerte(durees):
+    somme = 0
+    for d in durees:
+        somme = somme + d
+    return somme / len(durees) > 12`), 'La somme vaut 50 et la moyenne 12,5. Comme 12,5 > 12, la fonction renvoie **True** : le mécanisme est peut-être à graisser.', 'On suppose que la liste n’est pas vide.'], g: [[2, 'La moyenne est calculée avec une boucle', 'sch'], [2, 'La fonction renvoie un booléen', 'sch'], [1, 'Le test à la main est juste', 'cal']] }] }
+]
+};
+}
 
 // Chapitre de maths expertes « Complexes : point de vue algébrique »
 Object.assign(SRC, {

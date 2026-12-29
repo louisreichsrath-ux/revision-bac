@@ -1,6 +1,7 @@
 // Versions de l’appli, la plus récente en premier : [numéro, date, nouveautés]
 // Ajouter une ligne à chaque mise en ligne : c’est ce numéro que compare le bouton « Mise à jour ».
 const VERSIONS = [
+  ['1.4', '2026-12-29', ['SI : mouvements et liaisons, systèmes asservis, algorithmes et Python', 'Physique : décrire un mouvement, deuxième loi de Newton, champ uniforme, satellites et lois de Kepler', 'Philo : le barème du paragraphe suit exactement les 9 points de ton professeur']],
   ['1.3', '2026-12-29', ['Philo : les sept notions vues en classe, avec trois auteurs qui se répondent', 'Philo : la méthode de la dissertation et de l’explication de texte, avec le barème de ta classe', 'Rubrique « Repères » : 31 fiches et des séries de 10 questions']],
   ['1.2.1', '2026-12-29', ['Correction du bouton « Passer aux exercices » après un QCM réussi']],
   ['1.2', '2026-12-29', ['Trois chapitres de maths : limites de fonctions, dérivation et convexité, continuité', 'Deux chapitres de maths expertes : nombres complexes, divisibilité et congruences', 'L’appli propose le bon chapitre selon ce que tu as vu en classe']],
