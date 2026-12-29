@@ -501,6 +501,7 @@ const A = {
       const w = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (w) w.update().catch(() => { });
       location.reload(); return true; } catch (e) { MAJ.etat = 'reseau'; } },
   pasact(v) { const [z, k, d] = v.split(','); act[k] = d[0] === '=' ? +d.slice(1) : act[k] + +d; maj(z); },
+  lancer(v) { const T = act.tirs; if (v === '0') T.length = 0; else for (let i = 0; i < +v; i++) T.push(Math.random() < .5 ? 1 : 0); maj('pieces'); },
   lu(v) { const [n, r] = v.split(','), K = ici(); etat(K).lec[n] = 1; S.der = K.id; sauver(); location.hash = r; return true; },
   qdeb() {
     const K = ici(), E = etat(K), P = E.posees, { QUESTIONS, COMP } = K, k = Object.keys(COMP), dej = new Set(), noy = K.noyau || k, reste = k.filter(x => !noy.includes(x));
@@ -576,7 +577,7 @@ function dessine(neuve) {
   if (neuve) { scrollTo(0, 0); h.focus({ preventScroll: true }); }
   else if (cle) { const b = (cle[2] && $(cle[2])) || [...racine.querySelectorAll('[data-a],[data-c]')].find(e => (e.dataset.a || e.dataset.c) === cle[0] && e.dataset.v === cle[1] && !e.disabled) || racine.querySelector('.retourq') || h; if (!b.matches('button,input,a,select,textarea,h1')) b.tabIndex = -1; b.focus({ preventScroll: true }); }
 }
-racine.addEventListener('click', async e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const r = await A[b.dataset.a](b.dataset.v); if (r !== true && !['dom', 'pas', 'pas0', 'her', 'her0', 'pasact'].includes(b.dataset.a)) dessine(); });
+racine.addEventListener('click', async e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const r = await A[b.dataset.a](b.dataset.v); if (r !== true && !['dom', 'pas', 'pas0', 'her', 'her0', 'pasact', 'lancer'].includes(b.dataset.a)) dessine(); });
 racine.addEventListener('change', async e => { const b = e.target.closest('[data-c]'); if (!b) return; await C[b.dataset.c](b.dataset.v, b.checked, b); dessine(); });
 racine.addEventListener('input', e => { const r = e.target.dataset.r; if (r) { regle(r, +e.target.value); $('v' + r).textContent = e.target.value; return; } const k = e.target.dataset.i; if (!k) return; act[k] = Math.round(e.target.value * 100) / 100; const z = e.target.closest('[data-act]'), n = z.dataset.act, t = document.createElement('div'); t.innerHTML = ACT[n](); // on garde le curseur en place pendant le glissement
   z.querySelector('svg').replaceWith(t.querySelector('svg')); z.querySelector('label b').replaceWith(t.querySelector('label b')); const p = z.querySelectorAll('p'), q = t.querySelectorAll('p'); p.forEach((x, i) => x.replaceWith(q[i])); });
