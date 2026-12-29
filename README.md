@@ -1,2 +1,26 @@
-# revision-bac
-Appli de révision du bac 2027
+# Révision Bac
+
+Appli de révision du bac 2027 (terminale générale, spécialités maths et SI). Elle marche hors connexion, et les progrès restent sur l’appareil.
+
+- `docs/` : la version web, mise en ligne par GitHub Pages (fabriquée, ne pas modifier à la main)
+- `revision-bac.html` : la même appli en un seul fichier (fabriqué)
+- `src/contenu/` : cours, questions, exercices, liste des chapitres et versions
+- `src/app.js`, `src/style.css`, `src/index.html` : l’appli
+- `construire.js` : assemble les deux (`npm install`, puis `node construire.js`)
+- `formules.js`, `essai.js`, `essai-carnet.js`, `essai-param.js` : vérifications (Chrome nécessaire)
+
+## Mettre en ligne une nouvelle version
+
+1. Ajouter une ligne en haut de `src/contenu/versions.js` : le bouton « Mise à jour » compare ce numéro.
+2. Lancer `node construire.js`, puis les vérifications.
+3. Envoyer sur la branche principale, `docs/` compris.
+
+Pour ne pas perdre les progrès : ajouter les nouvelles questions uniquement à la fin de `suites-questions.js`, sans supprimer ni déplacer les anciennes, et garder la clé `revision-bac.v1`.
+
+## Règles choisies
+
+QCM validé à 8/10 et exercice type bac à 14/20 (9/10 et 16/20 avec l’exigence élevée), environ 90 minutes par chapitre dans le planning. Énoncés et corrections rédigés pour l’appli, à faire relire par un professeur.
+
+## Éléments d’autres auteurs
+
+[KaTeX](https://github.com/KaTeX/KaTeX) (licence MIT) et les polices [IBM Plex](https://github.com/IBM/plex) (licence SIL OFL 1.1) sont inclus dans l’appli.
