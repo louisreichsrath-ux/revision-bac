@@ -1,0 +1,83 @@
+CH.s7 = {
+slug: 'dynamique', court: 'la dynamique des solides', sur: 'sur la dynamique des solides', debut: 'Commence la dynamique des solides', src: ['progs'], ess: 3,
+note: 'Les mécanismes et leurs données sont inventés pour l’appli.',
+act: { ta: 4 },
+ACT: {
+  trapeze() {
+    const t = act.ta / 10, T = 2, v = 1.5, X = x => 35 + x * 135, Y = y => 130 - y * 65, d = v * (T - t);
+    return `<h3>Lire une loi de vitesse</h3><svg viewBox="0 0 320 160" role="img" aria-label="Loi de vitesse en trapèze"><path d="M${X(0)} ${Y(0)}L${X(t)} ${Y(v)}H${X(T - t)}L${X(T)} ${Y(0)}Z" fill="var(--pale)" stroke="var(--bleu)" stroke-width="3"/><path d="M35 140V15M30 130H312" stroke="var(--encre)"/><path d="M${X(0)} ${Y(0)}L${X(t)} ${Y(v)}" stroke="var(--orange)" stroke-width="4"/><text x="4" y="${Y(v) + 4}">1,5</text><text x="40" y="18">v (m/s)</text><text x="${X(T) - 6}" y="148">2 s</text></svg><label>Durée d’accélération : <b>${nb(t, 1)} s</b><input type="range" data-i="ta" min="1" max="10" step="1" value="${act.ta}"></label><p>Accélération : 1,5 ÷ ${nb(t, 1)} = <b>${nb(v / t, 2)} m/s²</b>. Distance, c’est-à-dire l’aire : <b>${nb(d, 2)} m</b>. Accélérer plus vite fait gagner de la distance, mais demande plus de force.</p>`;
+  }
+},
+COMP: {
+  cin: ['Lois de vitesse et accélération', 1, 'Lis l’accélération et la distance sur un trapèze de vitesse.'],
+  tra: ['Dynamique en translation', 2, 'Écris la rédaction complète : isoler, bilan, théorème, projection.'],
+  rot: ['Dynamique en rotation', 3, 'Calcule un couple de démarrage avec J et l’accélération angulaire.'],
+  ine: ['Inertie équivalente et motorisation', 4, 'Ramène une inertie à l’arbre moteur avec un rapport de réduction.']
+},
+LECONS: [
+{ t: 'Lire une loi de vitesse', min: 8, b: [
+  ['p', 'Beaucoup de mécanismes suivent une loi de vitesse en **trapèze** : accélération constante, vitesse constante, freinage constant.'],
+  ['tab', 'Translation et rotation, en parallèle', [['Position', R`$x$ en m ; $\theta$ en rad`], ['Vitesse', R`$v$ en m/s ; $\omega$ en rad/s`], ['Accélération', R`$a=\dfrac{\mathrm dv}{\mathrm dt}$ ; $\ddot\theta=\dfrac{\mathrm d\omega}{\mathrm dt}$`]]],
+  ['p', R`Sur le graphique de la vitesse, l’accélération est la **pente** et le déplacement est l’**aire** sous la courbe.`],
+  ['act', 'trapeze'],
+  ['ex', R`Un moteur passe de $0$ à $1200\ \text{tr/min}$ en $0{,}40\ \text s$, à accélération constante. Calculer l’accélération angulaire et l’angle parcouru.`, [R`$\omega=\dfrac{2\pi\times1200}{60}\approx126\ \text{rad/s}$, donc $\ddot\theta=\dfrac{126}{0{,}40}\approx314\ \text{rad/s}^2$.`, R`$\theta$ est l’aire du triangle : $\dfrac{0{,}40\times126}2\approx25\ \text{rad}$, soit environ $4$ tours.`]],
+  ['piege', R`Convertis les tr/min en rad/s **avant** de calculer l’accélération angulaire.`]],
+  k: { q: 'Sur un graphique de vitesse, que représente l’aire sous la courbe ?', o: ['Le déplacement', 'L’accélération', 'La force'], e: 'La pente, elle, donne l’accélération.' } },
+{ t: 'Solide en translation rectiligne', min: 9, b: [
+  ['th', 'Principe fondamental de la dynamique, translation', R`Dans un référentiel galiléen, pour un solide de masse $m$ en translation : $\sum\vec F_{\text{ext}}=m\,\vec a_G$. C’est le théorème de la résultante dynamique. Si $\vec a_G=\vec0$, on retrouve la statique.`],
+  ['meth', 'rédiger', '1. On isole le solide.\n2. On fait le bilan des actions extérieures.\n3. On cite le théorème de la résultante dynamique.\n4. On projette sur l’axe du mouvement.\n5. On isole l’inconnue, avec ses unités.'],
+  ['ex', R`Une cabine de $600\ \text{kg}$ démarre vers le haut avec une accélération de $0{,}80\ \text{m/s}^2$. Quelle est la tension du câble ?`, [R`On isole la cabine : poids $\vec P$ vers le bas, tension $\vec T$ vers le haut. On néglige les frottements.`, R`Théorème de la résultante dynamique, projeté sur l’axe vertical vers le haut : $T-mg=ma$.`, R`$T=m(g+a)=600\times(9{,}81+0{,}80)\approx6{,}4\times10^3\ \text N$.`]],
+  ['p', R`**Sur une pente** d’angle $\alpha$, à la montée : $F_m-mg\sin\alpha-F_r=ma$.`],
+  ['piege', 'Le poids n’est pas égal à la tension quand la cabine accélère. Il l’est à l’arrêt et à vitesse constante.']],
+  k: { q: 'Une cabine monte à vitesse constante. La tension du câble est…', o: ['égale au poids', 'supérieure au poids', 'nulle'], e: R`$a=0$, donc $T=mg$.` } },
+{ t: 'Solide en rotation autour d’un axe fixe', min: 9, b: [
+  ['def', 'Moment d’inertie', R`$J$, en $\text{kg}\cdot\text m^2$, mesure la difficulté à changer la vitesse de rotation d’un solide. Il dépend de la masse **et** de sa répartition : plus la masse est loin de l’axe, plus $J$ est grand.`],
+  ['th', 'Théorème du moment dynamique', R`Pour un solide en rotation autour d’un axe fixe $(O,\vec z)$, avec son centre de gravité sur cet axe : $\sum M_{z}(\text{ext})=J_z\,\ddot\theta$.`],
+  ['tab', 'L’analogie', [['Masse', R`Inertie $J$`], ['Force', R`Couple $C$`], [R`$F=ma$`, R`$C=J\ddot\theta$`], [R`$\dfrac12mv^2$`, R`$\dfrac12J\omega^2$`]]],
+  ['ex', R`Un disque d’inertie $J=0{,}050\ \text{kg}\cdot\text m^2$ doit atteindre $100\ \text{rad/s}$ en $2{,}0\ \text s$. Le couple de frottement vaut $0{,}50\ \text N\cdot\text m$. Quel couple moteur faut-il ?`, [R`$\ddot\theta=\dfrac{100}{2{,}0}=50\ \text{rad/s}^2$.`, R`On isole le disque : couple moteur $C_m$ et couple de frottement $C_f$, qui s’oppose. Théorème du moment dynamique : $C_m-C_f=J\ddot\theta$.`, R`$C_m=0{,}050\times50+0{,}50=3{,}0\ \text N\cdot\text m$.`, R`À vitesse constante, $\ddot\theta=0$ et $C_m=C_f=0{,}50\ \text N\cdot\text m$.`]],
+  ['piege', R`Le couple le plus grand se produit pendant l’**accélération**, pas à pleine vitesse. C’est lui qui permet de choisir le moteur.`]],
+  k: { q: R`Au freinage, l’accélération angulaire est…`, o: ['négative', 'positive', 'nulle'], e: 'La vitesse diminue.' } },
+{ t: 'Inertie équivalente et choix du moteur', min: 9, b: [
+  ['p', 'Quand un moteur entraîne plusieurs pièces, on ramène toute l’inertie sur son arbre. On utilise l’**énergie cinétique**.'],
+  ['th', 'Inertie ramenée à l’arbre moteur', R`Pour une pièce d’inertie $J$ tournant à $\omega_2=r\,\omega_m$ : $J_{\text{éq}}=r^2J$.
+Pour une masse $m$ en translation à $v=R\,\omega$, où $\omega$ est la vitesse de la poulie de rayon $R$ : $J_{\text{éq}}=mR^2$, au niveau de la poulie.`],
+  ['dem', 'D’où viennent les carrés', [R`L’énergie cinétique doit être la même : $\dfrac12J_{\text{éq}}\,\omega_m^2=\dfrac12J\,\omega_2^2=\dfrac12J\,r^2\omega_m^2$. On simplifie par $\dfrac12\omega_m^2$.`, R`De même, $\dfrac12J_{\text{éq}}\,\omega^2=\dfrac12mv^2=\dfrac12mR^2\omega^2$.`]],
+  ['ex', R`Un moteur ($J_m=1{,}0\times10^{-4}\ \text{kg}\cdot\text m^2$) entraîne, par un réducteur de rapport $\dfrac1{10}$, un tambour de $J=0{,}020\ \text{kg}\cdot\text m^2$. Quelle inertie voit le moteur ?`, [R`$J_{\text{éq}}=J_m+r^2J=1{,}0\times10^{-4}+\dfrac{0{,}020}{100}=3{,}0\times10^{-4}\ \text{kg}\cdot\text m^2$.`]],
+  ['meth', 'valider un moteur', '1. Couple maximal, pendant l’accélération.\n2. Vitesse maximale.\n3. Puissance maximale : couple maximal fois vitesse maximale, à la fin de l’accélération.\n4. Compare chaque valeur à la fiche du moteur.'],
+  ['piege', R`Un réducteur de rapport $\dfrac1{10}$ divise l’inertie vue par **100**, pas par $10$.`]],
+  k: { q: R`Rapport $\dfrac15$. L’inertie vue par le moteur est divisée par…`, o: ['25', '5', '10'], e: R`$r^2=\dfrac1{25}$.` } }
+],
+QUESTIONS: [
+  ['cin', 'cal', R`Un chariot passe de $0$ à $2\ \text{m/s}$ en $0{,}5\ \text s$. Quelle est son accélération ?`, [R`$4\ \text{m/s}^2$`, R`$1\ \text{m/s}^2$`, R`$0{,}25\ \text{m/s}^2$`, R`$2{,}5\ \text{m/s}^2$`], R`$\dfrac2{0{,}5}$.`],
+  ['cin', 'cal', R`Trapèze : accélération $1\ \text s$, palier $3\ \text s$ à $2\ \text{m/s}$, freinage $1\ \text s$. Quelle distance ?`, [R`$8\ \text m$`, R`$10\ \text m$`, R`$6\ \text m$`, R`$5\ \text m$`], R`$1+6+1$ : deux triangles et un rectangle.`],
+  ['cin', 'uni', R`Un moteur atteint $300\ \text{tr/min}$ en $1\ \text s$. Quelle est son accélération angulaire ?`, [R`Environ $31{,}4\ \text{rad/s}^2$`, R`$300\ \text{rad/s}^2$`, R`$5\ \text{rad/s}^2$`, R`Environ $1885\ \text{rad/s}^2$`], R`$300\ \text{tr/min}=10\pi\ \text{rad/s}$.`],
+  ['tra', 'loi', 'Que dit le théorème de la résultante dynamique ?', [R`$\sum\vec F_{\text{ext}}=m\,\vec a_G$`, R`$\sum\vec F_{\text{ext}}=\vec0$`, R`$\sum\vec F_{\text{ext}}=m\,\vec v_G$`, R`$\sum\vec F_{\text{ext}}=J\,\ddot\theta$`], 'Le cas où la somme est nulle correspond à la statique.'],
+  ['tra', 'cal', R`Un chariot de $50\ \text{kg}$ doit accélérer à $2\ \text{m/s}^2$ malgré $30\ \text N$ de résistance. Quelle force motrice ?`, [R`$130\ \text N$`, R`$100\ \text N$`, R`$70\ \text N$`, R`$30\ \text N$`], R`$F-30=50\times2$.`],
+  ['tra', 'jus', 'Une cabine qui montait ralentit. La tension du câble est…', ['inférieure au poids', 'supérieure au poids', 'égale au poids', 'nulle'], R`$a<0$ sur l’axe vers le haut, donc $T=m(g+a)<mg$.`],
+  ['rot', 'loi', 'Quelle est l’unité du moment d’inertie ?', [R`$\text{kg}\cdot\text m^2$`, R`$\text N\cdot\text m$`, R`$\text{kg}$`, R`$\text{rad/s}^2$`], R`Il vient d’une masse multipliée par une distance au carré.`],
+  ['rot', 'cal', R`$J=0{,}2\ \text{kg}\cdot\text m^2$, $\ddot\theta=10\ \text{rad/s}^2$, frottement $1\ \text N\cdot\text m$. Quel couple moteur ?`, [R`$3\ \text N\cdot\text m$`, R`$2\ \text N\cdot\text m$`, R`$1\ \text N\cdot\text m$`, R`$51\ \text N\cdot\text m$`], R`$C_m=0{,}2\times10+1$.`],
+  ['rot', 'jus', 'Une patineuse rapproche ses bras du corps. Son moment d’inertie…', ['diminue', 'augmente', 'ne change pas', 's’annule'], 'La masse se rapproche de l’axe.'],
+  ['ine', 'loi', R`Une pièce d’inertie $J$ tourne à $r\,\omega_m$. Quelle inertie voit le moteur ?`, [R`$r^2J$`, R`$rJ$`, R`$\dfrac Jr$`, R`$\dfrac J{r^2}$`], 'On égale les énergies cinétiques.'],
+  ['ine', 'cal', R`$J=0{,}18\ \text{kg}\cdot\text m^2$, réducteur de rapport $\dfrac1{30}$. Inertie vue par le moteur ?`, [R`$2{,}0\times10^{-4}\ \text{kg}\cdot\text m^2$`, R`$6{,}0\times10^{-3}\ \text{kg}\cdot\text m^2$`, R`$162\ \text{kg}\cdot\text m^2$`, R`$5{,}4\ \text{kg}\cdot\text m^2$`], R`$\dfrac{0{,}18}{900}$.`],
+  ['ine', 'jus', 'Quand la puissance du moteur est-elle maximale, dans une loi en trapèze ?', ['À la fin de l’accélération', 'Au tout début', 'Pendant le palier', 'À l’arrêt'], 'Le couple est encore fort et la vitesse est maximale.']
+],
+OFFICIELS: [off('g2', 'Accélération angulaire et théorème du moment dynamique (questions 1.8 à 1.12)'), off('me2', 'Théorème de la résultante dynamique sur un robot (question 1.3)'), off('ag1', 'Théorème de la résultante dynamique sur un bâtiment isolé (questions 9 à 12)')],
+EXOS: [
+{ id: 'bases', niv: 'Les bases', t: 'Un chariot de magasin automatisé', min: 25, intro: R`Un chariot de $40\ \text{kg}$ roule sur un rail horizontal. Il accélère de $0$ à $1{,}5\ \text{m/s}$ en $0{,}50\ \text s$, garde cette vitesse pendant $3{,}0\ \text s$, puis freine jusqu’à l’arrêt en $0{,}50\ \text s$. La résistance à l’avancement est de $30\ \text N$. Il est tiré par une courroie, sur une poulie de rayon $5{,}0\ \text{cm}$.`, q: [
+  { s: 'cin', q: '**1.** Calculer l’accélération et la distance totale.', h: 'Pente, puis aire du trapèze.', c: [R`$a=\dfrac{1{,}5}{0{,}50}=3{,}0\ \text{m/s}^2$.`, R`$d=\dfrac{0{,}50\times1{,}5}2+3{,}0\times1{,}5+\dfrac{0{,}50\times1{,}5}2=5{,}25\ \text m$.`], g: [[2, 'L’accélération est juste', 'cal'], [2, 'La distance est justifiée par l’aire', 'jus']] },
+  { s: 'tra', q: '**2.** Calculer la force de la courroie pendant l’accélération.', h: 'Isole le chariot.', c: [R`On isole le chariot : poids, action du rail, force $\vec F$ de la courroie, résistance $\vec F_r$.`, R`Théorème de la résultante dynamique, projeté sur l’axe du mouvement : $F-F_r=ma$.`, R`$F=40\times3{,}0+30=150\ \text N$.`], g: [[2, 'Le bilan est complet', 'sch'], [2, 'Le théorème est cité et projeté', 'loi'], [1, 'La valeur est juste', 'cal']] },
+  { s: 'tra', q: '**3.** Calculer cette force pendant le palier, puis pendant le freinage. Interpréter le signe.', h: 'L’accélération vaut 0, puis −3,0 m/s².', c: [R`Palier : $a=0$, donc $F=30\ \text N$.`, R`Freinage : $F=40\times(-3{,}0)+30=-90\ \text N$. La courroie **retient** le chariot : le moteur freine.`], g: [[2, 'Les deux valeurs sont justes', 'cal'], [2, 'Le signe est interprété', 'jus']] },
+  { s: 'rot', q: '**4.** En déduire le couple maximal sur la poulie, puis la puissance maximale.', h: R`$C=FR$ et $P=Fv$.`, c: [R`$C=150\times0{,}050=7{,}5\ \text N\cdot\text m$.`, R`À la fin de l’accélération : $P=Fv=150\times1{,}5=225\ \text W$.`], g: [[2, 'Le couple est juste', 'cal'], [2, 'La puissance est calculée au bon instant', 'jus']] },
+  { s: 'ine', q: '**5.** Calculer l’inertie équivalente du chariot, ramenée à l’axe de la poulie.', h: R`$J_{\text{éq}}=mR^2$.`, c: [R`$J_{\text{éq}}=40\times0{,}050^2=0{,}10\ \text{kg}\cdot\text m^2$.`, R`Vérification : $\ddot\theta=\dfrac aR=60\ \text{rad/s}^2$ et $J_{\text{éq}}\ddot\theta=6{,}0\ \text N\cdot\text m=ma\times R$.`], g: [[3, 'L’inertie équivalente est juste', 'loi']] }] },
+{ id: 'bac', bac: 1, niv: 'Type bac', t: 'Un plateau tournant', min: 45, intro: R`Un plateau fait tourner une pièce de $180°$ entre deux postes d’usinage. L’ensemble tournant a une inertie $J_p=0{,}50\ \text{kg}\cdot\text m^2$ et son centre de gravité est sur l’axe.
+Un moteur, d’inertie $J_m=2{,}0\times10^{-4}\ \text{kg}\cdot\text m^2$, l’entraîne par un réducteur de rapport $r=\dfrac1{20}$, de rendement supposé égal à $1$. Le couple de frottement, ramené à l’arbre moteur, vaut $0{,}10\ \text N\cdot\text m$.
+**Loi de vitesse du plateau :** accélération en $0{,}20\ \text s$ jusqu’à $60\ \text{tr/min}$, palier, freinage en $0{,}20\ \text s$.
+**Exigence :** rotation en $0{,}80\ \text s$ au plus.
+**Moteur choisi :** couple maximal $1{,}2\ \text N\cdot\text m$, vitesse maximale $3000\ \text{tr/min}$.`, q: [
+  { s: 'cin', q: '**1.** Calculer la vitesse du plateau en rad/s, puis la durée totale de la rotation. L’exigence est-elle respectée ?', h: 'L’aire du trapèze vaut π rad.', c: [R`$\omega_p=\dfrac{2\pi\times60}{60}\approx6{,}28\ \text{rad/s}$.`, R`Accélération et freinage couvrent $2\times\dfrac{0{,}20\times6{,}28}2\approx1{,}26\ \text{rad}$. Il reste $\pi-1{,}26\approx1{,}89\ \text{rad}$ à $6{,}28\ \text{rad/s}$, soit $0{,}30\ \text s$.`, R`Durée totale : $0{,}20+0{,}30+0{,}20=0{,}70\ \text s<0{,}80\ \text s$. L’exigence est respectée.`], g: [[1, 'La conversion est juste', 'uni'], [3, 'La durée est justifiée par l’aire', 'jus'], [1, 'La conclusion compare les valeurs', 'jus']] },
+  { s: 'cin', q: '**2.** Calculer la vitesse du moteur et son accélération angulaire au démarrage.', h: R`$\omega_p=r\,\omega_m$.`, c: [R`$\omega_m=20\times6{,}28\approx126\ \text{rad/s}$, soit $1200\ \text{tr/min}$.`, R`$\ddot\theta_m=\dfrac{126}{0{,}20}\approx628\ \text{rad/s}^2$.`], g: [[2, 'La vitesse est juste', 'cal'], [1, 'L’accélération est juste', 'cal']] },
+  { s: 'ine', q: R`**3.** Montrer que l’inertie totale ramenée à l’arbre moteur vaut $1{,}45\times10^{-3}\ \text{kg}\cdot\text m^2$.`, h: 'Conserve l’énergie cinétique.', c: [R`$\dfrac12J_{\text{éq}}\omega_m^2=\dfrac12J_m\omega_m^2+\dfrac12J_p\omega_p^2$, avec $\omega_p=r\,\omega_m$. Donc $J_{\text{éq}}=J_m+r^2J_p$.`, R`$J_{\text{éq}}=2{,}0\times10^{-4}+\dfrac{0{,}50}{400}=2{,}0\times10^{-4}+1{,}25\times10^{-3}=1{,}45\times10^{-3}\ \text{kg}\cdot\text m^2$.`], g: [[2, 'L’expression est démontrée', 'jus'], [1, 'La valeur est juste', 'cal']] },
+  { s: 'rot', q: '**4.** Calculer le couple moteur pendant l’accélération, pendant le palier, puis pendant le freinage.', h: 'Théorème du moment dynamique, sur l’arbre moteur.', c: [R`On isole l’ensemble tournant, ramené à l’arbre moteur. Théorème du moment dynamique : $C_m-C_f=J_{\text{éq}}\,\ddot\theta_m$.`, R`Accélération : $C_m=1{,}45\times10^{-3}\times628+0{,}10\approx1{,}01\ \text N\cdot\text m$.`, R`Palier : $C_m=0{,}10\ \text N\cdot\text m$. Freinage : $C_m=-0{,}91+0{,}10\approx-0{,}81\ \text N\cdot\text m$.`], g: [[2, 'Le théorème est cité et projeté', 'loi'], [3, 'Les trois couples sont justes', 'cal']] },
+  { s: 'ine', q: '**5.** Calculer la puissance maximale du moteur et valider, ou non, le choix.', h: 'Trois comparaisons.', c: [R`$P_{\max}=C_m\,\omega_m=1{,}01\times126\approx127\ \text W$.`, R`Couple : $1{,}01<1{,}2\ \text N\cdot\text m$. Vitesse : $1200<3000\ \text{tr/min}$. Le moteur convient pour ces deux critères, avec une marge de couple d’environ $16\ \%$.`, 'Cette marge doit couvrir le rendement du réducteur, supposé parfait ici.'], g: [[2, 'La puissance est juste', 'cal'], [2, 'Le choix est validé critère par critère', 'jus']] }] }
+]
+};

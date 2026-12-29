@@ -1,0 +1,74 @@
+CH.h7 = {
+slug: 'thermique', court: 'les transferts thermiques', sur: 'sur les transferts thermiques', debut: 'Commence les transferts thermiques', src: ['progh'], ess: 2,
+note: 'Les situations sont inventées pour l’appli. Au bac, l’expression de la résistance thermique et la loi de Newton sont données.',
+act: { tau: 20 },
+ACT: {
+  refroid() {
+    const k = act.tau, X = t => 35 + t * 2.7, Y = v => 145 - v * 1.4; let p = ''; for (let t = 0; t <= 100; t += 2) p += (t ? 'L' : 'M') + X(t).toFixed(1) + ' ' + Y(20 + 70 * Math.exp(-t / k)).toFixed(1);
+    return `<h3>Un café refroidit</h3><svg viewBox="0 0 320 170" role="img" aria-label="Température en fonction du temps"><path d="M35 155V12M30 145H312" stroke="var(--encre)"/><path d="M35 ${Y(20)}H310" stroke="var(--vert)" stroke-width="2" stroke-dasharray="5 4"/><path d="M35 ${Y(90)}L${X(k)} ${Y(20)}" stroke="var(--orange)" stroke-width="2"/><path d="${p}" fill="none" stroke="var(--bleu)" stroke-width="3"/><path d="M${X(k)} ${Y(20)}V145" stroke="var(--orange)" stroke-dasharray="3 3"/><text x="8" y="${Y(90) + 4}">90</text><text x="8" y="${Y(20) + 4}">20</text><text x="${X(k)}" y="160" text-anchor="middle">τ</text><text x="270" y="160">100 min</text></svg><label>Temps caractéristique τ : <b>${k} min</b><input type="range" data-i="tau" min="5" max="60" step="5" value="${k}"></label><p>Au bout de τ, l’écart avec la pièce est divisé par e, donc le café est à <b>${nb(20 + 70 / Math.E, 0)} °C</b>. Mieux isolé, τ est plus grand.</p>`;
+  }
+},
+COMP: {
+  mod: ['Les trois modes de transfert', 1, 'Trouve chez toi deux exemples de conduction, de convection et de rayonnement.'],
+  flu: ['Flux et résistance thermique', 2, 'Calcule la résistance d’un mur à deux couches, puis le flux.'],
+  new: ['Loi de Newton et évolution', 3, 'Refais la mise en équation d’un refroidissement, sans regarder.']
+},
+LECONS: [
+{ t: 'Trois façons de transférer', min: 7, b: [
+  ['tab', 'Les modes de transfert thermique', [['Conduction', 'De proche en proche, dans la matière, sans déplacement de matière. Exemple : une cuillère dans une soupe.'], ['Convection', 'Par déplacement d’un fluide. Exemple : l’air au-dessus d’un radiateur.'], ['Rayonnement', 'Par ondes électromagnétiques, même dans le vide. Exemple : le Soleil.']]],
+  ['p', 'Dans une situation réelle, les trois modes existent souvent ensemble. Un **double vitrage** réduit la conduction avec une lame de gaz. Une **couverture de survie** réfléchit le rayonnement.'],
+  ['def', 'Flux thermique', R`$\Phi=\dfrac Q{\Delta t}$ : énergie transférée par unité de temps, en watts (W). C’est une puissance.`],
+  ['ex', R`Une fenêtre laisse passer $1{,}8\times10^6\ \text J$ en $5{,}0\ \text h$. Quel est le flux thermique ?`, [R`$\Phi=\dfrac{1{,}8\times10^6}{5{,}0\times3600}=100\ \text W$.`]],
+  ['piege', 'Un manteau ne « chauffe » pas : il réduit le flux thermique entre ton corps et l’air.']],
+  k: { q: 'Quel mode de transfert fonctionne dans le vide ?', o: ['Le rayonnement', 'La conduction', 'La convection'], e: 'Il n’a pas besoin de matière.' } },
+{ t: 'La résistance thermique', min: 9, b: [
+  ['th', 'Flux à travers une paroi', R`En régime permanent, entre deux faces à $T_1>T_2$ :
+$\Phi=\dfrac{T_1-T_2}{R_{\text{th}}}$
+$R_{\text{th}}$ est la résistance thermique, en $\text K\cdot\text W^{-1}$. Le flux va du chaud vers le froid.`],
+  ['p', R`Pour une paroi plane d’épaisseur $e$, de surface $S$ et de conductivité thermique $\lambda$ : $R_{\text{th}}=\dfrac e{\lambda S}$, avec $\lambda$ en $\text W\cdot\text m^{-1}\cdot\text K^{-1}$. Un bon isolant a une conductivité **faible**.`],
+  ['th', 'Couches successives', R`Pour des couches accolées, traversées par le même flux, les résistances thermiques s’**ajoutent**, comme des résistances électriques en série.`],
+  ['tab', 'Une analogie utile', [['Électricité', R`$U=RI$`], ['Thermique', R`$T_1-T_2=R_{\text{th}}\,\Phi$`]]],
+  ['ex', R`Un mur de $10\ \text m^2$ a $20\ \text{cm}$ de béton ($\lambda=1{,}5$) et $10\ \text{cm}$ d’isolant ($\lambda=0{,}040$), en unités SI. Il fait $20\ °\text C$ dedans et $0\ °\text C$ dehors, en surface. Calculer le flux.`, [R`Béton : $\dfrac{0{,}20}{1{,}5\times10}\approx0{,}013\ \text K\cdot\text W^{-1}$. Isolant : $\dfrac{0{,}10}{0{,}040\times10}=0{,}25\ \text K\cdot\text W^{-1}$.`, R`$R_{\text{th}}\approx0{,}263\ \text K\cdot\text W^{-1}$, donc $\Phi=\dfrac{20}{0{,}263}\approx76\ \text W$. Sans isolant, le flux serait d’environ $1500\ \text W$.`]],
+  ['piege', R`Convertis l’épaisseur en **mètres**. Et une grande résistance donne un **petit** flux.`]],
+  k: { q: 'On double l’épaisseur d’un isolant. Sa résistance thermique…', o: ['double', 'est divisée par deux', 'ne change pas'], e: R`$R_{\text{th}}=\dfrac e{\lambda S}$ est proportionnelle à $e$.` } },
+{ t: 'Loi de Newton : une température qui évolue', min: 11, b: [
+  ['th', 'Loi de Newton', R`Un système à la température $T$, au contact d’un fluide à la température constante $T_e$ (le **thermostat**), reçoit le flux : $\Phi=h\,S\,(T_e-T)$. $h$ est le coefficient d’échange, en $\text W\cdot\text m^{-2}\cdot\text K^{-1}$.`],
+  ['dem', 'Établir l’équation différentielle', [R`Système incompressible de capacité thermique $C$, sans travail. Pendant une petite durée $\mathrm dt$ : $\mathrm dU=C\,\mathrm dT$ et $\delta Q=\Phi\,\mathrm dt$.`, R`Premier principe : $C\,\mathrm dT=hS(T_e-T)\,\mathrm dt$.`, R`Donc $\dfrac{\mathrm dT}{\mathrm dt}=-\dfrac{hS}C\,T+\dfrac{hS}C\,T_e$. On pose $\tau=\dfrac C{hS}$, en secondes.`]],
+  ['th', 'Solution', R`Avec $T(0)=T_0$ : $T(t)=T_e+(T_0-T_e)\,e^{-\frac t\tau}$.`],
+  ['dem', 'Résolution, comme en maths', [R`L’équation est de la forme $y'=ay+b$, avec $a=-\dfrac1\tau$ et $b=\dfrac{T_e}\tau$.`, R`Solution constante : $T=T_e$. Solutions générales : $T(t)=Ke^{-\frac t\tau}+T_e$.`, R`Condition initiale : $T_0=K+T_e$, donc $K=T_0-T_e$.`]],
+  ['act', 'refroid'],
+  ['ex', R`Un objet passe de $80$ à $50\ °\text C$ dans une pièce à $20\ °\text C$, avec $\tau=30\ \text{min}$. Combien de temps faut-il ?`, [R`$50=20+60e^{-\frac t\tau}$, donc $e^{-\frac t\tau}=0{,}5$.`, R`$t=\tau\ln2=30\times0{,}693\approx21\ \text{min}$.`]],
+  ['p', R`**Lire $\tau$ sur un graphique :** la tangente à l’origine coupe l’asymptote $T=T_e$ à l’instant $\tau$. Après $5\tau$, la température finale est presque atteinte.`],
+  ['piege', R`Une durée est donnée par un logarithme **népérien**, et l’argument doit être positif : $t=\tau\ln\dfrac{T_0-T_e}{T-T_e}$.`]],
+  k: { q: 'Après un temps très long, la température du système vaut…', o: [R`$T_e$`, R`$T_0$`, R`$0\ °\text C$`], e: 'L’exponentielle tend vers 0.' } }
+],
+QUESTIONS: [
+  ['mod', 'cou', 'Une cuillère chauffe dans une casserole. Quel mode domine dans la cuillère ?', ['La conduction', 'La convection', 'Le rayonnement', 'L’évaporation'], 'L’énergie se transmet de proche en proche dans le métal.'],
+  ['mod', 'cou', 'Quelle est l’unité du flux thermique ?', ['Le watt', 'Le joule', 'Le kelvin', 'Le watt par kelvin'], 'C’est une puissance.'],
+  ['mod', 'jus', 'Pourquoi une bouteille isotherme a-t-elle une paroi double avec du vide ?', ['Pour supprimer la conduction et la convection', 'Pour supprimer le rayonnement', 'Pour alléger la bouteille', 'Pour chauffer le liquide'], 'La paroi argentée réduit ensuite le rayonnement.'],
+  ['flu', 'cal', R`$R_{\text{th}}=0{,}50\ \text K\cdot\text W^{-1}$ et l’écart est de $15\ °\text C$. Quel est le flux ?`, [R`$30\ \text W$`, R`$7{,}5\ \text W$`, R`$0{,}033\ \text W$`, R`$15{,}5\ \text W$`], R`$\dfrac{15}{0{,}50}$.`],
+  ['flu', 'loi', 'Deux couches accolées ont pour résistances 0,2 et 0,3 K/W. Résistance totale ?', ['0,5 K/W', '0,12 K/W', '0,1 K/W', '0,06 K/W'], 'Elles s’ajoutent, comme en série.'],
+  ['flu', 'jus', 'Quel matériau isole le mieux, à épaisseur égale ?', [R`$\lambda=0{,}035$`, R`$\lambda=0{,}15$`, R`$\lambda=1{,}5$`, R`$\lambda=400$`], 'Une faible conductivité donne une grande résistance.'],
+  ['flu', 'cal', R`$e=5\ \text{cm}$, $\lambda=0{,}05$, $S=2\ \text m^2$, en unités SI. Que vaut $R_{\text{th}}$ ?`, [R`$0{,}5\ \text K\cdot\text W^{-1}$`, R`$50\ \text K\cdot\text W^{-1}$`, R`$2\ \text K\cdot\text W^{-1}$`, R`$0{,}005\ \text K\cdot\text W^{-1}$`], R`$\dfrac{0{,}05}{0{,}05\times2}$.`],
+  ['new', 'loi', R`Quelle est l’expression du temps caractéristique ?`, [R`$\dfrac C{hS}$`, R`$\dfrac{hS}C$`, R`$ChS$`, R`$\dfrac{Ch}S$`], 'Une grande capacité ralentit l’évolution, un grand échange l’accélère.'],
+  ['new', 'jus', R`Un système part de $90\ °\text C$, avec $T_e=20\ °\text C$. Quelle expression convient ?`, [R`$20+70e^{-\frac t\tau}$`, R`$90-70e^{-\frac t\tau}$`, R`$20+90e^{-\frac t\tau}$`, R`$90e^{-\frac t\tau}$`], R`À $t=0$ : $20+70=90$, et la limite est $20$.`],
+  ['new', 'cal', R`Au bout de $\tau$, il reste quelle part de l’écart initial ?`, ['37 %', '50 %', '63 %', '10 %'], R`$e^{-1}\approx0{,}37$.`],
+  ['new', 'jus', 'On souffle sur une soupe. Pourquoi refroidit-elle plus vite ?', [R`$h$ augmente, donc $\tau$ diminue`, R`$C$ augmente`, R`$T_e$ augmente`, R`$S$ diminue`], 'L’air en mouvement améliore les échanges.']
+],
+OFFICIELS: [off('g2', 'Résistance et flux à travers un mur de brique (exercice A)'), off('me1', 'Bilan thermique d’un avion en vol (exercice B)')],
+EXOS: [
+{ id: 'bases', niv: 'Les bases', t: 'Isoler un mur', min: 25, intro: R`Un mur de $12\ \text m^2$ comporte $20\ \text{cm}$ de brique ($\lambda_1=0{,}80\ \text W\cdot\text m^{-1}\cdot\text K^{-1}$). Les surfaces sont à $18\ °\text C$ dedans et $3\ °\text C$ dehors. **Données :** $R_{\text{th}}=\dfrac e{\lambda S}$ ; $1\ \text{kWh}=3{,}6\times10^6\ \text J$.`, q: [
+  { s: 'flu', q: '**1.** Calculer la résistance thermique du mur, puis le flux thermique. Préciser son sens.', h: 'Épaisseur en mètres.', c: [R`$R_1=\dfrac{0{,}20}{0{,}80\times12}\approx0{,}0208\ \text K\cdot\text W^{-1}$.`, R`$\Phi=\dfrac{18-3}{0{,}0208}=720\ \text W$, de l’intérieur vers l’extérieur, du chaud vers le froid.`], g: [[2, 'La résistance est juste, avec son unité', 'uni'], [2, 'Le flux est juste', 'cal'], [1, 'Le sens est justifié', 'jus']] },
+  { s: 'flu', q: R`**2.** On ajoute $10\ \text{cm}$ d’isolant de conductivité $\lambda_2=0{,}040\ \text W\cdot\text m^{-1}\cdot\text K^{-1}$. Calculer le nouveau flux.`, h: 'Les résistances s’ajoutent.', c: [R`$R_2=\dfrac{0{,}10}{0{,}040\times12}\approx0{,}208\ \text K\cdot\text W^{-1}$, donc $R=R_1+R_2\approx0{,}229\ \text K\cdot\text W^{-1}$.`, R`$\Phi'=\dfrac{15}{0{,}229}\approx65\ \text W$ : le flux est divisé par $11$.`], g: [[2, 'L’association en série est justifiée', 'loi'], [3, 'Le flux est juste', 'cal']] },
+  { s: 'mod', q: '**3.** Quel mode de transfert étudie-t-on dans le mur ? Citer les deux autres et où ils interviennent.', h: 'Pense aux surfaces du mur.', c: ['Dans le mur solide, c’est la **conduction**.', 'La **convection** intervient au contact de l’air, de chaque côté. Le **rayonnement** intervient entre le mur et son environnement.'], g: [[3, 'Les trois modes sont bien placés', 'cou']] },
+  { s: 'flu', q: '**4.** Quelle énergie économise-t-on en 24 h, en kWh ?', h: 'Différence des flux multipliée par la durée.', c: [R`$(720-65)\times24=15\,720\ \text{Wh}\approx15{,}7\ \text{kWh}$.`], g: [[3, 'L’énergie est juste', 'cal'], [2, 'L’unité est correcte', 'uni']] },
+  { s: 'flu', q: '**5.** Le calcul suppose un régime permanent. Que cela signifie-t-il ici ?', h: 'Qu’est-ce qui ne change pas ?', c: ['Les températures en chaque point du mur ne changent plus avec le temps. Le mur ne stocke pas d’énergie : le flux qui entre est égal au flux qui sort.'], g: [[2, 'L’hypothèse est expliquée', 'cou']] }] },
+{ id: 'bac', bac: 1, niv: 'Type bac', t: 'Refroidir un composant électronique', min: 40, intro: R`Un composant et son radiateur forment un système de capacité thermique $C=90\ \text J\cdot\text K^{-1}$. L’air est à $T_e=25\ °\text C$. Après l’arrêt, le système est à $T_0=85\ °\text C$. Il échange avec l’air selon la loi de Newton, $\Phi=hS(T_e-T)$, avec $hS=0{,}30\ \text W\cdot\text K^{-1}$.`, q: [
+  { s: 'new', q: '**1.** À l’arrêt, quel est le signe du flux reçu par le système ? Interpréter et calculer sa valeur initiale.', h: R`Remplace $T$ par $T_0$.`, c: [R`$\Phi(0)=0{,}30\times(25-85)=-18\ \text W$. Il est négatif : le système **cède** de l’énergie à l’air, plus froid.`], g: [[2, 'Le signe est interprété', 'jus'], [1, 'La valeur est juste', 'cal']] },
+  { s: 'new', q: R`**2.** Avec le premier principe, montrer que $\dfrac{\mathrm dT}{\mathrm dt}+\dfrac T\tau=\dfrac{T_e}\tau$, avec $\tau=\dfrac C{hS}$.`, h: R`Pendant $\mathrm dt$ : $\mathrm dU=C\,\mathrm dT$.`, c: [R`Système : le composant et son radiateur, incompressible, au repos. Il ne reçoit pas de travail.`, R`Premier principe entre $t$ et $t+\mathrm dt$ : $\mathrm dU=\delta Q$, soit $C\,\mathrm dT=hS(T_e-T)\,\mathrm dt$.`, R`On divise par $C\,\mathrm dt$ : $\dfrac{\mathrm dT}{\mathrm dt}=\dfrac{hS}C(T_e-T)$, d’où $\dfrac{\mathrm dT}{\mathrm dt}+\dfrac T\tau=\dfrac{T_e}\tau$.`], g: [[2, 'Le système et le premier principe sont cités', 'loi'], [2, 'L’équation est établie', 'cal']] },
+  { s: 'new', q: '**3.** Calculer la valeur du temps caractéristique et vérifier son unité.', h: R`$1\ \text W=1\ \text J\cdot\text s^{-1}$.`, c: [R`$\tau=\dfrac{90}{0{,}30}=300\ \text s=5{,}0\ \text{min}$.`, R`Unité : $\dfrac{\text J\cdot\text K^{-1}}{\text W\cdot\text K^{-1}}=\dfrac{\text J}{\text J\cdot\text s^{-1}}=\text s$.`], g: [[1, 'La valeur est juste', 'cal'], [2, 'L’unité est démontrée', 'uni']] },
+  { s: 'new', q: '**4.** Résoudre l’équation et donner T(t).', h: R`Forme $y'=ay+b$.`, c: [R`$T'=-\dfrac1\tau T+\dfrac{T_e}\tau$ : les solutions sont $T(t)=Ke^{-\frac t\tau}+T_e$, avec $K$ réel.`, R`$T(0)=T_0$ donne $K=85-25=60$. Donc $T(t)=25+60e^{-\frac t{300}}$, avec $t$ en secondes et $T$ en °C.`], g: [[2, 'La solution générale est juste', 'loi'], [2, 'La constante est déterminée', 'cal']] },
+  { s: 'new', q: R`**5.** On peut toucher le radiateur sous $45\ °\text C$. Combien de temps faut-il attendre ?`, h: R`Résous $T(t)=45$.`, c: [R`$25+60e^{-\frac t{300}}=45\iff e^{-\frac t{300}}=\dfrac13\iff t=300\ln3\approx330\ \text s$, soit $5\ \text{min}\ 30\ \text s$.`], g: [[2, 'L’équation est résolue avec le logarithme', 'cal'], [1, 'La durée est donnée clairement', 'uni']] },
+  { s: 'flu', q: R`**6.** En fonctionnement, le composant dégage $15\ \text W$. Quelle est la température d’équilibre ? Que faut-il faire si elle ne doit pas dépasser $65\ °\text C$ ?`, h: 'À l’équilibre, la puissance reçue est égale à la puissance cédée.', c: [R`En régime permanent : $15=hS(T-T_e)$, donc $T=25+\dfrac{15}{0{,}30}=75\ °\text C>65\ °\text C$.`, R`Il faut augmenter $hS$ jusqu’à $\dfrac{15}{40}\approx0{,}38\ \text W\cdot\text K^{-1}$ au moins : radiateur plus grand, ou ventilateur.`], g: [[2, 'Le bilan en régime permanent est juste', 'loi'], [1, 'Une solution est proposée et chiffrée', 'jus']] }] }
+]
+};

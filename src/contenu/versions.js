@@ -1,6 +1,7 @@
 // Versions de l’appli, la plus récente en premier : [numéro, date, nouveautés]
 // Ajouter une ligne à chaque mise en ligne : c’est ce numéro que compare le bouton « Mise à jour ».
 const VERSIONS = [
+  ['1.7', '2026-12-29', ['SI : les 8 chapitres qui manquaient, de l’innovation aux essais, en passant par les circuits, la statique et la dynamique', 'Physique : les 7 chapitres qui manquaient, des incertitudes au photon', 'Une activité à manipuler dans chaque nouveau chapitre']],
   ['1.6', '2026-12-29', ['Maths : les 11 chapitres qui manquaient, du dénombrement à la loi des grands nombres', 'Tout le programme de spé maths est là, avec 165 questions de plus']],
   ['1.5', '2026-12-29', ['Rubrique « Concours » pour Geipi Polytech : 64 affirmations vrai ou faux et 8 problèmes corrigés', '13 fiches de cours pour le concours, et les chapitres du bac utiles', 'Les sujets officiels de 2021 à 2026, avec leurs corrigés et un chronomètre']],
   ['1.4', '2026-12-29', ['SI : mouvements et liaisons, systèmes asservis, algorithmes et Python', 'Physique : décrire un mouvement, deuxième loi de Newton, champ uniforme, satellites et lois de Kepler', 'Philo : le barème du paragraphe suit exactement les 9 points de ton professeur']],

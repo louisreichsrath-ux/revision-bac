@@ -1,0 +1,79 @@
+CH.s1 = {
+slug: 'innover', court: 'l’innovation et le prototypage', sur: 'sur l’innovation et le prototypage', debut: 'Commence l’innovation et le prototypage', src: ['progs'], ess: 1,
+note: 'Le programme précise que cette compétence se travaille surtout en projet. Ce chapitre est donc court. Les produits et les données sont inventés pour l’appli.',
+act: { cp: 3 },
+ACT: {
+  matrice() {
+    const p = act.cp, L = [['Pile', 2, 4], ['Batterie', 4, 3], ['Solaire', 5, 1]], T = L.map(([n, a, c]) => [n, (p * a + 3 * c) / (p + 3)]), M = Math.max(...T.map(t => t[1]));
+    return `<h3>Le poids d’un critère change le choix</h3><p>Trois solutions, notées sur 5 : écologie 2, 4 et 5 ; prix 4, 3 et 1. Le prix a le poids 3.</p><svg viewBox="0 0 320 130" role="img" aria-label="Notes pondérées des trois solutions">${T.map(([n, v], i) => `<text x="4" y="${30 + i * 40}">${n}</text><rect x="80" y="${14 + i * 40}" width="${v * 40}" height="24" fill="var(--${v === M ? 'orange' : 'bleu'})"/><text x="${88 + v * 40}" y="${31 + i * 40}">${nb(v, 2)}</text>`).join('')}</svg><label>Poids de l’écologie : <b>${p}</b><input type="range" data-i="cp" min="1" max="20" step="1" value="${p}"></label><p>Meilleure note : <b>${T.filter(t => t[1] === M).map(t => t[0].toLowerCase()).join(' et ')}</b>. On fixe donc les poids avant de noter, à partir du besoin.</p>`;
+  }
+},
+COMP: {
+  inn: ['Besoin et types d’innovation', 1, 'Prends deux objets de ta chambre et dis si leur dernière version est une rupture ou une amélioration.'],
+  dem: ['Démarche de projet', 2, 'Découpe ton projet en trois itérations de deux semaines, avec un résultat testable à chaque fois.'],
+  ide: ['Trouver et choisir des idées', 3, 'Fais une carte heuristique, puis compare trois idées avec une matrice de décision.'],
+  pro: ['Prototyper et évaluer', 4, 'Pour ton projet, écris un essai : grandeur, moyen de mesure, valeur attendue.']
+},
+LECONS: [
+{ t: 'Partir d’un besoin', min: 6, b: [
+  ['def', 'Innover', 'Proposer une solution nouvelle, ou améliorée, qui répond à un besoin et qui peut réellement être utilisée. Une idée qui ne sert à personne est une invention, pas encore une innovation.'],
+  ['tab', 'Deux types d’innovation', [['De rupture', 'Elle change le principe ou l’usage. Exemple : passer de la pellicule photo au capteur numérique.'], ['Incrémentale', 'Elle améliore l’existant pas à pas. Exemple : un capteur photo plus sensible.']]],
+  ['def', 'Veille technologique', 'Suivi organisé des techniques, des brevets, des normes et des produits concurrents. Elle évite de réinventer l’existant et repère les ruptures.'],
+  ['meth', 'formuler un besoin', '1. **À qui** le produit rend-il service ?\n2. **Sur quoi** agit-il ?\n3. **Dans quel but** ?\nOn décrit le service attendu, sans imposer déjà la solution.'],
+  ['piege', '« Il faut un drone » n’est pas un besoin, c’est une solution. « Surveiller une toiture sans danger » est un besoin.']],
+  k: { q: 'Laquelle de ces phrases décrit un besoin ?', o: ['Aider un malvoyant à repérer un obstacle', 'Installer un capteur à ultrasons', 'Fabriquer un boîtier imprimé en 3D'], e: 'Les deux autres imposent déjà une solution.' } },
+{ t: 'Avancer par itérations', min: 6, b: [
+  ['def', 'Méthode agile', 'Organisation du projet en cycles courts, appelés itérations. À la fin de chacun, l’équipe présente un résultat testable, recueille les avis et ajuste la suite.'],
+  ['tab', 'Deux façons d’avancer', [['En cascade', 'Tout est défini au début, et le client voit le résultat à la fin.'], ['Agile', 'Le client voit des versions partielles et le cahier des charges peut évoluer.']]],
+  ['def', 'Approche design', 'Démarche centrée sur l’utilisateur : observer ses usages, définir le problème, imaginer, prototyper, tester, puis recommencer.'],
+  ['p', '**Scénario d’usage :** on raconte, étape par étape, comment une personne précise utilise le produit. On y repère les gestes difficiles et les oublis.'],
+  ['ex', 'Écrire le début d’un scénario d’usage pour un distributeur de croquettes connecté.', ['**Personne :** une élève, absente de 8 h à 18 h.', '**Situation :** à midi, elle reçoit une alerte « réservoir presque vide ».', '**Ce qu’on découvre :** le produit doit mesurer le niveau du réservoir **assez tôt** pour qu’elle ait le temps d’agir.']],
+  ['piege', 'Agile ne veut pas dire sans plan : les objectifs de chaque itération sont écrits et vérifiés.']],
+  k: { q: 'Que présente-t-on à la fin d’une itération ?', o: ['Un résultat que l’on peut tester', 'Seulement un planning', 'Le produit définitif'], e: 'Les retours servent à préparer l’itération suivante.' } },
+{ t: 'Trouver des idées et choisir', min: 8, b: [
+  ['tab', 'Des outils de créativité', [['Remue-méninges', 'Beaucoup d’idées, sans les critiquer pendant la recherche'], ['Carte heuristique', 'Le problème au centre, les idées en branches'], ['Analogie', 'S’inspirer d’un autre domaine, comme la nature'], ['Détournement', 'Utiliser un objet pour autre chose que son usage prévu']]],
+  ['def', 'Ergonomie', 'Adaptation du produit à la personne : taille, efforts, lisibilité, sécurité, confort. L’**interface** est ce qui permet à la personne et au produit d’échanger : boutons, écran, voyants, sons.'],
+  ['meth', 'choisir avec une matrice de décision', '1. Liste les critères tirés du besoin.\n2. Donne un **poids** à chacun, avant de noter.\n3. Note chaque solution sur la même échelle.\n4. Calcule la moyenne pondérée, puis discute le résultat.'],
+  ['act', 'matrice'],
+  ['ex', 'Critères : autonomie (poids 3), prix (poids 2), masse (poids 1). La solution A obtient 4, 2 et 5. Quelle est sa note ?', [R`$\dfrac{3\times4+2\times2+1\times5}{3+2+1}=\dfrac{21}6=3{,}5$ sur 5.`]],
+  ['piege', 'La matrice aide à choisir, elle ne remplace pas la discussion : une solution qui ne respecte pas une exigence obligatoire est éliminée, même bien notée.']],
+  k: { q: 'Pendant un remue-méninges, que faut-il éviter ?', o: ['Critiquer les idées', 'Noter toutes les idées', 'Rebondir sur une idée'], e: 'On trie après, avec des critères.' } },
+{ t: 'Prototyper, mesurer, améliorer', min: 8, b: [
+  ['def', 'Chaîne numérique', 'Suite d’outils reliés : modeleur volumique, simulation, fichier de fabrication, puis machine. Une modification du modèle se retrouve dans toute la chaîne.'],
+  ['tab', 'Des moyens de prototypage rapide', [['Impression 3D', 'On ajoute de la matière, couche par couche'], ['Découpe laser', 'On découpe des plaques'], ['Fraisage numérique', 'On enlève de la matière'], ['Carte à microcontrôleur', 'On prototype la commande avec des capteurs et un programme']]],
+  ['p', 'Un prototype répond à **une question** : la forme convient-elle ? le mécanisme fonctionne-t-il ? l’interface est-elle comprise ? Il n’a pas besoin de tout faire.'],
+  ['ex', R`Une pièce imprimée mesure $36\ \text{mm}$ de haut. Une couche fait $0{,}2\ \text{mm}$ et prend $40\ \text{s}$. Estimer la durée d’impression.`, [R`Nombre de couches : $\dfrac{36}{0{,}2}=180$.`, R`Durée : $180\times40=7200\ \text{s}$, soit $2\ \text{h}$. Le chauffage et les supports ne sont pas comptés.`]],
+  ['def', 'Amélioration continue', 'Boucle : prévoir, réaliser, vérifier, corriger. On compare la performance **mesurée** à la performance **attendue**, on cherche la cause de l’écart et on modifie.'],
+  ['piege', 'Modifie un seul paramètre à la fois : sinon, on ne sait pas lequel a changé le résultat.']],
+  k: { q: 'Quel procédé ajoute de la matière ?', o: ['L’impression 3D', 'Le fraisage', 'La découpe laser'], e: 'On parle de fabrication additive.' } }
+],
+QUESTIONS: [
+  ['inn', 'cou', 'Qu’est-ce qu’une innovation incrémentale ?', ['Une amélioration progressive d’un produit existant', 'Un changement complet de principe', 'Une invention jamais utilisée', 'Une baisse de prix'], 'La rupture, elle, change le principe ou l’usage.'],
+  ['inn', 'jus', 'Remplacer un guidon à fils par une commande au regard est une innovation…', ['de rupture', 'incrémentale', 'de prix', 'de couleur'], 'Le principe de commande change complètement.'],
+  ['inn', 'cou', 'À quoi sert la veille technologique ?', ['À connaître l’état des techniques et des concurrents', 'À surveiller une machine', 'À planifier les réunions', 'À calculer un rendement'], 'Elle évite aussi d’enfreindre un brevet existant.'],
+  ['dem', 'cou', 'Quelle est la principale caractéristique d’une méthode agile ?', ['Des cycles courts avec un résultat testable', 'Un seul essai à la fin', 'L’absence d’objectifs', 'Un travail individuel'], 'Les retours guident le cycle suivant.'],
+  ['dem', 'cou', 'Dans l’approche design, par quoi commence-t-on ?', ['Observer les usages', 'Fabriquer le boîtier', 'Choisir le matériau', 'Fixer le prix'], 'La démarche part de l’utilisateur.'],
+  ['dem', 'jus', 'Pourquoi écrire un scénario d’usage ?', ['Pour repérer des situations oubliées', 'Pour remplacer les essais', 'Pour calculer une force', 'Pour faire un devis'], 'Raconter l’usage fait apparaître des besoins concrets.'],
+  ['ide', 'cal', 'Critères de poids 2 et 1. Une solution obtient 5 et 2. Quelle est sa moyenne pondérée ?', ['4', '3,5', '7', '12'], R`$\dfrac{2\times5+1\times2}3=4$.`],
+  ['ide', 'jus', 'Quand fixe-t-on le poids des critères ?', ['Avant de noter les solutions', 'Après avoir vu les notes', 'Quand deux solutions sont à égalité', 'Jamais'], 'Sinon, on risque de les ajuster pour favoriser son idée préférée.'],
+  ['ide', 'cou', 'S’inspirer des ailes d’un oiseau pour dessiner une pale est…', ['une analogie', 'un remue-méninges', 'une veille', 'une itération'], 'On transpose une solution d’un domaine à un autre.'],
+  ['pro', 'cou', 'Qu’est-ce que la fabrication additive ?', ['Une fabrication par ajout de matière', 'Une fabrication par enlèvement de matière', 'Un assemblage par vis', 'Un moulage'], 'L’impression 3D en est l’exemple le plus connu.'],
+  ['pro', 'jus', 'Un essai donne une autonomie de 9 h au lieu de 12 h attendues. Que fait-on d’abord ?', ['On cherche la cause de l’écart', 'On change tous les composants', 'On modifie le cahier des charges', 'On arrête le projet'], 'Puis on modifie un paramètre et on mesure à nouveau.'],
+  ['pro', 'cal', R`Une pièce de $24\ \text{mm}$ est imprimée en couches de $0{,}3\ \text{mm}$. Combien de couches ?`, ['80', '8', '72', '720'], R`$\dfrac{24}{0{,}3}=80$.`]
+],
+OFFICIELS: [],
+EXOS: [
+{ id: 'bases', niv: 'Les bases', t: 'Choisir une solution', min: 20, intro: 'Une équipe veut aider des personnes âgées à prendre leurs médicaments à la bonne heure. Elle hésite entre une boîte à voyants, un bracelet vibrant et un haut-parleur.', q: [
+  { s: 'inn', q: '**1.** Formuler le besoin avec les trois questions, sans imposer de solution.', h: 'À qui, sur quoi, dans quel but ?', c: ['**À qui ?** À une personne âgée qui prend plusieurs médicaments.', '**Sur quoi ?** Sur la prise des médicaments, c’est-à-dire l’heure et le bon produit.', '**Dans quel but ?** Prendre le bon médicament au bon moment, sans aide extérieure.'], g: [[3, 'Les trois réponses sont données', 'cou'], [1, 'Aucune solution technique n’apparaît', 'jus']] },
+  { s: 'ide', q: '**2.** Les critères sont la facilité d’usage (poids 4), la fiabilité (poids 3) et le prix (poids 1). La boîte obtient 4, 3 et 3 ; le bracelet 3, 5 et 2 ; le haut-parleur 5, 2 et 4. Calculer les trois notes.', h: 'La somme des poids vaut 8.', c: [R`Boîte : $\dfrac{16+9+3}8=3{,}5$.`, R`Bracelet : $\dfrac{12+15+2}8=3{,}625$.`, R`Haut-parleur : $\dfrac{20+6+4}8=3{,}75$.`], g: [[4, 'Les trois moyennes pondérées sont justes', 'cal']] },
+  { s: 'ide', q: '**3.** Une exigence impose que l’alerte soit perçue par une personne malentendante. Quel choix proposer ?', h: 'Une exigence obligatoire élimine.', c: ['Le haut-parleur a la meilleure note, mais il ne respecte pas l’exigence : on l’élimine.', 'Le bracelet vibrant a la meilleure note parmi les solutions restantes. On le retient.'], g: [[2, 'La solution non conforme est éliminée', 'jus'], [2, 'Le choix est cohérent avec les notes', 'jus']] },
+  { s: 'dem', q: '**4.** Proposer deux itérations de prototype, avec la question à laquelle chacune répond.', h: 'Commence par la question la plus risquée.', c: ['**Itération 1 :** un bracelet simple, avec un moteur vibrant commandé par une carte. Question : la vibration est-elle perçue pendant une activité ?', '**Itération 2 :** un bracelet avec une interface de réglage. Question : l’utilisateur programme-t-il ses heures sans aide ?', 'D’autres réponses sont possibles, si chaque itération se termine par un essai.'], g: [[2, 'Chaque prototype répond à une question', 'jus'], [2, 'Un essai avec des utilisateurs est prévu', 'cou']] },
+  { s: 'pro', q: R`**5.** Le boîtier, haut de $15\ \text{mm}$, est imprimé en couches de $0{,}25\ \text{mm}$ de $30\ \text{s}$. Estimer la durée d’impression.`, h: 'Compte d’abord les couches.', c: [R`$\dfrac{15}{0{,}25}=60$ couches, soit $60\times30=1800\ \text{s}=30\ \text{min}$.`], g: [[4, 'Le nombre de couches et la durée sont justes', 'cal']] }] },
+{ id: 'bac', bac: 1, niv: 'Type bac', t: 'Une balise de vélo', min: 30, intro: 'On développe une balise lumineuse pour vélo. Exigences : visible à 150 m au moins, autonomie de 10 h au moins, masse de 80 g au plus. Un premier prototype est testé cinq fois. Autonomies mesurées, en heures : 8,1 ; 8,4 ; 7,9 ; 8,2 ; 8,4. Visibilité : 180 m. Masse : 72 g.', q: [
+  { s: 'pro', q: '**1.** Calculer l’autonomie moyenne et l’écart relatif avec l’exigence.', h: 'Écart relatif par rapport à la valeur attendue.', c: [R`Moyenne : $\dfrac{8{,}1+8{,}4+7{,}9+8{,}2+8{,}4}5=\dfrac{41}5=8{,}2\ \text{h}$.`, R`Écart relatif : $\dfrac{8{,}2-10}{10}=-18\ \%$.`], g: [[2, 'La moyenne est juste', 'cal'], [2, 'L’écart relatif est juste, avec son signe', 'cal']] },
+  { s: 'pro', q: '**2.** Dire, exigence par exigence, si le prototype convient.', h: 'Trois comparaisons.', c: ['Visibilité : 180 m, supérieure à 150 m. Exigence respectée.', 'Masse : 72 g, inférieure à 80 g. Exigence respectée.', 'Autonomie : 8,2 h, inférieure à 10 h. Exigence **non** respectée.'], g: [[3, 'Les trois comparaisons sont écrites avec les valeurs', 'jus']] },
+  { s: 'ide', q: R`**3.** Deux pistes : une batterie de capacité $25\ \%$ plus grande, qui ajoute $6\ \text{g}$, ou un clignotement qui réduit la consommation de $30\ \%$, mais la visibilité de $20\ \%$. Vérifier chacune.`, h: 'Pour une même consommation, l’autonomie est proportionnelle à la capacité.', c: [R`**Batterie :** autonomie $8{,}2\times1{,}25=10{,}25\ \text{h}$ et masse $72+6=78\ \text{g}$. Les trois exigences sont respectées.`, R`**Clignotement :** la consommation est multipliée par $0{,}7$, donc l’autonomie devient $\dfrac{8{,}2}{0{,}7}\approx11{,}7\ \text{h}$. Visibilité : $180\times0{,}8=144\ \text{m}$, inférieure à $150\ \text{m}$. Une exigence n’est plus respectée.`], g: [[3, 'La première piste est vérifiée sur les trois exigences', 'cal'], [3, 'La seconde est vérifiée et rejetée', 'jus']] },
+  { s: 'dem', q: '**4.** L’équipe choisit la batterie. Décrire l’itération suivante.', h: 'Prévoir, réaliser, vérifier, corriger.', c: ['**Prévoir :** autonomie attendue de 10,25 h, masse de 78 g.', '**Réaliser :** monter la nouvelle batterie, sans changer autre chose.', '**Vérifier :** refaire les mêmes cinq mesures, dans les mêmes conditions.', '**Corriger :** la marge n’est que de 2,5 %. Si la mesure est inférieure à 10 h, réduire aussi la consommation.'], g: [[2, 'L’essai est reproduit dans les mêmes conditions', 'jus'], [2, 'La faible marge est remarquée', 'jus']] },
+  { s: 'inn', q: '**5.** S’agit-il d’une innovation de rupture ou incrémentale ? Justifier.', h: 'Le principe change-t-il ?', c: ['La balise reste une lumière alimentée par une batterie : le principe et l’usage ne changent pas. L’innovation est **incrémentale**.'], g: [[3, 'La réponse est justifiée par le principe et l’usage', 'jus']] }] }
+]
+};

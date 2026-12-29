@@ -241,6 +241,6 @@ info: { t: 'Binaire, convertisseur et trames', b: [
 COURS: [
   ['Bases du vrai ou faux', ['qcm', 'calcul', 'degre', 'expo', 'plan', 'proba']],
   ['Maths de terminale', ['m5', 'm6', 'm7', 'm8', 'm9', 'equadiff', 'm11', 'espace', 'm2', 'm3', 'm4', 'binom', 'm1', 'm13']],
-  ['Sciences de l’ingénieur', ['s5', 'meca', 'energie', 'elec', 'info', 's8', 's10']]
+  ['Sciences de l’ingénieur', ['s5', 'meca', 's6', 's7', 'energie', 's3', 'elec', 's4', 'info', 's9', 's2', 's8', 's10', 's11']]
 ]
 };
