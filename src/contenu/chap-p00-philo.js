@@ -27,6 +27,35 @@ Object.assign(SRC, {
   coursp: ['Tes cours déposés (la nature ; le travail et la technique)', ''],
   bareme: ['Barème de paragraphe donné en classe', '']
 });
+const WP = t => WS + encodeURI(t.replace(/ /g, '_')), MODERNE = ' (orthographe modernisée)';
+Object.assign(SRC, {
+  desm2: ['Descartes, Méditations métaphysiques, Méditation seconde' + MODERNE, WP('Méditations métaphysiques/Méditation seconde')],
+  pasc6: ['Pascal, Pensées, fragment 347 (éd. Brunschvicg)', WP('Pensées (Pascal, éd. Brunschvicg)/Pensées/Section VI')],
+  nie17: ['Nietzsche, Par-delà le bien et le mal, § 17', WP('Par delà le bien et le mal/Chapitre I. Les préjugés des philosophes')],
+  kantf1: ['Kant, Fondements de la métaphysique des mœurs, 1re section, trad. Delbos', WP('Fondements de la métaphysique des mœurs (trad. Delbos)/Première section')],
+  emile: ['Rousseau, Émile, livre IV (Profession de foi du vicaire savoyard)', WP('Émile, ou De l’éducation/Édition 1852/Livre IV')],
+  cs6: ['Rousseau, Du contrat social, livre I, chapitre 6' + MODERNE, WP('Du contrat social/Édition 1762/Livre I/Chapitre 6')],
+  spinttp: ['Spinoza, Traité théologico-politique, chapitre XX', WP('Traité théologico-politique/Chapitre 20')],
+  cs3: ['Rousseau, Du contrat social, livre I, chapitre 3' + MODERNE, WP('Du contrat social/Édition 1762/Livre I/Chapitre 3')],
+  pasc5: ['Pascal, Pensées, fragment 298 (éd. Brunschvicg)', WP('Pensées (Pascal, éd. Brunschvicg)/Pensées/Section V')],
+  platon2: ['Platon, La République, livre II, trad. Chambry', WP('La République (trad. Chambry)/Livre II')],
+  disc5: ['Descartes, Discours de la méthode, cinquième partie' + MODERNE, WP('Discours de la méthode (éd. Cousin)/Cinquième partie')],
+  langues: ['Rousseau, Essai sur l’origine des langues, chapitre II' + MODERNE, WP('Essai sur l’origine des langues')],
+  disc1: ['Descartes, Discours de la méthode, première partie' + MODERNE, WP('Discours de la méthode (éd. Cousin)/Première partie')],
+  crp: ['Kant, Critique de la raison pure, préface de 1781, trad. Barni', WP('Critique de la raison pure (trad. Barni)/Préface de la 1re édition')],
+  hume5: ['Hume, Essais philosophiques sur l’entendement humain, essai V' + MODERNE, WP('Essais philosophiques sur l’entendement humain/05')],
+  pasc4: ['Pascal, Pensées, fragment 278 (éd. Brunschvicg)', WP('Pensées (Pascal, éd. Brunschvicg)/Pensées/Section IV')],
+  feuerb: ['Feuerbach, Essence du christianisme, introduction, chapitre 2', WP('Essence du christianisme/Introduction/chap 2')],
+  comte: ['Comte, Discours sur l’esprit positif', WP('Discours sur l’esprit positif')],
+  hume4: ['Hume, Essais philosophiques sur l’entendement humain, essai IV' + MODERNE, WP('Essais philosophiques sur l’entendement humain/04')],
+  nie344: ['Nietzsche, Le Gai Savoir, § 344', WP('Le Gai Savoir/Livre cinquième')],
+  august: ['Augustin, Les Confessions, livre XI', WP('Les Confessions (Augustin)/Livre onzième')],
+  berdi: ['Bergson, Essai sur les données immédiates de la conscience, chapitre II', WP('Essai sur les données immédiates de la conscience/Chapitre II')],
+  ariph: ['Aristote, Physique, livre IV, trad. Barthélemy-Saint-Hilaire', WS + 'Physique_d%27Aristote_(Jules_Barth%C3%A9lemy_Saint-Hilaire)'],
+  disc2: ['Descartes, Discours de la méthode, deuxième partie' + MODERNE, WP('Discours de la méthode (éd. Cousin)/Deuxième partie')],
+  pasc42: ['Pascal, Pensées, fragment 282 (éd. Brunschvicg)', WP('Pensées (Pascal, éd. Brunschvicg)/Pensées/Section IV')],
+  nie4: ['Nietzsche, Par-delà le bien et le mal, § 4', WP('Par delà le bien et le mal/Chapitre I. Les préjugés des philosophes')]
+});
 const NOTE_P = 'Les trois auteurs sont un choix fait pour l’appli : le programme n’attache aucun auteur à une notion.';
 // Sujet de dissertation : analyse, plan, introduction (20 points). a, p, i : corrections ; s : compétences
 const SUJET = (t, o) => ({ id: 'sujet', niv: 'Les bases', t: 'Sujet : ' + t, min: 40, src: o.src, intro: '**' + t + '**\nTu ne rédiges pas toute la dissertation : seulement l’analyse du sujet, le plan et l’introduction. Le barème de cet exercice est une proposition de l’appli.', q: [
