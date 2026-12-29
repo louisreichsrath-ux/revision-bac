@@ -22,7 +22,7 @@ let ko = 0; const ok = (c, m) => { if (!c) { ko++; console.log('ÉCHEC', m); } }
   // QCM, avec 3 fautes
   await go('suites-qcm'); await p.click('[data-a=qdeb]');
   for (let i = 0; i < 10; i++) { const z = (await st()).qz; const k = i < 3 ? z.or[i].findIndex(o => o !== 0) : z.or[i].indexOf(0); await p.click(`[data-a=qrep][data-v="${k}"]`); if (i === 0) await p.screenshot({ path: out + '/qcm.png', fullPage: true }); if (i === 5) { await p.reload(); await p.waitForTimeout(80); } await p.click('[data-a=qsuiv]'); }
-  let s = await st(); ok(s.qcm.best === 7 && s.carnet.length === 3 && s.carnet.every(f => f.due === '2026-12-30'), 'QCM 7/10 et 3 fautes ' + JSON.stringify([s.qcm, s.carnet])); await p.screenshot({ path: out + '/qcmfin.png', fullPage: true });
+  let s = await st(); ok(s.qcm.best === 7 && s.carnet.length === 3 && s.carnet.every(f => f.c === 'm5' && f.due === '2026-12-30'), 'QCM 7/10 et 3 fautes ' + JSON.stringify([s.qcm, s.carnet])); await p.screenshot({ path: out + '/qcmfin.png', fullPage: true });
   // Carnet : réussites à J+1, +3, +7
   for (const [d, att] of [['2026-12-30', '2027-01-02'], ['2027-01-02', '2027-01-09'], ['2027-01-09', null]]) {
     await p.clock.setSystemTime(new Date(d + 'T18:00:00')); await go('accueil'); await go('carnet'); await go('carnet-revoir'); const deja = (await st()).carnet.map(f => f.u);

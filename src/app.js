@@ -3,13 +3,15 @@
 const $ = i => document.getElementById(i);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Texte enrichi : $LaTeX$, **gras**, `code`, blocs ```code```
-const T = s => String(s).split(/(```[\s\S]*?```|`[^`]*`|\$[^$]*\$)/).map(m => {
+const T = s => String(s).split(/(```[\s\S]*?```|`[^`]*`|\$[^$]*\$)/).map((m, i, l) => {
+  const court = k => k > 0 && l[k] && l[k][0] === '$' && l[k].length < 16 && /^[.,)]/.test(l[k + 1] || ''); // la ponctuation reste collée à une formule courte
+  if (court(i - 1)) m = m.slice(1);
   if (m.startsWith('```')) return '<pre>' + esc(m.slice(3, -3).replace(/^\n|\n$/g, '')) + '</pre>';
   if (m[0] === '`') return '<code>' + esc(m.slice(1, -1)) + '</code>';
-  if (m[0] === '$') return '<span class="math">' + katex.renderToString(m.slice(1, -1).replace(/\]-(\\infty|a)/g, ']{-$1}'), { throwOnError: false, strict: false }) + '</span>';
+  if (m[0] === '$' && i % 2) return (court(i) ? '<span style="white-space:nowrap">' : '') + '<span class="math">' + katex.renderToString(m.slice(1, -1).replace(/\]-(\\infty|a)/g, ']{-$1}'), { throwOnError: false, strict: false }) + '</span>' + (court(i) ? l[i + 1][0] + '</span>' : '');
   return esc(m).replace(/\n/g, '<br>');
 }).join('').replace(/\*\*([\s\S]+?)\*\*/g, '<b>$1</b>').replace(/<br>(<pre>)|(<\/pre>)<br>/g, '$1$2');
-const nb = (x, d = 1) => (+(+x).toFixed(d)).toString().replace('.', ',');
+const nb = (x, d = 1) => (+(+x).toFixed(d)).toString().replace('.', ',').replace('-', '−');
 const pl = (n, mot, plur) => n + ' ' + (n > 1 ? plur || mot + 's' : mot);
 // Dates : chaînes AAAA-MM-JJ à l’heure locale
 const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -24,29 +26,36 @@ const jjm = s => SEM[dat(s).getDay()] + ' ' + jm(s);
 const quand = s => { const n = ecart(jour(), s); return n === 0 ? 'aujourd’hui' : n === 1 ? 'demain' : n > 0 ? 'dans ' + n + ' jours' : 'il y a ' + pl(-n, 'jour'); };
 const melange = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const chap = id => CHAPITRES.find(c => c.id === id);
+Object.entries(CH).forEach(([id, K]) => { K.id = id; K.mat = chap(id).mat; K.nom = chap(id).nom; K.LECONS.forEach(l => l.src = l.src || K.src); K.EXOS.forEach(e => e.src = e.src || K.src); K.QUESTIONS.forEach((q, i) => { if (Array.isArray(q)) K.QUESTIONS[i] = { id: i, s: q[0], t: q[1], q: q[2], o: q[3], e: q[4] }; }); });
+const PRETS = CHAPITRES.filter(c => CH[c.id]).map(c => CH[c.id]), PAR_SLUG = Object.fromEntries(PRETS.map(K => [K.slug, K]));
 
 // ---------- État, gardé sur l’appareil ----------
 const CLE = 'revision-bac.v1', SECOURS = 'revision-bac.secours'; let SEUIL_QCM = 8, SEUIL_EXO = 14; const DELAIS = [1, 3, 7];
-const neuf = () => ({ v: 1, maj: '', debut: jour(), sauv: '', vus: Object.fromEntries(CHAPITRES.filter(c => c.vu).map(c => [c.id, 1])), revu: {}, lec: {}, qcm: { best: 0, n: 0 }, posees: {}, stat: {}, qz: null, exo: {}, carnet: [], ctrl: [], plan: { jours: [1, 3, 6], duree: 45, geipi: 0, ok: 0 }, exi: 0 });
+const vide = () => ({ lec: {}, qcm: { best: 0, n: 0 }, posees: {}, stat: {}, qz: null, exo: {} }); // progrès d’un chapitre
+const neuf = () => ({ v: 1, maj: '', debut: jour(), sauv: '', vus: Object.fromEntries(CHAPITRES.filter(c => c.vu).map(c => [c.id, 1])), revu: {}, ...vide(), ch: {}, der: '', carnet: [], ctrl: [], plan: { jours: [1, 3, 6], duree: 45, geipi: 0, ok: 0 }, exi: 0 });
 const estDate = s => typeof s === 'string' && /^\d{4}-\d\d-\d\d$/.test(s) && !isNaN(dat(s));
 const num = (x, a, b, def) => Number.isFinite(x) ? Math.min(b, Math.max(a, x)) : def;
-// Relit un état inconnu (fichier importé, ancienne version) et ne garde que ce qui est attendu.
-function propre(o) {
-  if (!o || typeof o !== 'object' || o.v !== 1) return null;
-  const n = neuf(), obj = x => x && typeof x === 'object' ? x : {}, txt = (x, m) => typeof x === 'string' ? x.slice(0, m) : '';
-  n.maj = typeof o.maj === 'string' && !isNaN(Date.parse(o.maj)) ? new Date(o.maj).toISOString() : '';
-  if (estDate(o.debut)) n.debut = o.debut; if (estDate(o.sauv)) n.sauv = o.sauv;
-  n.vus = {}; CHAPITRES.forEach(c => { if (obj(o.vus)[c.id]) n.vus[c.id] = 1; if (estDate(obj(o.revu)[c.id])) n.revu[c.id] = o.revu[c.id]; });
+const obj = x => x && typeof x === 'object' ? x : {};
+function propreCh(o, { LECONS, QUESTIONS, COMP, EXOS }, n) {
   LECONS.forEach((_, i) => { if (obj(o.lec)[i + 1]) n.lec[i + 1] = 1; });
   n.qcm = { best: num(obj(o.qcm).best, 0, 10, 0), n: num(obj(o.qcm).n, 0, 9999, 0) };
   QUESTIONS.forEach(q => { const k = num(obj(o.posees)[q.id], 0, 9999, 0); if (k) n.posees[q.id] = k; });
   Object.keys(COMP).forEach(k => { const s = obj(o.stat)[k]; if (Array.isArray(s)) n.stat[k] = [num(s[0], 0, 9999, 0), num(s[1], 0, 9999, 0)]; });
   EXOS.forEach(e => { const x = obj(o.exo)[e.id]; if (x) { const g = {}; e.q.forEach((q, i) => q.g.forEach((_, j) => { const k = i + '-' + j; if (obj(x.g)[k]) g[k] = 1; })); const vu = {}; e.q.forEach((_, i) => { if (obj(x.vu)[i]) vu[i] = 1; }); n.exo[e.id] = { g, vu, note: num(x.note, 0, 20, null), best: num(x.best, 0, 20, 0), d: estDate(x.d) ? x.d : '' }; } });
-  if (Array.isArray(o.carnet)) n.carnet = o.carnet.slice(0, 500).filter(f => f && FAUTES[f.m] && FAUTES[f.m][f.t]).map(f => ({ m: f.m, t: f.t, s: COMP[f.s] ? f.s : '', x: txt(f.x, 300), et: num(f.et, 0, 3, 0), due: estDate(f.due) ? f.due : jour(), n: num(f.n, 1, 999, 1), u: (Array.isArray(f.u) ? f.u : []).filter(i => QUESTIONS[i]) }));
+  const z = o.qz; if (z && Array.isArray(z.ids) && z.ids.length && z.ids.every(i => QUESTIONS[i]) && Array.isArray(z.or) && z.or.length === z.ids.length && z.or.every((a, k) => Array.isArray(a) && a.slice().sort().join() === QUESTIONS[z.ids[k]].o.map((_, i) => i).join()) && Array.isArray(z.rep)) n.qz = { ids: z.ids, or: z.or, rep: z.rep.slice(0, z.ids.length).filter(r => Number.isInteger(r) && r >= 0 && r < 4), i: num(z.i, 0, z.ids.length, 0) };
+}
+// Relit un état inconnu (fichier importé, ancienne version) et ne garde que ce qui est attendu.
+function propre(o) {
+  if (!o || typeof o !== 'object' || o.v !== 1) return null;
+  const n = neuf(), txt = (x, m) => typeof x === 'string' ? x.slice(0, m) : '';
+  n.maj = typeof o.maj === 'string' && !isNaN(Date.parse(o.maj)) ? new Date(o.maj).toISOString() : '';
+  if (estDate(o.debut)) n.debut = o.debut; if (estDate(o.sauv)) n.sauv = o.sauv;
+  n.vus = {}; CHAPITRES.forEach(c => { if (obj(o.vus)[c.id]) n.vus[c.id] = 1; if (estDate(obj(o.revu)[c.id])) n.revu[c.id] = o.revu[c.id]; });
+  propreCh(o, CH.m5, n); Object.keys(obj(o.ch)).forEach(k => { if (k !== 'm5' && Object.hasOwn(CH, k)) propreCh(obj(o.ch[k]), CH[k], n.ch[k] = vide()); }); if (Object.hasOwn(CH, o.der)) n.der = o.der;
+  if (Array.isArray(o.carnet)) n.carnet = o.carnet.slice(0, 500).filter(f => f && FAUTES[f.m] && FAUTES[f.m][f.t]).map(f => { const c = typeof f.c === 'string' && Object.hasOwn(CH, f.c) ? f.c : 'm5', K = CH[c], s = typeof f.s === 'string' && Object.hasOwn(K.COMP, f.s) ? f.s : ''; return { m: f.m, t: f.t, c: s ? c : '', s, x: txt(f.x, 300), et: num(f.et, 0, 3, 0), due: estDate(f.due) ? f.due : jour(), n: num(f.n, 1, 999, 1), u: (Array.isArray(f.u) ? f.u : []).filter(i => K.QUESTIONS[i]) }; });
   if (Array.isArray(o.ctrl)) n.ctrl = o.ctrl.slice(0, 100).filter(c => c && PROGRAMMES[c.m] && estDate(c.d) && Array.isArray(c.ch)).map(c => ({ m: c.m, d: c.d, ch: c.ch.filter(i => chap(i) && chap(i).mat === c.m), f: Object.fromEntries(Object.entries(obj(c.f)).filter(([k, v]) => /^[a-z0-9-]{1,30}$/.test(k) && estDate(v))), court: c.court ? 1 : 0, note: num(c.note, 0, 20, null) }));
   n.exi = o.exi ? 1 : 0;
   const p = obj(o.plan); n.plan = { jours: Array.isArray(p.jours) ? [0, 1, 2, 3, 4, 5, 6].filter(j => p.jours.includes(j)) : n.plan.jours, duree: [10, 25, 45, 60].includes(p.duree) ? p.duree : 45, geipi: p.geipi ? 1 : 0, ok: p.ok ? 1 : 0 };
-  const z = o.qz; if (z && Array.isArray(z.ids) && z.ids.length && z.ids.every(i => QUESTIONS[i]) && Array.isArray(z.or) && z.or.length === z.ids.length && z.or.every((a, k) => Array.isArray(a) && a.slice().sort().join() === QUESTIONS[z.ids[k]].o.map((_, i) => i).join()) && Array.isArray(z.rep)) n.qz = { ids: z.ids, or: z.or, rep: z.rep.slice(0, z.ids.length).filter(r => Number.isInteger(r) && r >= 0 && r < 4), i: num(z.i, 0, z.ids.length, 0) };
   return n;
 }
 // Types de faute par matière (liste du plan)
@@ -82,7 +91,7 @@ function sonne(t) { // sons fabriqués par l’appli, aucun fichier à charger
   if (!G.son) return;
   try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); const d = audio.currentTime + .02; ({ juste: [660, 880], faux: [300, 240], fin: [523, 659, 784] }[t]).forEach((f, i) => { const o = audio.createOscillator(), g = audio.createGain(), q = d + i * .13; o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, q); g.gain.linearRampToValueAtTime(G.vol / 100 * .5, q + .015); g.gain.exponentialRampToValueAtTime(.0001, q + .28); o.connect(g).connect(audio.destination); o.start(q); o.stop(q + .3); }); } catch (e) { }
 }
-async function eveille() { try { if (G.eveil && location.hash.startsWith('#suites-exo-') && !document.hidden) { if (!verrou || verrou.released) verrou = await navigator.wakeLock.request('screen'); } else if (verrou) { await verrou.release(); verrou = null; } } catch (e) { } }
+async function eveille() { try { if (G.eveil && location.hash.includes('-exo-') && !document.hidden) { if (!verrou || verrou.released) verrou = await navigator.wakeLock.request('screen'); } else if (verrou) { await verrou.release(); verrou = null; } } catch (e) { } }
 nuitSys.addEventListener('change', applique); document.addEventListener('visibilitychange', eveille);
 
 // ---------- Mise à jour ----------
@@ -96,26 +105,37 @@ async function cherche(discret) {
 }
 
 // ---------- Règles ----------
-const lecturesFaites = () => LECONS.filter((_, i) => S.lec[i + 1]).length;
-const bestExo = id => S.exo[id] ? S.exo[id].best || 0 : 0;
-const estValide = id => id === 'm5' && S.qcm.best >= SEUIL_QCM && bestExo('typebac') >= SEUIL_EXO;
+// Progrès d’un chapitre : les suites sont à la racine (première version), les autres dans S.ch
+const etat = (K, o = S) => K.id === 'm5' ? o : o.ch[K.id] || (o === S ? S.ch[K.id] = vide() : vide());
+const lecturesFaites = K => K.LECONS.filter((_, i) => etat(K).lec[i + 1]).length;
+const bestExo = (K, id) => { const x = etat(K).exo[id]; return x ? x.best || 0 : 0; };
+const exoBac = K => K.EXOS.find(e => e.bac);
+const estValide = id => !!CH[id] && etat(CH[id]).qcm.best >= SEUIL_QCM && bestExo(CH[id], exoBac(CH[id]).id) >= SEUIL_EXO;
 const etatChap = c => estValide(c.id) ? 'ok' : S.vus[c.id] ? 'vu' : '';
-function etapeSuivante() {
-  const l = LECONS.findIndex((_, i) => !S.lec[i + 1]);
-  if (l >= 0) return { r: 'suites-cours-' + (l + 1), t: l ? 'Continue les suites : ' + LECONS[l].t.toLowerCase() : 'Commence par le raisonnement par récurrence', d: 'Maths, leçon ' + (l + 1) + ' sur ' + LECONS.length + '. Environ ' + LECONS[l].min + ' minutes.' };
-  if (S.qz && S.qz.i < S.qz.ids.length) return { r: 'suites-qcm', t: 'Termine ton QCM sur les suites', d: 'Tu en es à la question ' + (S.qz.i + 1) + ' sur ' + S.qz.ids.length + '.' };
-  if (S.qcm.best < SEUIL_QCM) return { r: 'suites-qcm', t: S.qcm.n ? 'Retente le QCM sur les suites' : 'Cours terminé, passe au QCM', d: '10 questions corrigées. Vise ' + SEUIL_QCM + ' bonnes réponses.' };
-  for (const id of ['bases1', 'bases2']) if (!S.exo[id] || S.exo[id].note == null) return { r: 'suites-exo-' + id, t: 'Rédige : ' + exo(id).t.toLowerCase(), d: 'Exercice de base, environ ' + exo(id).min + ' minutes.' };
-  if (bestExo('typebac') < SEUIL_EXO) return { r: 'suites-exo-typebac', t: 'Tu es prêt pour l’exercice type bac', d: 'Environ 50 minutes. Il valide le chapitre à partir de ' + SEUIL_EXO + '/20.' };
-  for (const id of ['plus16', 'heron']) if (!S.exo[id] || S.exo[id].note == null) return { r: 'suites-exo-' + id, t: 'Chapitre validé. Va plus loin : ' + exo(id).t, d: exo(id).niv + ', environ ' + exo(id).min + ' minutes.' };
-  return { r: 'suites-bilan', t: 'Les suites sont solides, bravo', d: 'Regarde ton bilan et les sujets officiels de 2026.' };
+const commence = K => { const e = etat(K); return !!(Object.keys(e.lec).length || e.qcm.n || e.qz || Object.keys(e.exo).length); };
+const exo = (K, id) => K.EXOS.find(e => e.id === id);
+const pasNote = (K, e) => !etat(K).exo[e.id] || etat(K).exo[e.id].note == null;
+function etapeChap(K) { // prochaine étape dans un chapitre
+  const E = etat(K), N = PROGRAMMES[K.mat].nom, l = K.LECONS.findIndex((_, i) => !E.lec[i + 1]), b = exoBac(K), r = K.slug;
+  if (l >= 0) return { r: r + '-cours-' + (l + 1), t: l ? 'Continue ' + K.court + ' : ' + K.LECONS[l].t[0].toLowerCase() + K.LECONS[l].t.slice(1) : K.debut || 'Commence ' + K.court, d: N + ', leçon ' + (l + 1) + ' sur ' + K.LECONS.length + '. Environ ' + K.LECONS[l].min + ' minutes.' };
+  if (E.qz && E.qz.i < E.qz.ids.length) return { r: r + '-qcm', t: 'Termine ton QCM ' + K.sur, d: 'Tu en es à la question ' + (E.qz.i + 1) + ' sur ' + E.qz.ids.length + '.' };
+  if (E.qcm.best < SEUIL_QCM) return { r: r + '-qcm', t: E.qcm.n ? 'Retente le QCM ' + K.sur : 'Cours terminé, passe au QCM', d: '10 questions corrigées ' + K.sur + '. Vise ' + SEUIL_QCM + ' bonnes réponses.' };
+  for (const e of K.EXOS) if (e.niv === 'Les bases' && pasNote(K, e)) return { r: r + '-exo-' + e.id, t: 'Rédige : ' + e.t[0].toLowerCase() + e.t.slice(1), d: 'Exercice de base, environ ' + e.min + ' minutes.' };
+  if (bestExo(K, b.id) < SEUIL_EXO) return { r: r + '-exo-' + b.id, t: 'Tu es prêt pour l’exercice ' + b.niv[0].toLowerCase() + b.niv.slice(1), d: N + ', environ ' + b.min + ' minutes. Il valide le chapitre à partir de ' + SEUIL_EXO + '/20.' };
+  for (const e of K.EXOS) if (!e.bac && e.id !== 'blanc' && e.niv !== 'Les bases' && pasNote(K, e)) return { r: r + '-exo-' + e.id, t: 'Chapitre validé. Va plus loin : ' + e.t, d: e.niv + ', environ ' + e.min + ' minutes.' };
+  return { r: r + '-bilan', t: 'Chapitre validé : ' + K.court, d: 'Regarde ton bilan et ce que tu peux encore approfondir.', fini: 1 };
 }
-const exo = id => EXOS.find(e => e.id === id);
+// Chapitre à proposer : le dernier travaillé, puis un chapitre commencé, puis le premier chapitre vu en classe
+function chapSuivant() {
+  const l = PRETS.filter(K => S.vus[K.id] && !estValide(K.id));
+  return l.find(K => K.id === S.der) || l.find(commence) || l[0] || PRETS.find(K => S.vus[K.id] && !etapeChap(K).fini) || PRETS.find(K => S.vus[K.id]) || PRETS[0];
+}
+const etapeSuivante = () => etapeChap(chapSuivant());
 // Carnet : une faute revient à J+1, puis 3 et 7 jours plus tard ; trois réussites de suite la corrigent.
-function ajouteFaute(m, t, s, x) {
-  const f = S.carnet.find(f => f.et < 3 && f.m === m && f.t === t && f.s === s && (s || f.x === x));
+function ajouteFaute(m, t, s, x, c = '') {
+  const f = S.carnet.find(f => f.et < 3 && f.m === m && f.t === t && f.s === s && (f.c || '') === c && (s || f.x === x));
   if (f) { f.n++; f.et = 0; f.due = plus(jour(), 1); f.x = x || f.x; return f; }
-  const g = { m, t, s, x, et: 0, due: plus(jour(), DELAIS[0]), n: 1, u: [] }; S.carnet.push(g); return g;
+  const g = { m, t, c, s, x, et: 0, due: plus(jour(), DELAIS[0]), n: 1, u: [] }; S.carnet.push(g); return g;
 }
 const dues = () => S.carnet.filter(f => f.et < 3 && f.due <= jour());
 function repondFaute(f, ok) {
@@ -123,21 +143,26 @@ function repondFaute(f, ok) {
   f.due = plus(jour(), DELAIS[Math.min(f.et, 2)]);
 }
 function questionPour(f) { // une question du même type, différente des précédentes
-  const c = QUESTIONS.filter(q => q.s === f.s); if (!c.length) return null;
-  const rang = q => f.u.lastIndexOf(q.id); return c.slice().sort((a, b) => rang(a) - rang(b) || (S.posees[a.id] || 0) - (S.posees[b.id] || 0))[0];
+  if (!f.s) return null; const K = CH[f.c], c = K.QUESTIONS.filter(q => q.s === f.s); if (!c.length) return null;
+  const rang = q => f.u.lastIndexOf(q.id), P = etat(K).posees; return c.slice().sort((a, b) => rang(a) - rang(b) || (P[a.id] || 0) - (P[b.id] || 0))[0];
 }
-function compte(q, ok) { S.posees[q.id] = (S.posees[q.id] || 0) + 1; const s = S.stat[q.s] = S.stat[q.s] || [0, 0]; s[1]++; if (ok) s[0]++; }
+const compDe = f => f.s ? CH[f.c].COMP[f.s] : null;
+function compte(K, q, ok) { const E = etat(K); E.posees[q.id] = (E.posees[q.id] || 0) + 1; const s = E.stat[q.s] = E.stat[q.s] || [0, 0]; s[1]++; if (ok) s[0]++; }
 // Contrôle : tâches, réparties chaque jour sur ce qui reste jusqu’à la veille
 function taches(c) {
-  const t = [], suites = c.ch.includes('m5');
+  const t = [], seul = c.ch.length === 1 && CH[c.ch[0]] && exo(CH[c.ch[0]], 'blanc') ? CH[c.ch[0]] : null, m5 = c.ch.includes('m5');
   c.ch.forEach(id => {
-    const n = chap(id).nom;
-    if (id === 'm5') { if (c.court) t.push(['s-ess', 'L’essentiel des suites : leçons 5 et 7', 15, 'suites-cours-5'], ['s-bac', 'Un exercice type bac, corrigé', 50, 'suites-exo-typebac']); else t.push(['s-c1', 'Suites : leçons 1 à 4', 35, 'suites-cours-1'], ['s-c2', 'Suites : leçons 5 à 7', 24, 'suites-cours-5'], ['s-qcm', 'QCM sur les suites', 15, 'suites-qcm'], ['s-exo', 'Suites : une récurrence complète', 25, 'suites-exo-bases2'], ['s-bac', 'Exercice type bac sur les suites', 50, 'suites-exo-typebac']); }
+    const n = chap(id).nom, K = CH[id];
+    if (K) {
+      const p = id === 'm5' ? 's' : id, r = K.slug, L = K.LECONS, k = K.coupe || Math.ceil(L.length / 2), som = (a, b) => L.slice(a, b).reduce((s, l) => s + l.min, 0), b = exoBac(K), e = K.EXOS.filter(e => e.niv === 'Les bases').pop(), B = b.niv[0].toLowerCase() + b.niv.slice(1);
+      if (c.court) t.push([p + '-ess', n + ' : l’essentiel du cours', 15, r + '-cours-' + (K.ess || 1)], [p + '-bac', n + ' : un exercice ' + B + ', corrigé', b.min, r + '-exo-' + b.id]);
+      else { t.push([p + '-c1', n + ' : leçons 1 à ' + k, som(0, k), r + '-cours-1'], [p + '-c2', n + ' : ' + (k + 1 < L.length ? 'leçons ' + (k + 1) + ' à ' + L.length : 'leçon ' + L.length), som(k), r + '-cours-' + (k + 1)], [p + '-qcm', n + ' : QCM', 15, r + '-qcm']); if (e) t.push([p + '-exo', n + ' : ' + e.t[0].toLowerCase() + e.t.slice(1), e.min, r + '-exo-' + e.id]); t.push([p + '-bac', n + ' : exercice ' + B, b.min, r + '-exo-' + b.id]); }
+    }
     else if (c.court) t.push([id + '-ess', n + ' : relis les définitions et les méthodes de ton cours', 20, '']);
     else t.push([id + '-c', n + ' : relis ton cours et refais une fiche', 25, ''], [id + '-e', n + ' : refais deux exercices déjà corrigés', 30, '']);
   });
   t.push(['carnet', 'Tes fautes du carnet', 10, 'carnet']);
-  if (!c.court) t.push(suites ? ['blanc', 'Contrôle blanc sur les suites', 60, 'suites-exo-blanc'] : ['blanc', 'Refais un ancien devoir en temps limité', 55, '']);
+  if (!c.court) t.push(seul || m5 ? ['blanc', 'Contrôle blanc ' + (seul || CH.m5).sur, 60, (seul || CH.m5).slug + '-exo-blanc'] : ['blanc', 'Refais un ancien devoir en temps limité', 55, '']);
   return t.map(([id, nom, min, r]) => ({ id, nom, min, r, fait: c.f[id] || '' }));
 }
 function repartit(c) {
@@ -169,7 +194,7 @@ function aujourdhui() { // ordre : contrôle proche, puis fautes, puis planning
   const l = [];
   ctrlAVenir().forEach(c => repartit(c).filter(t => !t.fait && t.d === jour()).forEach(t => l.push({ t: t.nom, d: 'Contrôle de ' + PROGRAMMES[c.m].nom.toLowerCase() + ', ' + quand(c.d) + '. ' + t.min + ' min', r: 'controle' })));
   const n = dues().length; if (n) l.push({ t: pl(n, 'faute') + ' à reprendre', d: 'Carnet d’erreurs, environ ' + 2 * n + ' min', r: 'carnet-revoir' });
-  if (S.plan.ok && S.plan.jours.includes(dat(jour()).getDay())) { const s = planning().sem.find(s => s.l.length); if (s && s.d <= jour()) l.push({ t: s.l[0].nom, d: 'Planning, séance de ' + S.plan.duree + ' min', r: s.l[0].id === 'm5' ? 'suites' : 'planning' }); }
+  if (S.plan.ok && S.plan.jours.includes(dat(jour()).getDay())) { const s = planning().sem.find(s => s.l.length); if (s && s.d <= jour()) l.push({ t: s.l[0].nom, d: 'Planning, séance de ' + S.plan.duree + ' min', r: CH[s.l[0].id] ? CH[s.l[0].id].slug : 'planning' }); }
   return l;
 }
 
@@ -185,7 +210,7 @@ const bt = (a, t, v = '', cl = '') => `<button type="button" class="bt ${cl}" da
 const puce = (a, v, t, on, lab) => `<button type="button" class="puce" data-a="${a}" data-v="${v}" aria-pressed="${!!on}"${lab ? ` aria-label="${lab}"` : ''}>${t}</button>`;
 const ext = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
 const sources = (l, suf) => `<p class="petit gris">Sources : ${l.map(k => ext(SRC[k][1], SRC[k][0])).join(' ; ')}. ${suf || ''}</p>`;
-const etapes = i => { const f = [lecturesFaites() === LECONS.length, S.qcm.best >= SEUIL_QCM, bestExo('typebac') >= SEUIL_EXO, estValide('m5')]; return '<ol class="etapes" aria-label="Étapes du chapitre">' + [['suites', 'Cours'], ['suites-qcm', 'QCM'], ['suites-exos', 'Exercices'], ['suites-bilan', 'Bilan']].map(([r, n], k) => `<li class="${f[k] || k === i ? 'f' : ''}"${k === i ? ' aria-current="step"' : ''}><a href="#${r}">${n}${f[k] ? ' ✓' : ''}</a></li>`).join('') + '</ol>'; };
+const etapes = (K, i) => { const E = etat(K), f = [lecturesFaites(K) === K.LECONS.length, E.qcm.best >= SEUIL_QCM, bestExo(K, exoBac(K).id) >= SEUIL_EXO, estValide(K.id)]; return '<ol class="etapes" aria-label="Étapes du chapitre">' + [['', 'Cours'], ['-qcm', 'QCM'], ['-exos', 'Exercices'], ['-bilan', 'Bilan']].map(([r, n], k) => `<li class="${f[k] || k === i ? 'f' : ''}"${k === i ? ' aria-current="step"' : ''}><a href="#${K.slug}${r}">${n}${f[k] ? ' ✓' : ''}</a></li>`).join('') + '</ol>'; };
 const copie = (l, t) => `<div class="copie">${t ? `<h3>${t}</h3>` : ''}${l.map(x => `<p>${T(x)}</p>`).join('').replace(/<p>([^]*?)<pre>/g, '<div>$1<pre>').replace(/<\/pre><\/p>/g, '</pre></div>')}</div>`;
 const blocTexte = s => { const h = T(s); return h.includes('<pre>') ? `<div>${h}</div>` : `<p>${h}</p>`; };
 // Affiche un choix de réponses ; ordre = permutation, rep = rang affiché choisi (ou null)
@@ -223,6 +248,7 @@ const ACT = {
     return `<h3>Le rectangle devient un carré</h3><svg viewBox="0 0 318 104" role="img" aria-label="Rectangle d’aire 2 qui se rapproche d’un carré"><rect x="${159 - w / 2}" y="${99 - h}" width="${w}" height="${h}" fill="var(--pale)" stroke="var(--bleu)" stroke-width="3"/><rect x="${159 - r / 2}" y="${99 - r}" width="${r}" height="${r}" fill="none" stroke="var(--orange)" stroke-width="2" stroke-dasharray="5 4"/></svg><p>${T('$u_{' + act.hn + '}\\approx ' + nb(u, 8).replace(',', '{,}') + '$')}. En orange, le carré de côté √2 ≈ 1,41421356.</p><div>${act.hn < 4 ? bt('her', 'Étape suivante') : bt('her0', 'Recommencer', '', 'b2')}</div>`;
   }
 };
+Object.assign(ACT, ...PRETS.map(K => K.ACT || {})); Object.assign(act, ...PRETS.map(K => K.act || {}));
 const zone = n => `<section class="carte" data-act="${n}">${ACT[n]()}</section>`;
 const bloc = b => {
   const [k, x, y, z] = b;
@@ -247,61 +273,64 @@ const V = {
     return `<header class="nuit"><div>${roue}<div class="haut"><div><small>Philo, lundi 14 juin 2027 à 8 h</small><p class="jours">${j > 0 ? 'J − ' + j : j === 0 ? 'Jour J' : 'Passée'}</p></div><small style="text-align:right">Maths et SI<br>16 et 17 juin${js > 0 ? '<br>J − ' + js : ''}</small></div><section class="carte"><h1 tabindex="-1" style="font-size:26px">${e.t}</h1><p class="gris">${e.d}</p><a class="bt" href="#${e.r}">Continuer</a></section></div></header><main>
 ${MAJ.etat === 'dispo' ? `<section class="carte"><p><b>Une nouvelle version est prête.</b> Tes progrès seront gardés.</p><div><a class="bt b2" href="#parametres">Voir la mise à jour</a></div></section>` : ''}${rappel ? `<section class="carte"><p><b>Pense à enregistrer tes progrès.</b> Effacer les données du navigateur les effacerait aussi.</p><div><a class="bt b2" href="#transfert">Enregistrer un fichier</a></div></section>` : ''}
 <div class="deux"><section class="carte" style="gap:0"><div class="pile" style="gap:8px;padding-bottom:12px"><h2>Mes matières</h2><div class="leg"><span><i class="ok"></i>validé</span><span><i class="vu"></i>vu en classe</span><span><i></i>pas encore vu</span></div></div>${Object.entries(PROGRAMMES).map(([k, p]) => barre(k, p.nom)).join('')}</section>
-<div class="pile"><section class="carte liste"><h2>Aujourd’hui</h2>${l.length ? l.map(x => lien(x.r, x.t, x.d)).join('') : `<p style="padding-bottom:10px">Rien d’urgent. Avance sur les suites, ou <a href="#planning">organise tes semaines</a>.</p>`}</section>
+<div class="pile"><section class="carte liste"><h2>Aujourd’hui</h2>${l.length ? l.map(x => lien(x.r, x.t, x.d)).join('') : `<p style="padding-bottom:10px">Rien d’urgent. Avance dans ton chapitre, ou <a href="#planning">organise tes semaines</a>.</p>`}</section>
 <section class="carte liste"><h2>Je m’organise</h2>${lien('controle', 'J’ai un contrôle le…', c ? 'Prochain : ' + PROGRAMMES[c.m].nom.toLowerCase() + ', ' + jjm(c.d) : 'Donne la date, l’appli prépare tes séances')}${lien('carnet', 'Carnet d’erreurs', n ? pl(n, 'faute') + ' en cours' : 'Vide pour l’instant')}${lien('planning', 'Planning jusqu’aux épreuves', S.plan.ok ? pl(S.plan.jours.length, 'jour') + ' par semaine, ' + S.plan.duree + ' minutes' : 'Choisis tes jours et la durée')}${lien('transfert', 'Transférer mes progrès', 'Vers un autre appareil, par un fichier')}</section></div></div></main>`;
   },
   reviser() {
-    const e = etapeSuivante(), autres = CHAPITRES.filter(c => S.vus[c.id] && c.id !== 'm5');
-    return tete('Réviser', 'Un chapitre se valide avec le QCM et l’exercice type bac.') + `<main><div class="deux"><section class="carte"><h2>Suites et raisonnement par récurrence</h2>${etapes(-1)}<p>${e.t}. <span class="gris">${e.d}</span></p><div class="rang"><a class="bt" href="#${e.r}">Continuer</a><a class="bt b2" href="#suites">Voir le chapitre</a></div></section>
-<section class="carte liste"><h2>Plus tard dans l’appli</h2><p style="padding-bottom:10px">Les suites sont le premier chapitre complet. Les autres seront écrits un par un.</p>${autres.map(c => `<p class="semaine"><span>${c.nom} <span class="gris petit">${PROGRAMMES[c.mat].nom}</span></span></p>`).join('')}</section></div><p><a href="#chapitres">Modifier mes chapitres vus en classe</a></p></main>`;
+    const K = chapSuivant(), e = etapeChap(K), vus = PRETS.filter(c => S.vus[c.id] && c !== K), autres = CHAPITRES.filter(c => S.vus[c.id] && !CH[c.id]), av = PRETS.filter(c => !S.vus[c.id]);
+    const ligne = c => { const x = etapeChap(c), E = etat(c); return lien(c.slug, c.nom, PROGRAMMES[c.mat].nom + '. ' + (estValide(c.id) ? 'Validé ✓' : commence(c) ? pl(lecturesFaites(c), 'leçon lue', 'leçons lues') + ' sur ' + c.LECONS.length + (E.qcm.n ? ', QCM ' + E.qcm.best + '/10' : '') : 'À commencer, ' + c.LECONS.length + ' leçons')); };
+    return tete('Réviser', 'Un chapitre se valide avec le QCM et un exercice rédigé.') + `<main><div class="deux"><div class="pile"><section class="carte"><p class="petit gris">${PROGRAMMES[K.mat].nom}</p><h2>${K.nom}</h2>${etapes(K, -1)}<p>${e.t}. <span class="gris">${e.d}</span></p><div class="rang"><a class="bt" href="#${e.r}">Continuer</a><a class="bt b2" href="#${K.slug}">Voir le chapitre</a></div></section>${vus.length ? `<section class="carte liste"><h2>Mes autres chapitres</h2>${vus.map(ligne).join('')}</section>` : ''}</div>
+<div class="pile">${av.length ? `<section class="carte liste"><h2>Prêts, pas encore vus en classe</h2>${av.map(ligne).join('')}</section>` : ''}${autres.length ? `<section class="carte liste"><h2>Plus tard dans l’appli</h2><p style="padding-bottom:10px">Ces chapitres vus en classe seront écrits un par un.</p>${autres.map(c => `<p class="semaine"><span>${c.nom} <span class="gris petit">${PROGRAMMES[c.mat].nom}</span></span></p>`).join('')}</section>` : ''}</div></div><p><a href="#chapitres">Modifier mes chapitres vus en classe</a></p></main>`;
   },
   chapitres() {
     return tete('Mes chapitres vus en classe', 'Coche au fur et à mesure de l’année.', 'reviser') + '<main><div class="deux">' + Object.entries(PROGRAMMES).map(([k, p]) => `<section class="carte" style="gap:0"><h2 style="padding-bottom:8px">${p.nom}</h2>${CHAPITRES.filter(c => c.mat === k).map(c => `<label class="coche"><input type="checkbox" data-c="vu" data-v="${c.id}"${S.vus[c.id] ? ' checked' : ''}><span>${c.nom}</span></label>`).join('')}<p class="petit gris" style="padding-top:8px">Source : ${ext(p.src, p.titre)}</p></section>`).join('') + '</div></main>';
   },
   cours() {
     const o = U.mat || 'm';
-    return tete('Cours', 'À lire quand tu veux, sans lancer de séance.') + `<main><div class="rang">${Object.entries(PROGRAMMES).map(([k, p]) => puce('mat', k, p.nom, k === o)).join('')}</div><section class="carte" style="gap:0">${CHAPITRES.filter(c => c.mat === o).map(c => c.id === 'm5' ? lien('suites', c.nom, LECONS.length + ' leçons, avec exemples rédigés et démonstrations') : `<div class="semaine"><span>${c.nom}</span><span class="petit gris">À venir${S.vus[c.id] ? ', vu en classe' : ''}</span></div>`).join('')}</section><p class="petit gris">Chapitres tirés de : ${ext(PROGRAMMES[o].src, PROGRAMMES[o].titre)}. Le découpage peut différer de celui du professeur.</p></main>`;
+    return tete('Cours', 'À lire quand tu veux, sans lancer de séance.') + `<main><div class="rang">${Object.entries(PROGRAMMES).map(([k, p]) => puce('mat', k, p.nom, k === o)).join('')}</div><section class="carte" style="gap:0">${CHAPITRES.filter(c => c.mat === o).map(c => CH[c.id] ? lien(CH[c.id].slug, c.nom, CH[c.id].LECONS.length + ' leçons, avec exemples' + (S.vus[c.id] ? ', vu en classe' : '')) : `<div class="semaine"><span>${c.nom}</span><span class="petit gris">À venir${S.vus[c.id] ? ', vu en classe' : ''}</span></div>`).join('')}</section><p class="petit gris">Chapitres tirés de : ${ext(PROGRAMMES[o].src, PROGRAMMES[o].titre)}. Le découpage peut différer de celui du professeur.</p></main>`;
   },
-  suites() {
-    return tete('Suites et récurrence', 'Maths, terminale', 'reviser') + `<main><div class="lecture">${etapes(0)}<section class="carte" style="gap:0">${LECONS.map((l, i) => lien('suites-cours-' + (i + 1), (i + 1) + '. ' + l.t, S.lec[i + 1] ? 'Lue ✓' : 'Environ ' + l.min + ' minutes')).join('')}</section><section class="carte liste">${lien('suites-qcm', 'QCM', S.qcm.n ? 'Meilleur score : ' + S.qcm.best + ' sur 10' : '10 questions corrigées')}${lien('suites-exos', 'Exercices', 'Bases, type bac, pour viser plus de 16')}${lien('suites-bilan', 'Bilan', 'Ce que tu sais, ce qu’il faut revoir')}</section>${sources(['prog', 'met1', 'met2'], 'Le programme cite aussi la limite de la fonction exponentielle : elle sera traitée avec les limites de fonctions.')}</div></main>`;
+  chapitre(K) {
+    const { LECONS } = K, S = etat(K);
+    return tete(K.titre || K.nom, PROGRAMMES[K.mat].nom + ', terminale', 'reviser') + `<main><div class="lecture">${etapes(K, 0)}<section class="carte" style="gap:0">${LECONS.map((l, i) => lien(K.slug + '-cours-' + (i + 1), (i + 1) + '. ' + l.t, S.lec[i + 1] ? 'Lue ✓' : 'Environ ' + l.min + ' minutes')).join('')}</section><section class="carte liste">${lien(K.slug + '-qcm', 'QCM', S.qcm.n ? 'Meilleur score : ' + S.qcm.best + ' sur 10' : '10 questions corrigées')}${lien(K.slug + '-exos', 'Exercices', [...new Set(K.EXOS.filter(e => e.id !== 'blanc').map(e => e.niv))].join(', '))}${lien(K.slug + '-bilan', 'Bilan', 'Ce que tu sais, ce qu’il faut revoir')}</section>${sources(K.src, K.note)}</div></main>`;
   },
-  lecon(n) {
-    const l = LECONS[n - 1], k = l.k; if (!U.or) U.or = melange(k.o.map((_, i) => i));
-    const ok = U.rep != null && U.or[U.rep] === 0, suiv = n < LECONS.length ? 'suites-cours-' + (n + 1) : 'suites-qcm';
-    return tete(l.t, 'Leçon ' + n + ' sur ' + LECONS.length, 'suites') + `<main><div class="lecture">${l.b.map(bloc).join('')}<section class="carte"><h2>Vérifie que c’est clair</h2>${blocTexte(k.q)}${choix(k, U.or, U.rep, 'verif')}${U.rep != null ? `<div class="retourq ${ok ? 'oui' : 'non'}" aria-live="polite"><p><b>${ok ? 'Exact.' : 'Pas encore, et c’est le bon moment pour le voir.'}</b> ${T(k.e)}</p></div>` : '<p class="petit gris">Ici, une erreur ne va pas dans ton carnet.</p>'}</section>${bt('lu', n < LECONS.length ? 'J’ai compris, leçon suivante' : 'J’ai compris, passer au QCM', n + ',' + suiv)}${sources(l.src, 'Texte et exemples rédigés pour l’appli.')}</div></main>`;
+  lecon(K, n) {
+    const { LECONS } = K, l = LECONS[n - 1], k = l.k; if (!U.or) U.or = melange(k.o.map((_, i) => i));
+    const ok = U.rep != null && U.or[U.rep] === 0, suiv = n < LECONS.length ? K.slug + '-cours-' + (n + 1) : K.slug + '-qcm';
+    return tete(l.t, 'Leçon ' + n + ' sur ' + LECONS.length, K.slug) + `<main><div class="lecture">${l.b.map(bloc).join('')}<section class="carte"><h2>Vérifie que c’est clair</h2>${blocTexte(k.q)}${choix(k, U.or, U.rep, 'verif')}${U.rep != null ? `<div class="retourq ${ok ? 'oui' : 'non'}" aria-live="polite"><p><b>${ok ? 'Exact.' : 'Pas encore, et c’est le bon moment pour le voir.'}</b> ${T(k.e)}</p></div>` : '<p class="petit gris">Ici, une erreur ne va pas dans ton carnet.</p>'}</section>${bt('lu', n < LECONS.length ? 'J’ai compris, leçon suivante' : 'J’ai compris, passer au QCM', n + ',' + suiv)}${sources(l.src, 'Texte et exemples rédigés pour l’appli.')}</div></main>`;
   },
-  qcm() {
-    const z = S.qz;
-    if (!z) return tete('QCM sur les suites', '10 questions, corrigées une par une', 'suites') + `<main><div class="lecture">${etapes(1)}<section class="carte"><p>Les questions changent à chaque fois. Vise <b>${SEUIL_QCM} sur 10</b> pour valider cette étape. Chaque erreur se range dans ton carnet et revient demain avec une autre question.</p>${S.qcm.n ? `<p>Meilleur score : <b>${S.qcm.best} sur 10</b>.</p>` : ''}<div>${bt('qdeb', 'Commencer')}</div></section></div></main>`;
+  qcm(K) {
+    const { QUESTIONS, COMP } = K, S = etat(K), z = S.qz;
+    if (!z) return tete('QCM ' + K.sur, '10 questions, corrigées une par une', K.slug) + `<main><div class="lecture">${etapes(K, 1)}<section class="carte"><p>Les questions changent à chaque fois. Vise <b>${SEUIL_QCM} sur 10</b> pour valider cette étape. Chaque erreur se range dans ton carnet et revient demain avec une autre question.</p>${S.qcm.n ? `<p>Meilleur score : <b>${S.qcm.best} sur 10</b>.</p>` : ''}<div>${bt('qdeb', 'Commencer')}</div></section></div></main>`;
     const bon = z.rep.filter((r, k) => z.or[k][r] === 0).length;
     if (z.i >= z.ids.length) {
       const faux = z.ids.map((i, k) => [QUESTIONS[i], z.or[k][z.rep[k]]]).filter(x => x[1] !== 0), rev = [...new Set(faux.map(x => x[0].s))];
-      return tete(bon >= SEUIL_QCM ? 'QCM réussi, bravo' : bon >= 5 ? 'Tu progresses, continue' : 'Un premier repérage utile', 'QCM sur les suites', 'suites') + `<main><div class="lecture">${etapes(1)}<section class="carte"><p class="note">${bon} / ${z.ids.length}</p><p>${bon >= SEUIL_QCM ? 'Cette étape est validée. Passe à la rédaction.' : 'Il te manque ' + pl(SEUIL_QCM - bon, 'bonne réponse', 'bonnes réponses') + ' pour valider. Revois les points ci-dessous, puis recommence.'}</p><div class="rang">${bon >= SEUIL_QCM ? '<a class="bt" href="#suites-exos">Passer aux exercices</a>' : ''}${bt('qdeb', 'Nouveau QCM', '', bon >= SEUIL_QCM ? 'b2' : '')}</div></section>${rev.length ? `<section class="carte"><h2>À approfondir</h2>${aRevoir(rev)}</section><section class="pile"><h2>Tes erreurs, corrigées</h2>${faux.map(([q, r]) => `<div class="carte">${blocTexte(q.q)}<p><b class="orange">Ta réponse :</b> ${T(q.o[r])}</p><p><b class="vert">Réponse juste :</b> ${T(q.o[0])}</p><p>${T(q.e)}</p></div>`).join('')}</section>` : ''}</div></main>`;
+      return tete(bon >= SEUIL_QCM ? 'QCM réussi, bravo' : bon >= 5 ? 'Tu progresses, continue' : 'Un premier repérage utile', 'QCM ' + K.sur, K.slug) + `<main><div class="lecture">${etapes(K, 1)}<section class="carte"><p class="note">${bon} / ${z.ids.length}</p><p>${bon >= SEUIL_QCM ? 'Cette étape est validée. Passe à la rédaction.' : 'Il te manque ' + pl(SEUIL_QCM - bon, 'bonne réponse', 'bonnes réponses') + ' pour valider. Revois les points ci-dessous, puis recommence.'}</p><div class="rang">${bon >= SEUIL_QCM ? '<a class="bt" href="#${K.slug}-exos">Passer aux exercices</a>' : ''}${bt('qdeb', 'Nouveau QCM', '', bon >= SEUIL_QCM ? 'b2' : '')}</div></section>${rev.length ? `<section class="carte"><h2>À approfondir</h2>${aRevoir(K, rev)}</section><section class="pile"><h2>Tes erreurs, corrigées</h2>${faux.map(([q, r]) => `<div class="carte">${blocTexte(q.q)}<p><b class="orange">Ta réponse :</b> ${T(q.o[r])}</p><p><b class="vert">Réponse juste :</b> ${T(q.o[0])}</p><p>${T(q.e)}</p></div>`).join('')}</section>` : ''}</div></main>`;
     }
     const q = QUESTIONS[z.ids[z.i]], rep = z.rep[z.i], ok = rep != null && z.or[z.i][rep] === 0;
-    return tete('Question ' + (z.i + 1) + ' sur ' + z.ids.length, COMP[q.s][0], 'suites') + `<main><div class="lecture">${etapes(1)}<section class="carte" style="font-size:17px">${blocTexte(q.q)}</section>${choix(q, z.or[z.i], rep, 'qrep')}${rep != null ? correction(q, ok, 'Cette faute est rangée dans ton carnet. Elle reviendra demain avec une autre question.') + bt('qsuiv', z.i + 1 < z.ids.length ? 'Question suivante' : 'Voir mon résultat') : ''}<p class="petit gris">Question rédigée pour l’appli, d’après le ${ext(SRC.prog[1], 'programme officiel')}.</p></div></main>`;
+    return tete('Question ' + (z.i + 1) + ' sur ' + z.ids.length, COMP[q.s][0], K.slug) + `<main><div class="lecture">${etapes(K, 1)}<section class="carte" style="font-size:17px">${blocTexte(q.q)}</section>${choix(q, z.or[z.i], rep, 'qrep')}${rep != null ? correction(K, q, ok, 'Cette faute est rangée dans ton carnet. Elle reviendra demain avec une autre question.') + bt('qsuiv', z.i + 1 < z.ids.length ? 'Question suivante' : 'Voir mon résultat') : ''}<p class="petit gris">Question rédigée pour l’appli, d’après le ${ext(PROGRAMMES[K.mat].src, 'programme officiel')}.</p></div></main>`;
   },
-  exos() {
-    return tete('Exercices sur les suites', 'Rédige sur papier, puis compare avec la correction.', 'suites') + `<main><div class="lecture">${etapes(2)}${EXOS.map(e => { const x = S.exo[e.id]; return `<section class="carte liste">${lien('suites-exo-' + e.id, e.t, e.niv + ', ' + e.min + ' minutes' + (x && x.note != null ? '. Ta meilleure note : ' + nb(x.best) + '/20' : e.bac ? '. Valide le chapitre à partir de ' + SEUIL_EXO + '/20' : ''))}</section>`; }).join('')}<section class="carte"><h2>Sujets officiels de 2026</h2><p>Pour t’entraîner en conditions réelles. L’appli n’a pas trouvé de corrigé officiel : compare ta copie avec celle d’un camarade ou montre-la à ton professeur.</p><ul>${OFFICIELS.map(o => `<li>${ext(o[3], 'Sujet ' + o[0])}, ${o[1]} : ${o[2].toLowerCase()}</li>`).join('')}</ul></section></div></main>`;
+  exos(K) {
+    const { EXOS } = K, OFFICIELS = K.OFFICIELS || [], S = etat(K);
+    return tete('Exercices ' + K.sur, 'Rédige sur papier, puis compare avec la correction.', K.slug) + `<main><div class="lecture">${etapes(K, 2)}${EXOS.map(e => { const x = S.exo[e.id]; return `<section class="carte liste">${lien(K.slug + '-exo-' + e.id, e.t, e.niv + ', ' + e.min + ' minutes' + (x && x.note != null ? '. Ta meilleure note : ' + nb(x.best) + '/20' : e.bac ? '. Valide le chapitre à partir de ' + SEUIL_EXO + '/20' : ''))}</section>`; }).join('')}${OFFICIELS.length ? `<section class="carte"><h2>Sujets officiels de 2026</h2><p>Pour t’entraîner en conditions réelles. L’appli n’a pas trouvé de corrigé officiel : compare ta copie avec celle d’un camarade ou montre-la à ton professeur.</p><ul>${OFFICIELS.map(o => `<li>${ext(o[3], 'Sujet ' + o[0])}, ${o[1]} : ${o[2].toLowerCase()}</li>`).join('')}</ul></section>` : ''}</div></main>`;
   },
-  exo(id) {
-    const e = exo(id), x = S.exo[id] || { g: {}, vu: {}, note: null }, tot = e.q.reduce((s, q, i) => s + q.g.reduce((a, g, j) => a + (x.g[i + '-' + j] ? g[0] : 0), 0), 0), max = e.q.length, vues = e.q.filter((_, i) => x.vu[i]).length;
+  exo(K, id) {
+    const S = etat(K), e = exo(K, id), TYPES = FAUTES[K.mat], x = S.exo[id] || { g: {}, vu: {}, note: null }, tot = e.q.reduce((s, q, i) => s + q.g.reduce((a, g, j) => a + (x.g[i + '-' + j] ? g[0] : 0), 0), 0), max = e.q.length, vues = e.q.filter((_, i) => x.vu[i]).length;
     const L = Object.keys(TYPES).filter(t => e.q.some((q, i) => q.g.some((g, j) => g[2] === t && !x.g[i + '-' + j])));
-    return tete(e.t, e.niv + ', environ ' + e.min + ' minutes, sur 20 points', 'suites-exos') + `<main><div class="lecture">${etapes(2)}<section class="carte"><h2>Énoncé</h2><p>${T(e.intro)}</p>${e.q.map(q => `<div style="border-top:1px solid var(--fin);padding-top:10px">${T(q.q)} <span class="petit gris">(${nb(q.g.reduce((a, g) => a + g[0], 0))} pt${q.g.reduce((a, g) => a + g[0], 0) >= 2 ? 's' : ''})</span></div>`).join('')}</section>${e.act ? zone(e.act) : ''}<h2>Correction, question par question</h2><p>Rédige d’abord ta réponse sur papier. Ouvre ensuite la correction et coche seulement ce qui est écrit sur ta copie.</p>
+    return tete(e.t, e.niv + ', environ ' + e.min + ' minutes, sur 20 points', K.slug + '-exos') + `<main><div class="lecture">${etapes(K, 2)}<section class="carte"><h2>Énoncé</h2><p>${T(e.intro)}</p>${e.q.map(q => `<div style="border-top:1px solid var(--fin);padding-top:10px">${T(q.q)} <span class="petit gris">(${nb(q.g.reduce((a, g) => a + g[0], 0))} pt${q.g.reduce((a, g) => a + g[0], 0) >= 2 ? 's' : ''})</span></div>`).join('')}</section>${e.act ? zone(e.act) : ''}<h2>Correction, question par question</h2><p>Rédige d’abord ta réponse sur papier. Ouvre ensuite la correction et coche seulement ce qui est écrit sur ta copie.</p>
 ${e.q.map((q, i) => `<section class="carte"><div>${T(q.q.length > 230 ? q.q.split('\n')[q.q.includes('```') ? 0 : q.q.split('\n').length - 1] : q.q)}</div><details data-d="${i}"${U['h' + i] ? ' open' : ''}><summary>Un indice</summary><div><p>${T(q.h)}</p></div></details>${x.vu[i] ? copie(q.c, 'Correction rédigée') + `<div><h3>Ta copie est-elle complète ?</h3>${q.g.map((g, j) => `<label class="coche"><input type="checkbox" data-c="crit" data-v="${id},${i}-${j}"${x.g[i + '-' + j] ? ' checked' : ''}><span>${g[1]}</span><b>${nb(g[0])} pt${g[0] >= 2 ? 's' : ''}</b></label>`).join('')}</div>` : `<div>${bt('voir', 'Voir la correction', id + ',' + i, 'b2')}</div>`}</section>`).join('')}
-<section class="carte"><h2>Ton résultat</h2><p class="note">${nb(tot)} / 20</p>${vues < max ? `<p>Il reste ${pl(max - vues, 'correction')} à ouvrir avant d’enregistrer.</p>` : x.note != null ? `<p><b>${x.note >= 16 ? 'Excellent : c’est le niveau que tu vises.' : x.note >= SEUIL_EXO ? 'Très bien, c’est solide.' : 'Résultat enregistré. Chaque ligne non cochée est un point facile à regagner.'}</b>${e.bac ? (x.best >= SEUIL_EXO ? (estValide('m5') ? ' Le chapitre est validé.' : ' Il reste le QCM pour valider le chapitre.') : ' Refais-le dans quelques jours : il faut ' + SEUIL_EXO + '/20 pour valider.') : ''}</p>${L.length ? `<p>À travailler : ${L.map(t => TYPES[t][0].toLowerCase()).join(', ')}. C’est rangé dans ton carnet.</p>` : ''}` : ''}<div class="rang">${bt('noter', x.note != null ? 'Enregistrer à nouveau' : 'Enregistrer mon résultat', id, x.note != null ? 'b2' : '').replace('data-a', vues < max ? 'disabled data-a' : 'data-a')}${x.note != null ? bt('refaire', 'Refaire l’exercice', id, 'b2') + `<a class="bt" href="#${etapeSuivante().r}">Continuer</a>` : ''}</div><p class="petit gris">C’est toi qui te notes : sois aussi strict que ton professeur.</p></section>${sources(e.src, 'Énoncé, barème et correction rédigés pour l’appli : ce n’est pas un document officiel.')}</div></main>`;
+<section class="carte"><h2>Ton résultat</h2><p class="note">${nb(tot)} / 20</p>${vues < max ? `<p>Il reste ${pl(max - vues, 'correction')} à ouvrir avant d’enregistrer.</p>` : x.note != null ? `<p><b>${x.note >= 16 ? 'Excellent : c’est le niveau que tu vises.' : x.note >= SEUIL_EXO ? 'Très bien, c’est solide.' : 'Résultat enregistré. Chaque ligne non cochée est un point facile à regagner.'}</b>${e.bac ? (x.best >= SEUIL_EXO ? (estValide(K.id) ? ' Le chapitre est validé.' : ' Il reste le QCM pour valider le chapitre.') : ' Refais-le dans quelques jours : il faut ' + SEUIL_EXO + '/20 pour valider.') : ''}</p>${L.length ? `<p>À travailler : ${L.map(t => TYPES[t].toLowerCase()).join(', ')}. C’est rangé dans ton carnet.</p>` : ''}` : ''}<div class="rang">${bt('noter', x.note != null ? 'Enregistrer à nouveau' : 'Enregistrer mon résultat', id, x.note != null ? 'b2' : '').replace('data-a', vues < max ? 'disabled data-a' : 'data-a')}${x.note != null ? bt('refaire', 'Refaire l’exercice', id, 'b2') + `<a class="bt" href="#${etapeChap(K).r}">Continuer</a>` : ''}</div><p class="petit gris">C’est toi qui te notes : sois aussi strict que ton professeur.</p></section>${sources(e.src, 'Énoncé, barème et correction rédigés pour l’appli : ce n’est pas un document officiel.')}</div></main>`;
   },
-  bilan() {
-    const k = Object.keys(COMP), vus = k.filter(s => S.stat[s] && S.stat[s][1]), tx = s => S.stat[s][0] / S.stat[s][1], bas = vus.filter(s => tx(s) < .8).sort((a, b) => tx(a) - tx(b)), ok = estValide('m5');
-    return tete(ok ? 'Chapitre validé, bravo' : 'Ton bilan sur les suites', ok ? 'Tu peux passer aux problèmes plus difficiles.' : 'Deux étapes pour valider le chapitre', 'suites') + `<main><div class="lecture">${etapes(3)}<section class="carte"><p><b>${S.qcm.best >= SEUIL_QCM ? '✓' : '○'} QCM :</b> ${S.qcm.n ? 'meilleur score ' + S.qcm.best + ' sur 10' : 'pas encore fait'} <span class="gris">(il faut ${SEUIL_QCM})</span></p><p><b>${bestExo('typebac') >= SEUIL_EXO ? '✓' : '○'} Exercice type bac :</b> ${bestExo('typebac') ? 'meilleure note ' + nb(bestExo('typebac')) + '/20' : 'pas encore fait'} <span class="gris">(il faut ${SEUIL_EXO})</span></p><div><a class="bt" href="#${etapeSuivante().r}">Continuer</a></div></section>
-<section class="carte"><h2>À approfondir</h2>${bas.length ? aRevoir(bas.slice(0, 4)) : vus.length ? '<p>Aucun point faible repéré dans tes réponses. Entretiens avec un sujet officiel.</p>' : '<p>Fais un premier QCM : l’appli te dira quoi revoir.</p>'}</section>
+  bilan(K) {
+    const { COMP } = K, S = etat(K), b = exoBac(K), k = Object.keys(COMP), vus = k.filter(s => S.stat[s] && S.stat[s][1]), tx = s => S.stat[s][0] / S.stat[s][1], bas = vus.filter(s => tx(s) < .8).sort((a, b) => tx(a) - tx(b)), ok = estValide(K.id);
+    return tete(ok ? 'Chapitre validé, bravo' : 'Ton bilan ' + K.sur, ok ? 'Tu peux passer aux problèmes plus difficiles.' : 'Deux étapes pour valider le chapitre', K.slug) + `<main><div class="lecture">${etapes(K, 3)}<section class="carte"><p><b>${S.qcm.best >= SEUIL_QCM ? '✓' : '○'} QCM :</b> ${S.qcm.n ? 'meilleur score ' + S.qcm.best + ' sur 10' : 'pas encore fait'} <span class="gris">(il faut ${SEUIL_QCM})</span></p><p><b>${bestExo(K, b.id) >= SEUIL_EXO ? '✓' : '○'} Exercice ${b.niv[0].toLowerCase() + b.niv.slice(1)} :</b> ${bestExo(K, b.id) ? 'meilleure note ' + nb(bestExo(K, b.id)) + '/20' : 'pas encore fait'} <span class="gris">(il faut ${SEUIL_EXO})</span></p><div><a class="bt" href="#${etapeChap(K).r}">Continuer</a></div></section>
+<section class="carte"><h2>À approfondir</h2>${bas.length ? aRevoir(K, bas.slice(0, 4)) : vus.length ? '<p>Aucun point faible repéré dans tes réponses. Entretiens avec un exercice plus difficile.</p>' : '<p>Fais un premier QCM : l’appli te dira quoi revoir.</p>'}</section>
 ${vus.length ? `<section class="carte"><h2>Tes réponses par compétence</h2>${vus.map(s => `<div><div class="rang" style="justify-content:space-between"><span>${COMP[s][0]}</span><b>${S.stat[s][0]} sur ${S.stat[s][1]}</b></div><div style="height:9px;border:1px solid var(--bleu);background:var(--carte)"><div style="height:100%;width:${Math.round(100 * tx(s))}%;background:var(--bleu)"></div></div></div>`).join('')}</section>` : ''}</div></main>`;
   },
   carnet() {
     const en = S.carnet.filter(f => f.et < 3).sort((a, b) => a.due < b.due ? -1 : 1), ok = S.carnet.length - en.length, d = dues().length, cpt = {}; en.forEach(f => { const n = FAUTES[f.m][f.t]; cpt[n] = (cpt[n] || 0) + f.n; }); const top = Object.entries(cpt).sort((a, b) => b[1] - a[1]);
     const premier = top[0] && en.find(f => FAUTES[f.m][f.t] === top[0][0]);
-    return tete(ok ? pl(ok, 'faute corrigée', 'fautes corrigées') + ', continue' : 'Carnet d’erreurs', d ? pl(d, 'faute') + ' à reprendre aujourd’hui' : 'Rien à reprendre aujourd’hui') + `<main><div class="deux"><div class="pile">${d ? `<section class="carte"><p>Une question par faute, différente de celle que tu as manquée.</p><div><a class="bt" href="#carnet-revoir">Reprendre maintenant</a></div></section>` : ''}<section class="carte"><h2>Tes fautes en cours</h2>${top.length ? top.map(([n, k]) => `<div><div class="rang" style="justify-content:space-between"><span>${n}</span><b>${k}</b></div><div style="height:9px;background:var(--fin)"><div style="height:100%;width:${Math.round(100 * k / top[0][1])}%;background:var(--orange)"></div></div></div>`).join('') + `<p><b>Ta priorité :</b> ${premier.s ? COMP[premier.s][2] : 'relis la correction de ton professeur, puis refais l’exercice sans regarder.'}</p>` : '<p>Aucune faute en cours. Une réponse fausse au QCM ou une ligne non cochée dans un exercice arrivera ici.</p>'}</section>
-${en.length ? `<section class="carte" style="gap:0">${en.map(f => `<div class="semaine"><b>${FAUTES[f.m][f.t]}</b><span class="gris petit">${PROGRAMMES[f.m].nom}${f.s ? ', ' + COMP[f.s][0].toLowerCase() : ''}</span>${f.x ? `<span>${T(f.x)}</span>` : ''}<span class="petit ${f.et ? 'vert' : 'orange'}">${f.et ? pl(f.et, 'réussite') + ' sur 3, revient ' : 'Revient '}${f.due <= jour() ? 'aujourd’hui' : 'le ' + jjm(f.due)}</span></div>`).join('')}</section>` : ''}</div>
+    return tete(ok ? pl(ok, 'faute corrigée', 'fautes corrigées') + ', continue' : 'Carnet d’erreurs', d ? pl(d, 'faute') + ' à reprendre aujourd’hui' : 'Rien à reprendre aujourd’hui') + `<main><div class="deux"><div class="pile">${d ? `<section class="carte"><p>Une question par faute, différente de celle que tu as manquée.</p><div><a class="bt" href="#carnet-revoir">Reprendre maintenant</a></div></section>` : ''}<section class="carte"><h2>Tes fautes en cours</h2>${top.length ? top.map(([n, k]) => `<div><div class="rang" style="justify-content:space-between"><span>${n}</span><b>${k}</b></div><div style="height:9px;background:var(--fin)"><div style="height:100%;width:${Math.round(100 * k / top[0][1])}%;background:var(--orange)"></div></div></div>`).join('') + `<p><b>Ta priorité :</b> ${premier.s ? compDe(premier)[2] : 'relis la correction de ton professeur, puis refais l’exercice sans regarder.'}</p>` : '<p>Aucune faute en cours. Une réponse fausse au QCM ou une ligne non cochée dans un exercice arrivera ici.</p>'}</section>
+${en.length ? `<section class="carte" style="gap:0">${en.map(f => `<div class="semaine"><b>${FAUTES[f.m][f.t]}</b><span class="gris petit">${PROGRAMMES[f.m].nom}${f.s ? ', ' + compDe(f)[0].toLowerCase() : ''}</span>${f.x ? `<span>${T(f.x)}</span>` : ''}<span class="petit ${f.et ? 'vert' : 'orange'}">${f.et ? pl(f.et, 'réussite') + ' sur 3, revient ' : 'Revient '}${f.due <= jour() ? 'aujourd’hui' : 'le ' + jjm(f.due)}</span></div>`).join('')}</section>` : ''}</div>
 <div class="pile"><section class="carte"><h2>Ajoute une faute de ta copie</h2><p>Pour un devoir rendu, note ce qui t’a coûté des points.</p><div class="rang">${['m', 'p', 's'].map(m => puce('fm', m, { m: 'Maths', p: 'Philo', s: 'SI et physique' }[m], (U.fm || 'm') === m)).join('')}</div><label class="champ">Type de faute<select id="ft">${Object.entries(FAUTES[U.fm || 'm']).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></label><label class="champ">Ce que le professeur a relevé<textarea id="fx" rows="3" maxlength="300"></textarea></label><div>${bt('fajout', 'Ranger cette faute')}</div>${U.ok ? '<p class="vert" role="status"><b>C’est rangé.</b> Elle reviendra demain.</p>' : ''}</section><section class="carte"><h2>Quand une faute sort-elle du carnet ?</h2><p>Après trois réussites de suite. Elle revient le lendemain, puis 3 jours et 7 jours plus tard. Si tu te trompes, elle repart au lendemain.</p></section></div></div></main>`;
   },
   revoir() {
@@ -310,7 +339,7 @@ ${en.length ? `<section class="carte" style="gap:0">${en.map(f => `<div class="s
     const suite = ok => f.et >= 3 ? 'Troisième réussite de suite : cette faute est corrigée.' : ok ? 'Encore ' + pl(3 - f.et, 'réussite') + ' et elle est corrigée. Elle reviendra le ' + jjm(f.due) + '.' : 'Elle reviendra demain, avec une autre question.';
     if (!q) return h + `<main><div class="lecture"><section class="carte">${f.x ? `<p>${T(f.x)}</p>` : ''}<p>Refais sur papier un exercice du même type dans ton cours, sans regarder la correction. Cette fois, as-tu évité la faute ?</p>${U.auto == null ? `<div class="rang">${bt('auto', 'Oui, sans aide', 1)}${bt('auto', 'Pas encore', 0, 'b2')}</div>` : `<div class="retourq ${U.auto ? 'oui' : 'non'}"><p>${suite(U.auto)}</p></div>${bt('fsuiv', 'Continuer')}`}</section></div></main>`;
     const ok = U.rep != null && U.or[U.rep] === 0;
-    return h + `<main><div class="lecture"><section class="carte" style="font-size:17px">${blocTexte(q.q)}</section>${choix(q, U.or, U.rep, 'frep')}${U.rep != null ? correction(q, ok, suite(false), suite(true)) + bt('fsuiv', 'Continuer') : ''}</div></main>`;
+    return h + `<main><div class="lecture"><section class="carte" style="font-size:17px">${blocTexte(q.q)}</section>${choix(q, U.or, U.rep, 'frep')}${U.rep != null ? correction(CH[f.c], q, ok, suite(false), suite(true)) + bt('fsuiv', 'Continuer') : ''}</div></main>`;
   },
   controle() {
     const m = U.cm || 'm', ch = CHAPITRES.filter(c => c.mat === m && S.vus[c.id]), sel = U.cs || [], av = ctrlAVenir(), ap = S.ctrl.filter(c => c.d <= jour()).sort((a, b) => a.d < b.d ? 1 : -1);
@@ -324,7 +353,7 @@ ${ap.map(c => { const i = S.ctrl.indexOf(c); return `<section class="carte"><h2>
     return tete('Planning jusqu’aux épreuves', 'Il se recalcule chaque jour à partir de ce qui reste.', 'accueil') + `<main><div class="deux"><div class="pile"><section class="carte"><h2>Quels jours es-tu disponible ?</h2><div class="rang">${[1, 2, 3, 4, 5, 6, 0].map(j => puce('pj', j, SEM[j].slice(0, 3), p.jours.includes(j), SEM[j])).join('')}</div><h3>Durée d’une séance</h3><div class="rang">${[10, 25, 45, 60].map(d => puce('pd', d, d + ' min', p.duree === d)).join('')}</div><label class="coche" style="border:0;padding:0"><input type="checkbox" data-c="geipi"${p.geipi ? ' checked' : ''}><span>Je m’inscris au concours Geipi Polytech <span class="petit gris">(les notions utiles sont placées avant le 28 avril)</span></span></label></section>
 <section class="carte"><div class="retourq ${bilan[0]}" role="status"><p><b>${bilan[1]}</b></p></div><p>Compte environ ${MIN_CHAP} minutes par chapitre : c’est une estimation, à ajuster. Tu disposes de ${P.parSem} minutes par semaine.</p>${P.venir.length ? `<p>${pl(P.venir.length, 'chapitre')} pas encore ${P.venir.length > 1 ? 'vus' : 'vu'} en classe ${P.venir.length > 1 ? 'entreront' : 'entrera'} dans le planning quand tu les <a href="#chapitres">cocheras</a>. Pour tout revoir avant juin, il faudra en moyenne ${P.besoin} minutes par semaine.</p>` : ''}<p>Une semaine ratée ? Rien ne s’empile : le travail se répartit sur les semaines qui restent.</p></section>
 <section class="carte" style="gap:0"><h2 style="padding-bottom:8px">Les dates à retenir</h2>${['geipi', 'philo', 'spe'].map(k => `<div class="semaine"><b>${EPREUVES[k].nom}, ${k === 'spe' ? '16 et 17 juin' : jm(EPREUVES[k].d)}</b><span class="gris">${EPREUVES[k].det}${k === 'geipi' ? ', si tu t’inscris' : ''}</span></div>`).join('')}<p class="petit gris" style="padding-top:8px">Sources : ${ext(EPREUVES.src, 'calendrier officiel des écrits 2027')} ; ${ext(EPREUVES.geipi.src, 'site du concours')}. Les maths expertes n’ont pas d’épreuve en juin : elles se préparent avec tes contrôles.</p></section></div>
-<section class="carte" style="gap:0"><h2>Tes semaines</h2>${s.map(x => `<div class="semaine"><b>Du ${jm(x.d)} au ${jm(x.f)}</b>${x.l.map(c => `<div><span>${c.id === 'm5' ? `<a href="#suites">${c.nom}</a>` : c.nom} <span class="petit gris">${PROGRAMMES[c.mat].nom}</span></span>${c.id === 'm5' ? '' : bt('revu', 'Revu', c.id, 'b2')}</div>`).join('')}</div>`).join('') || '<p style="padding:12px 0">Rien à placer pour l’instant.</p>'}<div class="semaine"><b>Du ${jm(FIN_PLAN)} au ${jm(plus(EPREUVES.philo.d, -1))}</b><span>Sujets complets et fautes du carnet</span></div><p class="petit gris">Pour les chapitres sans cours dans l’appli, travaille avec ton cours du lycée, puis touche « Revu ». Les suites sortent du planning quand le chapitre est validé.</p>${Object.keys(S.revu).length ? `<p style="padding-top:8px">${bt('revu0', 'Remettre les chapitres revus', '', 'b2')}</p>` : ''}</section></div></main>`;
+<section class="carte" style="gap:0"><h2>Tes semaines</h2>${s.map(x => `<div class="semaine"><b>Du ${jm(x.d)} au ${jm(x.f)}</b>${x.l.map(c => `<div><span>${CH[c.id] ? `<a href="#${CH[c.id].slug}">${c.nom}</a>` : c.nom} <span class="petit gris">${PROGRAMMES[c.mat].nom}</span></span>${CH[c.id] ? '' : bt('revu', 'Revu', c.id, 'b2')}</div>`).join('')}</div>`).join('') || '<p style="padding:12px 0">Rien à placer pour l’instant.</p>'}<div class="semaine"><b>Du ${jm(FIN_PLAN)} au ${jm(plus(EPREUVES.philo.d, -1))}</b><span>Sujets complets et fautes du carnet</span></div><p class="petit gris">Pour les chapitres sans cours dans l’appli, travaille avec ton cours du lycée, puis touche « Revu ». Un chapitre qui a son cours ici sort du planning quand il est validé.</p>${Object.keys(S.revu).length ? `<p style="padding-top:8px">${bt('revu0', 'Remettre les chapitres revus', '', 'b2')}</p>` : ''}</section></div></main>`;
   },
   parametres() {
     const coche = (k, t, d) => `<label class="coche"><input type="checkbox" data-c="reg" data-v="${k}"${G[k] ? ' checked' : ''}><span>${t}${d ? `<br><span class="petit gris">${d}</span>` : ''}</span></label>`, m = MAJ.etat;
@@ -338,18 +367,18 @@ ${ap.map(c => { const i = S.ctrl.indexOf(c); return `<section class="carte"><h2>
 <section class="carte"><h2>À propos</h2><p>Cours, exercices et corrections rédigés pour l’appli à partir des programmes officiels. Ils n’ont pas été relus par un professeur : en cas de doute, c’est ton cours qui compte.</p><p>Tes progrès et tes réglages restent sur cet appareil.</p></section></div></div></main>`;
   },
   progres() {
-    const v = CHAPITRES.filter(c => estValide(c.id)).length, x = EXOS.filter(e => S.exo[e.id] && S.exo[e.id].note != null);
-    return tete(v ? pl(v, 'chapitre validé', 'chapitres validés') + ', continue' : 'Tes progrès', 'Objectif : plus de 16.') + `<main><div class="deux"><section class="carte" style="gap:0"><h2 style="padding-bottom:10px">Où j’en suis</h2>${Object.entries(PROGRAMMES).map(([k, p]) => barre(k, p.nom)).join('')}</section><div class="pile"><section class="carte liste"><h2>Sur les suites</h2>${lien('suites-bilan', 'Bilan du chapitre', pl(lecturesFaites(), 'leçon lue', 'leçons lues') + ' sur ' + LECONS.length + ', QCM ' + S.qcm.best + '/10')}${x.map(e => lien('suites-exo-' + e.id, e.t, 'Meilleure note : ' + nb(S.exo[e.id].best) + '/20')).join('')}</section><section class="carte liste"><h2>Mon suivi</h2>${lien('carnet', 'Carnet d’erreurs', pl(S.carnet.filter(f => f.et >= 3).length, 'faute corrigée', 'fautes corrigées') + ', ' + S.carnet.filter(f => f.et < 3).length + ' en cours')}${lien('transfert', 'Transférer ou sauvegarder mes progrès', S.sauv ? 'Dernier fichier : ' + jm(S.sauv) :  'Aucun fichier enregistré')}${lien('parametres', 'Paramètres', 'Mise à jour, thème, son, texte')}</section></div></div></main>`;
+    const v = CHAPITRES.filter(c => estValide(c.id)).length, x = PRETS.filter(K => commence(K) || S.vus[K.id]);
+    return tete(v ? pl(v, 'chapitre validé', 'chapitres validés') + ', continue' : 'Tes progrès', 'Objectif : plus de 16.') + `<main><div class="deux"><section class="carte" style="gap:0"><h2 style="padding-bottom:10px">Où j’en suis</h2>${Object.entries(PROGRAMMES).map(([k, p]) => barre(k, p.nom)).join('')}</section><div class="pile"><section class="carte liste"><h2>Chapitre par chapitre</h2>${x.map(K => lien(K.slug + '-bilan', K.nom, commence(K) ? pl(lecturesFaites(K), 'leçon lue', 'leçons lues') + ' sur ' + K.LECONS.length + ', QCM ' + etat(K).qcm.best + '/10, exercice ' + nb(bestExo(K, exoBac(K).id)) + '/20' : 'À commencer')).join('')}</section><section class="carte liste"><h2>Mon suivi</h2>${lien('carnet', 'Carnet d’erreurs', pl(S.carnet.filter(f => f.et >= 3).length, 'faute corrigée', 'fautes corrigées') + ', ' + S.carnet.filter(f => f.et < 3).length + ' en cours')}${lien('transfert', 'Transférer ou sauvegarder mes progrès', S.sauv ? 'Dernier fichier : ' + jm(S.sauv) :  'Aucun fichier enregistré')}${lien('parametres', 'Paramètres', 'Mise à jour, thème, son, texte')}</section></div></div></main>`;
   },
   transfert() {
-    const i = U.imp, r = o => `${o.maj ? jm(iso(new Date(o.maj))) + ' à ' + String(new Date(o.maj).getHours()).padStart(2, '0') + ' h ' + String(new Date(o.maj).getMinutes()).padStart(2, '0') : 'aucun progrès'}<br>${pl(LECONS.filter((_, k) => o.lec[k + 1]).length, 'leçon lue', 'leçons lues')}, QCM ${o.qcm.best}/10<br>${pl(o.carnet.length, 'faute')} au carnet`;
+    const i = U.imp, r = o => `${o.maj ? jm(iso(new Date(o.maj))) + ' à ' + String(new Date(o.maj).getHours()).padStart(2, '0') + ' h ' + String(new Date(o.maj).getMinutes()).padStart(2, '0') : 'aucun progrès'}<br>${pl(PRETS.reduce((n, K) => n + Object.keys(etat(K, o).lec).length, 0), 'leçon lue', 'leçons lues')}, ${pl(PRETS.reduce((n, K) => n + etat(K, o).qcm.n, 0), 'QCM terminé', 'QCM terminés')}<br>${pl(o.carnet.length, 'faute')} au carnet`;
     return tete('Transfère tes progrès', 'D’un appareil à l’autre, sans compte.', 'accueil') + `<main><div class="deux"><div class="pile"><section class="carte"><h2>1. Enregistre le fichier</h2><p>Sur l’appareil où tu as travaillé.</p><div>${bt('exp', 'Enregistrer mes progrès')}</div>${U.exp ? `<p role="status"><b>${U.exp}</b></p>` : ''}<details><summary>Le fichier ne s’enregistre pas ?</summary><div><p>Copie ce texte, envoie-le-toi, puis colle-le sur l’autre appareil.</p><div>${bt('copier', 'Copier mes progrès', '', 'b2')}</div>${U.cop ? `<p role="status">${U.cop}</p>` : ''}</div></details></section><section class="carte"><h2>2. Passe-le sur l’autre appareil</h2><p>Envoie-le-toi par mail, ou copie-le avec un câble ou une clé USB.</p></section></div>
 <section class="carte"><h2>3. Ouvre-le là-bas</h2><label class="champ">Fichier de progrès<input type="file" id="fichier" accept=".json,application/json" data-c="fic"></label><details><summary>Coller le texte copié</summary><div><label class="champ">Texte des progrès<textarea id="colle" rows="3"></textarea></label><div>${bt('coller', 'Lire ce texte', '', 'b2')}</div></div></details>${U.ierr ? `<p class="orange" role="alert"><b>${U.ierr}</b></p>` : ''}${i ? `<div class="rang" style="align-items:stretch"><p class="def" style="flex:1 1 200px;display:block"><b>Cet appareil</b><br>${r(S)}</p><p class="def" style="flex:1 1 200px;display:block"><b>Le fichier</b><br>${r(i)}</p></div>${S.maj && i.maj < S.maj ? '<p class="piege"><b>Attention :</b> ce fichier est plus ancien. Tu perdrais tes derniers progrès.</p>' : ''}<p>Le fichier remplacera les progrès de cet appareil.</p><div class="rang">${bt('exp', 'Garder une copie avant', '', 'b2')}${bt('remplacer', 'Remplacer par le fichier')}</div>` : ''}${U.fait ? '<p class="vert" role="status"><b>C’est fait.</b> Tu reprends là où tu t’étais arrêté.</p>' : ''}<p class="petit gris">Tes progrès restent sur ton appareil, rien n’est envoyé en ligne. Effacer les données du navigateur peut les effacer : garde un fichier récent.</p></section></div></main>`;
   }
 };
 function barre(k, nom) { const c = CHAPITRES.filter(c => c.mat === k), n = c.filter(x => S.vus[x.id]).length, v = c.filter(x => estValide(x.id)).length; return `<a class="mat" href="#chapitres"><div><b>${nom}</b><span class="gris petit">${n} vus sur ${c.length}${v ? ', ' + pl(v, 'validé') : ''}</span></div><div class="barre" aria-hidden="true">${c.map(x => `<i class="${etatChap(x)}"></i>`).join('')}</div></a>`; }
-const aRevoir = l => '<ul>' + l.map(s => `<li><b>${COMP[s][0]}.</b> ${COMP[s][2]} <a href="#suites-cours-${COMP[s][1]}">Revoir la leçon ${COMP[s][1]}</a></li>`).join('') + '</ul>';
-const correction = (q, ok, ko, bien) => `<div class="retourq ${ok ? 'oui' : 'non'}" aria-live="polite"><p><b>${ok ? 'Exact, bien vu.' : 'Pas encore. La réponse juste est encadrée en vert.'}</b></p><p>${T(q.e)}</p>${ok ? (bien ? `<p>${bien}</p>` : '') : `<p>${ko}</p>`}<p><b>Pour progresser :</b> ${COMP[q.s][2]} <a href="#suites-cours-${COMP[q.s][1]}">Leçon ${COMP[q.s][1]}</a></p></div>`;
+const aRevoir = ({ COMP, slug }, l) => '<ul>' + l.map(s => `<li><b>${COMP[s][0]}.</b> ${COMP[s][2]} <a href="#${slug}-cours-${COMP[s][1]}">Revoir la leçon ${COMP[s][1]}</a></li>`).join('') + '</ul>';
+const correction = ({ COMP, slug }, q, ok, ko, bien) => `<div class="retourq ${ok ? 'oui' : 'non'}" aria-live="polite"><p><b>${ok ? 'Exact, bien vu.' : 'Pas encore. La réponse juste est encadrée en vert.'}</b></p><p>${T(q.e)}</p>${ok ? (bien ? `<p>${bien}</p>` : '') : `<p>${ko}</p>`}<p><b>Pour progresser :</b> ${COMP[q.s][2]} <a href="#${slug}-cours-${COMP[q.s][1]}">Leçon ${COMP[q.s][1]}</a></p></div>`;
 
 // ---------- Actions ----------
 const A = {
@@ -364,18 +393,27 @@ const A = {
       if (window.caches) for (const n of await caches.keys()) if (n.startsWith('revision-bac')) await (await caches.open(n)).put('./', r.clone());
       const w = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (w) w.update().catch(() => { });
       location.reload(); return true; } catch (e) { MAJ.etat = 'reseau'; } },
-  lu(v) { const [n, r] = v.split(','); S.lec[n] = 1; sauver(); location.hash = r; return true; },
-  qdeb() { const pris = l => melange(l).sort((a, b) => (S.posees[a.id] || 0) - (S.posees[b.id] || 0))[0], par = s => QUESTIONS.filter(q => q.s === s); const l = [...['rec', 'def', 'op', 'cmp', 'geo', 'mono', 'mod', 'alg'].map(s => pris(par(s))), ...melange(['rhyp', 'rnot', 'rrai', 'rcon', 'rcal']).slice(0, 2).map(s => pris(par(s)))]; S.qz = { ids: l.map(q => q.id), or: l.map(q => melange(q.o.map((_, i) => i))), rep: [], i: 0 }; sauver(); scrollTo(0, 0); },
-  qrep(v) { const z = S.qz; if (z.rep[z.i] != null) return; z.rep[z.i] = +v; const q = QUESTIONS[z.ids[z.i]], ok = z.or[z.i][v] === 0; compte(q, ok); sonne(ok ? 'juste' : 'faux'); if (!ok) ajouteFaute('m', q.t, q.s, '').u.push(q.id); sauver(); },
-  qsuiv() { const z = S.qz; z.i++; if (z.i >= z.ids.length) { sonne('fin'); S.qcm.n++; S.qcm.best = Math.max(S.qcm.best, z.rep.filter((r, k) => z.or[k][r] === 0).length); } sauver(); scrollTo(0, 0); },
-  voir(v) { const [id, i] = v.split(','), x = S.exo[id] = S.exo[id] || { g: {}, vu: {}, note: null, best: 0, d: '' }; x.vu[i] = 1; sauver(); },
-  noter(id) { const e = exo(id), x = S.exo[id], prem = x.note == null; x.note = e.q.reduce((s, q, i) => s + q.g.reduce((a, g, j) => a + (x.g[i + '-' + j] ? g[0] : 0), 0), 0); x.best = Math.max(x.best || 0, x.note); x.d = jour(); sonne('fin'); if (prem) { const m = {}; e.q.forEach((q, i) => q.g.forEach((g, j) => { if (!x.g[i + '-' + j]) (m[g[2]] = m[g[2]] || []).push(g[1]); })); Object.entries(m).forEach(([t, l]) => ajouteFaute('m', t, TYPES[t][1], ('Non coché dans « ' + e.t + ' » : ' + l[0]).slice(0, 300))); } sauver(); },
-  refaire(id) { const x = S.exo[id]; x.g = {}; x.vu = {}; x.note = null; sauver(); scrollTo(0, 0); },
-  frep(v) { if (U.rep != null) return; U.rep = +v; const f = S.carnet[U.f], ok = U.or[v] === 0; f.u.push(U.q.id); compte(U.q, ok); sonne(ok ? 'juste' : 'faux'); repondFaute(f, ok); U.fini = (U.fini || 0) + 1; sauver(); },
+  pasact(v) { const [z, k, d] = v.split(','); act[k] = d[0] === '=' ? +d.slice(1) : act[k] + +d; maj(z); },
+  lu(v) { const [n, r] = v.split(','), K = ici(); etat(K).lec[n] = 1; S.der = K.id; sauver(); location.hash = r; return true; },
+  qdeb() {
+    const K = ici(), E = etat(K), P = E.posees, { QUESTIONS, COMP } = K, k = Object.keys(COMP), dej = new Set(), noy = K.noyau || k, reste = k.filter(x => !noy.includes(x));
+    const prend = s => { const q = melange(QUESTIONS.filter(q => q.s === s && !dej.has(q.id))).sort((a, b) => (P[a.id] || 0) - (P[b.id] || 0))[0]; if (q && dej.size < 10) dej.add(q.id); };
+    (noy.length <= 10 ? noy : melange(noy)).forEach(prend); if (reste.length) melange(reste).forEach(prend); for (let i = 0; i < 9 && dej.size < 10; i++) melange(k).forEach(prend);
+    const l = [...dej].map(i => QUESTIONS[i]).sort((a, b) => k.indexOf(a.s) - k.indexOf(b.s)); E.qz = { ids: l.map(q => q.id), or: l.map(q => melange(q.o.map((_, i) => i))), rep: [], i: 0 }; S.der = K.id; sauver(); scrollTo(0, 0);
+  },
+  qrep(v) { const K = ici(), z = etat(K).qz; if (z.rep[z.i] != null) return; z.rep[z.i] = +v; const q = K.QUESTIONS[z.ids[z.i]], ok = z.or[z.i][v] === 0; compte(K, q, ok); sonne(ok ? 'juste' : 'faux'); if (!ok) ajouteFaute(K.mat, q.t, q.s, '', K.id).u.push(q.id); sauver(); },
+  qsuiv() { const E = etat(ici()), z = E.qz; z.i++; if (z.i >= z.ids.length) { sonne('fin'); E.qcm.n++; E.qcm.best = Math.max(E.qcm.best, z.rep.filter((r, k) => z.or[k][r] === 0).length); } sauver(); scrollTo(0, 0); },
+  voir(v) { const [id, i] = v.split(','), K = ici(), E = etat(K).exo, x = E[id] = E[id] || { g: {}, vu: {}, note: null, best: 0, d: '' }; x.vu[i] = 1; S.der = K.id; sauver(); },
+  noter(id) {
+    const K = ici(), e = exo(K, id), x = etat(K).exo[id], prem = x.note == null; x.note = e.q.reduce((s, q, i) => s + q.g.reduce((a, g, j) => a + (x.g[i + '-' + j] ? g[0] : 0), 0), 0); x.best = Math.max(x.best || 0, x.note); x.d = jour(); sonne('fin');
+    if (prem) { const m = {}; e.q.forEach((q, i) => q.g.forEach((g, j) => { if (!x.g[i + '-' + j]) { const k = g[2] + '|' + (q.s || K.types[g[2]]); (m[k] = m[k] || []).push(g[1]); } })); Object.entries(m).forEach(([k, l]) => { const [t, s] = k.split('|'); ajouteFaute(K.mat, t, s, ('Non coché dans « ' + e.t + ' » : ' + l[0]).slice(0, 300), K.id); }); } sauver();
+  },
+  refaire(id) { const x = etat(ici()).exo[id]; x.g = {}; x.vu = {}; x.note = null; sauver(); scrollTo(0, 0); },
+  frep(v) { if (U.rep != null) return; U.rep = +v; const f = S.carnet[U.f], ok = U.or[v] === 0; f.u.push(U.q.id); compte(CH[f.c], U.q, ok); sonne(ok ? 'juste' : 'faux'); repondFaute(f, ok); U.fini = (U.fini || 0) + 1; sauver(); },
   auto(v) { U.auto = +v; repondFaute(S.carnet[U.f], !!+v); U.fini = (U.fini || 0) + 1; sauver(); },
   fsuiv() { U.f = null; scrollTo(0, 0); },
   fm(v) { U.fm = v; U.ok = 0; },
-  fajout() { const m = U.fm || 'm', t = $('ft').value, x = $('fx').value.trim().replace(/[$`*]/g, ''); ajouteFaute(m, t, m === 'm' ? TYPES[t][1] : '', x); U.ok = 1; sauver(); },
+  fajout() { const m = U.fm || 'm', t = $('ft').value, x = $('fx').value.trim().replace(/[$`*]/g, ''); ajouteFaute(m, t, m === 'm' ? TYPES[t][1] : '', x, m === 'm' ? 'm5' : ''); U.ok = 1; sauver(); },
   cm(v) { U.cd = $('cd').value; U.cm = v; U.cs = []; U.err = ''; },
   cajout() { const d = U.cd = $('cd').value, m = U.cm || 'm', cs = U.cs || []; if (!estDate(d) || d <= jour()) { U.err = 'Choisis une date à partir de demain.'; return; } if (!cs.length) { U.err = 'Coche au moins un chapitre.'; return; } S.ctrl.push({ m, d, ch: cs, f: {}, court: ecart(jour(), d) <= 2 ? 1 : 0, note: null }); U.err = ''; U.cs = []; U.cd = ''; sauver(); },
   csup(v) { if (U.sup === +v) { S.ctrl.splice(+v, 1); U.sup = null; sauver(); } else U.sup = +v; },
@@ -396,7 +434,7 @@ function lire(t) { U.fait = 0; U.imp = null; U.ierr = ''; let o = null; try { o 
 const C = {
   reg(v, on) { regle(v, on ? 1 : 0); if (v === 'son' && on) sonne('juste'); },
   vu(v, on) { if (on) S.vus[v] = 1; else delete S.vus[v]; sauver(); },
-  crit(v, on) { const [id, k] = v.split(','), x = S.exo[id]; if (on) x.g[k] = 1; else delete x.g[k]; sauver(); },
+  crit(v, on) { const [id, k] = v.split(','), x = etat(ici()).exo[id]; if (on) x.g[k] = 1; else delete x.g[k]; sauver(); },
   cs(v, on) { U.cd = $('cd').value; U.cs = (U.cs || []).filter(x => x !== v); if (on) U.cs.push(v); },
   cf(v, on) { const [i, k] = v.split(','); if (on) S.ctrl[i].f[k] = jour(); else delete S.ctrl[i].f[k]; sauver(); },
   geipi(v, on) { S.plan.geipi = on ? 1 : 0; S.plan.ok = 1; sauver(); },
@@ -406,11 +444,16 @@ const C = {
 // ---------- Navigation ----------
 const racine = $('app');
 function maj(n) { const z = racine.querySelector(`[data-act="${n}"]`); if (z) { const f = document.activeElement, a = f && f.dataset ? f.dataset.a : '', v = f && f.dataset ? f.dataset.v : ''; z.innerHTML = ACT[n](); if (a) { const b = [...z.querySelectorAll('[data-a]')].find(b => b.dataset.a === a && b.dataset.v === v) || z.querySelector('[data-a]'); if (b) b.focus({ preventScroll: true }); } } return true; }
+const ici = () => { const p = location.hash.slice(1).split('-')[0]; return Object.hasOwn(PAR_SLUG, p) ? PAR_SLUG[p] : null; }; // chapitre ouvert
 function ecran() {
-  const r = location.hash.slice(1) || 'accueil'; let m;
-  if ((m = /^suites-cours-(\d+)$/.exec(r)) && LECONS[m[1] - 1]) return ['reviser', () => V.lecon(+m[1])];
-  if ((m = /^suites-exo-([a-z0-9]+)$/.exec(r)) && exo(m[1])) return ['reviser', () => V.exo(m[1])];
-  const p = { suites: ['reviser', 'suites'], 'suites-qcm': ['reviser', 'qcm'], 'suites-exos': ['reviser', 'exos'], 'suites-bilan': ['reviser', 'bilan'], 'carnet-revoir': ['carnet', 'revoir'], chapitres: ['reviser', 'chapitres'], controle: ['accueil', 'controle'], planning: ['accueil', 'planning'], parametres: ['parametres', 'parametres'], transfert: ['progres', 'transfert'] }[r] || (NAV.some(n => n[0] === r) ? [r, r] : ['accueil', 'accueil']);
+  const r = location.hash.slice(1) || 'accueil', K = ici(); let m;
+  if (K) {
+    const x = r.slice(K.slug.length + 1);
+    if ((m = /^cours-(\d+)$/.exec(x)) && K.LECONS[m[1] - 1]) return ['reviser', () => V.lecon(K, +m[1])];
+    if ((m = /^exo-([a-z0-9]+)$/.exec(x)) && exo(K, m[1])) return ['reviser', () => V.exo(K, m[1])];
+    return ['reviser', () => V[['qcm', 'exos', 'bilan'].includes(x) ? x : 'chapitre'](K)];
+  }
+  const p = { 'carnet-revoir': ['carnet', 'revoir'], chapitres: ['reviser', 'chapitres'], controle: ['accueil', 'controle'], planning: ['accueil', 'planning'], parametres: ['parametres', 'parametres'], transfert: ['progres', 'transfert'] }[r] || (NAV.some(n => n[0] === r) ? [r, r] : ['accueil', 'accueil']);
   return [p[0], V[p[1]]];
 }
 function dessine(neuve) {
@@ -420,7 +463,7 @@ function dessine(neuve) {
   if (neuve) { scrollTo(0, 0); h.focus({ preventScroll: true }); }
   else if (cle) { const b = (cle[2] && $(cle[2])) || [...racine.querySelectorAll('[data-a],[data-c]')].find(e => (e.dataset.a || e.dataset.c) === cle[0] && e.dataset.v === cle[1] && !e.disabled) || racine.querySelector('.retourq') || h; if (!b.matches('button,input,a,select,textarea,h1')) b.tabIndex = -1; b.focus({ preventScroll: true }); }
 }
-racine.addEventListener('click', async e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const r = await A[b.dataset.a](b.dataset.v); if (r !== true && !['dom', 'pas', 'pas0', 'her', 'her0'].includes(b.dataset.a)) dessine(); });
+racine.addEventListener('click', async e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const r = await A[b.dataset.a](b.dataset.v); if (r !== true && !['dom', 'pas', 'pas0', 'her', 'her0', 'pasact'].includes(b.dataset.a)) dessine(); });
 racine.addEventListener('change', async e => { const b = e.target.closest('[data-c]'); if (!b) return; await C[b.dataset.c](b.dataset.v, b.checked, b); dessine(); });
 racine.addEventListener('input', e => { const r = e.target.dataset.r; if (r) { regle(r, +e.target.value); $('v' + r).textContent = e.target.value; return; } const k = e.target.dataset.i; if (!k) return; act[k] = Math.round(e.target.value * 100) / 100; const z = e.target.closest('[data-act]'), n = z.dataset.act, t = document.createElement('div'); t.innerHTML = ACT[n](); // on garde le curseur en place pendant le glissement
   z.querySelector('svg').replaceWith(t.querySelector('svg')); z.querySelector('label b').replaceWith(t.querySelector('label b')); const p = z.querySelectorAll('p'), q = t.querySelectorAll('p'); p.forEach((x, i) => x.replaceWith(q[i])); });

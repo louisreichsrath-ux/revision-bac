@@ -6,8 +6,9 @@ Appli de révision du bac 2027 (terminale générale, spécialités maths et SI)
 - `revision-bac.html` : la même appli en un seul fichier (fabriqué)
 - `src/contenu/` : cours, questions, exercices, liste des chapitres et versions
 - `src/app.js`, `src/style.css`, `src/index.html` : l’appli
+- `src/contenu/chap-*.js` : un fichier par chapitre (cours, QCM, exercices), forme décrite dans `chapitres.js`
 - `construire.js` : assemble les deux (`npm install`, puis `node construire.js`)
-- `formules.js`, `essai.js`, `essai-carnet.js`, `essai-param.js` : vérifications (Chrome nécessaire)
+- `formules.js`, `essai.js`, `essai-carnet.js`, `essai-param.js`, `essai-chapitres.js` : vérifications (Chrome nécessaire)
 
 ## Mettre en ligne une nouvelle version
 
@@ -15,7 +16,7 @@ Appli de révision du bac 2027 (terminale générale, spécialités maths et SI)
 2. Lancer `node construire.js`, puis les vérifications.
 3. Envoyer sur la branche principale, `docs/` compris.
 
-Pour ne pas perdre les progrès : ajouter les nouvelles questions uniquement à la fin de `suites-questions.js`, sans supprimer ni déplacer les anciennes, et garder la clé `revision-bac.v1`.
+Pour ne pas perdre les progrès : ajouter les nouvelles questions uniquement à la fin de la liste d’un chapitre, sans supprimer ni déplacer les anciennes ni renommer une compétence, et garder la clé `revision-bac.v1`.
 
 ## Règles choisies
 
