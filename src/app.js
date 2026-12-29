@@ -9,7 +9,7 @@ const T = s => String(s).split(/(```[\s\S]*?```|`[^`]*`|\$[^$]*\$)/).map((m, i, 
   if (m.startsWith('```')) return '<pre>' + esc(m.slice(3, -3).replace(/^\n|\n$/g, '')) + '</pre>';
   if (m[0] === '`') return '<code>' + esc(m.slice(1, -1)) + '</code>';
   if (m[0] === '$' && i % 2) return (court(i) ? '<span style="white-space:nowrap">' : '') + '<span class="math">' + katex.renderToString(m.slice(1, -1).replace(/\]-(\\infty|a)/g, ']{-$1}'), { throwOnError: false, strict: false }) + '</span>' + (court(i) ? l[i + 1][0] + '</span>' : '');
-  return esc(m).replace(/\n/g, '<br>');
+  return esc(m).replace(/« /g, '«\u00a0').replace(/ ([»;:!?])/g, '\u00a0$1').replace(/\n/g, '<br>');
 }).join('').replace(/\*\*([\s\S]+?)\*\*/g, '<b>$1</b>').replace(/<br>(<pre>)|(<\/pre>)<br>/g, '$1$2');
 const nb = (x, d = 1) => (+(+x).toFixed(d)).toString().replace('.', ',').replace('-', '−');
 const pl = (n, mot, plur) => n + ' ' + (n > 1 ? plur || mot + 's' : mot);
@@ -32,7 +32,7 @@ const PRETS = CHAPITRES.filter(c => CH[c.id]).map(c => CH[c.id]), PAR_SLUG = Obj
 // ---------- État, gardé sur l’appareil ----------
 const CLE = 'revision-bac.v1', SECOURS = 'revision-bac.secours'; let SEUIL_QCM = 8, SEUIL_EXO = 14; const DELAIS = [1, 3, 7];
 const vide = () => ({ lec: {}, qcm: { best: 0, n: 0 }, posees: {}, stat: {}, qz: null, exo: {} }); // progrès d’un chapitre
-const neuf = () => ({ v: 1, maj: '', debut: jour(), sauv: '', vus: Object.fromEntries(CHAPITRES.filter(c => c.vu).map(c => [c.id, 1])), revu: {}, ...vide(), ch: {}, der: '', carnet: [], ctrl: [], plan: { jours: [1, 3, 6], duree: 45, geipi: 0, ok: 0 }, exi: 0 });
+const neuf = () => ({ v: 1, maj: '', debut: jour(), sauv: '', vus: Object.fromEntries(CHAPITRES.filter(c => c.vu).map(c => [c.id, 1])), revu: {}, ...vide(), ch: {}, der: '', carnet: [], ctrl: [], rep: {}, plan: { jours: [1, 3, 6], duree: 45, geipi: 0, ok: 0 }, exi: 0 });
 const estDate = s => typeof s === 'string' && /^\d{4}-\d\d-\d\d$/.test(s) && !isNaN(dat(s));
 const num = (x, a, b, def) => Number.isFinite(x) ? Math.min(b, Math.max(a, x)) : def;
 const obj = x => x && typeof x === 'object' ? x : {};
@@ -50,10 +50,11 @@ function propre(o) {
   const n = neuf(), txt = (x, m) => typeof x === 'string' ? x.slice(0, m) : '';
   n.maj = typeof o.maj === 'string' && !isNaN(Date.parse(o.maj)) ? new Date(o.maj).toISOString() : '';
   if (estDate(o.debut)) n.debut = o.debut; if (estDate(o.sauv)) n.sauv = o.sauv;
-  n.vus = {}; CHAPITRES.forEach(c => { if (obj(o.vus)[c.id]) n.vus[c.id] = 1; if (estDate(obj(o.revu)[c.id])) n.revu[c.id] = o.revu[c.id]; });
+  n.vus = {}; CHAPITRES.forEach(c => { if (obj(o.vus)[c.id]) n.vus[c.id] = 1; if (estDate(obj(o.revu)[c.id])) n.revu[c.id] = o.revu[c.id]; }); if (!o.rep) n.vus.p18 = 1; // la méthode de philo, ajoutée en 1.3
   propreCh(o, CH.m5, n); Object.keys(obj(o.ch)).forEach(k => { if (k !== 'm5' && Object.hasOwn(CH, k)) propreCh(obj(o.ch[k]), CH[k], n.ch[k] = vide()); }); if (Object.hasOwn(CH, o.der)) n.der = o.der;
   if (Array.isArray(o.carnet)) n.carnet = o.carnet.slice(0, 500).filter(f => f && FAUTES[f.m] && FAUTES[f.m][f.t]).map(f => { const c = typeof f.c === 'string' && Object.hasOwn(CH, f.c) ? f.c : 'm5', K = CH[c], s = typeof f.s === 'string' && Object.hasOwn(K.COMP, f.s) ? f.s : ''; return { m: f.m, t: f.t, c: s ? c : '', s, x: txt(f.x, 300), et: num(f.et, 0, 3, 0), due: estDate(f.due) ? f.due : jour(), n: num(f.n, 1, 999, 1), u: (Array.isArray(f.u) ? f.u : []).filter(i => K.QUESTIONS[i]) }; });
   if (Array.isArray(o.ctrl)) n.ctrl = o.ctrl.slice(0, 100).filter(c => c && PROGRAMMES[c.m] && estDate(c.d) && Array.isArray(c.ch)).map(c => ({ m: c.m, d: c.d, ch: c.ch.filter(i => chap(i) && chap(i).mat === c.m), f: Object.fromEntries(Object.entries(obj(c.f)).filter(([k, v]) => /^[a-z0-9-]{1,30}$/.test(k) && estDate(v))), court: c.court ? 1 : 0, note: num(c.note, 0, 20, null) }));
+  REPERES.forEach((_, i) => { const x = obj(o.rep)[i + 1]; if (Array.isArray(x)) n.rep[i + 1] = [num(x[0], 0, 9999, 0), num(x[1], 0, 9999, 0)]; }); // [réussites de suite, réponses]
   n.exi = o.exi ? 1 : 0;
   const p = obj(o.plan); n.plan = { jours: Array.isArray(p.jours) ? [0, 1, 2, 3, 4, 5, 6].filter(j => p.jours.includes(j)) : n.plan.jours, duree: [10, 25, 45, 60].includes(p.duree) ? p.duree : 45, geipi: p.geipi ? 1 : 0, ok: p.ok ? 1 : 0 };
   return n;
@@ -61,7 +62,7 @@ function propre(o) {
 // Types de faute par matière (liste du plan)
 const FAUTES = {
   m: Object.fromEntries(Object.entries(TYPES).map(([k, v]) => [k, v[0]])),
-  p: { phr: 'Première phrase', cit: 'Citation', par: 'Paraphrase', exe: 'Exemple', lie: 'Lien au texte', lon: 'Longueur', aut: 'Repère ou auteur confondu' },
+  p: { phr: 'Première phrase', cit: 'Citation', par: 'Paraphrase', exe: 'Exemple', lie: 'Lien au texte', lon: 'Longueur', aut: 'Repère ou auteur confondu', pbm: 'Problème ou plan', def: 'Définition' },
   s: { uni: 'Unité', sch: 'Schéma ou lecture de document', loi: 'Loi mal choisie', cal: 'Calcul', jus: 'Justification absente', cou: 'Cours non su' }
 };
 FAUTES.x = FAUTES.m; FAUTES.h = FAUTES.s;
@@ -209,7 +210,7 @@ const lien = (r, t, d) => `<a class="lien" href="#${r}"><span><b>${t}</b>${d ? `
 const bt = (a, t, v = '', cl = '') => `<button type="button" class="bt ${cl}" data-a="${a}" data-v="${v}">${t}</button>`;
 const puce = (a, v, t, on, lab) => `<button type="button" class="puce" data-a="${a}" data-v="${v}" aria-pressed="${!!on}"${lab ? ` aria-label="${lab}"` : ''}>${t}</button>`;
 const ext = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
-const sources = (l, suf) => `<p class="petit gris">Sources : ${l.map(k => ext(SRC[k][1], SRC[k][0])).join(' ; ')}. ${suf || ''}</p>`;
+const sources = (l, suf) => `<p class="petit gris">Sources : ${l.map(k => SRC[k][1] ? ext(SRC[k][1], SRC[k][0]) : SRC[k][0]).join(' ; ')}. ${suf || ''}</p>`;
 const etapes = (K, i) => { const E = etat(K), f = [lecturesFaites(K) === K.LECONS.length, E.qcm.best >= SEUIL_QCM, bestExo(K, exoBac(K).id) >= SEUIL_EXO, estValide(K.id)]; return '<ol class="etapes" aria-label="Étapes du chapitre">' + [['', 'Cours'], ['-qcm', 'QCM'], ['-exos', 'Exercices'], ['-bilan', 'Bilan']].map(([r, n], k) => `<li class="${f[k] || k === i ? 'f' : ''}"${k === i ? ' aria-current="step"' : ''}><a href="#${K.slug}${r}">${n}${f[k] ? ' ✓' : ''}</a></li>`).join('') + '</ol>'; };
 const copie = (l, t) => `<div class="copie">${t ? `<h3>${t}</h3>` : ''}${l.map(x => `<p>${T(x)}</p>`).join('').replace(/<p>([^]*?)<pre>/g, '<div>$1<pre>').replace(/<\/pre><\/p>/g, '</pre></div>')}</div>`;
 const blocTexte = s => { const h = T(s); return h.includes('<pre>') ? `<div>${h}</div>` : `<p>${h}</p>`; };
@@ -262,6 +263,13 @@ const bloc = b => {
   if (k === 'tab') return `<section class="tab"><h3>${x}</h3>${y.map(l => `<div><span>${T(l[0])}</span><span>${T(l[1])}</span></div>`).join('')}</section>`;
   if (k === 'av') return `<section class="av"><p class="non"><b class="orange">Insuffisant</b>${T(x)}</p><p class="oui"><b class="vert">Attendu</b>${T(y)}</p><p>${T(z)}</p></section>`;
   if (k === 'act') return zone(x);
+  if (k === 'texte') return `<section class="copie texte"><p>« ${T(x)} »</p><p class="petit gris">${ext(SRC[y][1], SRC[y][0])}</p></section>`;
+  if (k === 'par') return copie(y, x);
+  if (k === 'aut') { // rôle, auteur, source, idée, argument, citation, exemple, à ne pas confondre
+    const [, role, nom, src, idee, arg, cit, exe, conf] = b;
+    return `<section class="aut"><p class="role">${role}</p><h3>${nom}</h3><p><b>${T(idee)}</b></p><p>${T(arg)}</p>${cit ? `<blockquote>« ${T(cit)} »<small>${SRC[src][1] ? ext(SRC[src][1], SRC[src][0]) : SRC[src][0]}</small></blockquote>` : ''}<p><b>Exemple.</b> ${T(exe)}</p>${conf ? `<p class="piege"><b>Attention.</b> ${T(conf)}</p>` : ''}</section>`;
+  }
+  if (k === 'reps') return `<section class="carte liste"><h2>Repères utiles</h2>${x.map(i => lien('repere-' + i, REPERES[i - 1][0], REPERES[i - 1][2])).join('')}</section>`;
 };
 
 // ---------- Écrans ----------
@@ -278,8 +286,8 @@ ${MAJ.etat === 'dispo' ? `<section class="carte"><p><b>Une nouvelle version est 
   },
   reviser() {
     const K = chapSuivant(), e = etapeChap(K), vus = PRETS.filter(c => S.vus[c.id] && c !== K), autres = CHAPITRES.filter(c => S.vus[c.id] && !CH[c.id]), av = PRETS.filter(c => !S.vus[c.id]);
-    const ligne = c => { const x = etapeChap(c), E = etat(c); return lien(c.slug, c.nom, PROGRAMMES[c.mat].nom + '. ' + (estValide(c.id) ? 'Validé ✓' : commence(c) ? pl(lecturesFaites(c), 'leçon lue', 'leçons lues') + ' sur ' + c.LECONS.length + (E.qcm.n ? ', QCM ' + E.qcm.best + '/10' : '') : 'À commencer, ' + c.LECONS.length + ' leçons')); };
-    return tete('Réviser', 'Un chapitre se valide avec le QCM et un exercice rédigé.') + `<main><div class="deux"><div class="pile"><section class="carte"><p class="petit gris">${PROGRAMMES[K.mat].nom}</p><h2>${K.nom}</h2>${etapes(K, -1)}<p>${e.t}. <span class="gris">${e.d}</span></p><div class="rang"><a class="bt" href="#${e.r}">Continuer</a><a class="bt b2" href="#${K.slug}">Voir le chapitre</a></div></section>${vus.length ? `<section class="carte liste"><h2>Mes autres chapitres</h2>${vus.map(ligne).join('')}</section>` : ''}</div>
+    const ligne = c => { const x = etapeChap(c), E = etat(c); return lien(c.slug, c.nom, (S.vus[c.id] ? '' : PROGRAMMES[c.mat].nom + '. ') + (estValide(c.id) ? 'Validé ✓' : commence(c) ? pl(lecturesFaites(c), 'leçon lue', 'leçons lues') + ' sur ' + c.LECONS.length + (E.qcm.n ? ', QCM ' + E.qcm.best + '/10' : '') : 'À commencer, ' + c.LECONS.length + ' leçons')); };
+    return tete('Réviser', 'Un chapitre se valide avec le QCM et un exercice rédigé.') + `<main><div class="deux"><div class="pile"><section class="carte"><p class="petit gris">${PROGRAMMES[K.mat].nom}</p><h2>${K.nom}</h2>${etapes(K, -1)}<p>${e.t}. <span class="gris">${e.d}</span></p><div class="rang"><a class="bt" href="#${e.r}">Continuer</a><a class="bt b2" href="#${K.slug}">Voir le chapitre</a></div></section>${vus.length ? `<section class="carte liste"><h2>Mes autres chapitres</h2>${Object.entries(PROGRAMMES).map(([k, p]) => { const l = vus.filter(c => c.mat === k), v = l.filter(c => estValide(c.id)).length; return l.length ? `<details class="grp"${k === K.mat || U['h' + k] ? ' open' : ''} data-d="${k}"><summary>${p.nom} <span class="gris petit">${pl(l.length, 'chapitre')}${v ? ', ' + pl(v, 'validé') : ''}</span></summary><div>${l.map(c => ligne(c)).join('')}</div></details>` : ''; }).join('')}</section>` : ''}<section class="carte liste"><h2>Philo : le vocabulaire</h2>${lien('reperes', 'Repères', REPERES.filter((_, i) => repSu(i + 1)).length + ' sus sur 31, par séries de 10 questions')}</section></div>
 <div class="pile">${av.length ? `<section class="carte liste"><h2>Prêts, pas encore vus en classe</h2>${av.map(ligne).join('')}</section>` : ''}${autres.length ? `<section class="carte liste"><h2>Plus tard dans l’appli</h2><p style="padding-bottom:10px">Ces chapitres vus en classe seront écrits un par un.</p>${autres.map(c => `<p class="semaine"><span>${c.nom} <span class="gris petit">${PROGRAMMES[c.mat].nom}</span></span></p>`).join('')}</section>` : ''}</div></div><p><a href="#chapitres">Modifier mes chapitres vus en classe</a></p></main>`;
   },
   chapitres() {
@@ -287,7 +295,22 @@ ${MAJ.etat === 'dispo' ? `<section class="carte"><p><b>Une nouvelle version est 
   },
   cours() {
     const o = U.mat || 'm';
-    return tete('Cours', 'À lire quand tu veux, sans lancer de séance.') + `<main><div class="rang">${Object.entries(PROGRAMMES).map(([k, p]) => puce('mat', k, p.nom, k === o)).join('')}</div><section class="carte" style="gap:0">${CHAPITRES.filter(c => c.mat === o).map(c => CH[c.id] ? lien(CH[c.id].slug, c.nom, CH[c.id].LECONS.length + ' leçons, avec exemples' + (S.vus[c.id] ? ', vu en classe' : '')) : `<div class="semaine"><span>${c.nom}</span><span class="petit gris">À venir${S.vus[c.id] ? ', vu en classe' : ''}</span></div>`).join('')}</section><p class="petit gris">Chapitres tirés de : ${ext(PROGRAMMES[o].src, PROGRAMMES[o].titre)}. Le découpage peut différer de celui du professeur.</p></main>`;
+    return tete('Cours', 'À lire quand tu veux, sans lancer de séance.') + `<main><div class="rang">${Object.entries(PROGRAMMES).map(([k, p]) => puce('mat', k, p.nom, k === o)).join('')}</div><section class="carte" style="gap:0">${CHAPITRES.filter(c => c.mat === o).map(c => CH[c.id] ? lien(CH[c.id].slug, c.nom, CH[c.id].LECONS.length + ' leçons, avec exemples' + (S.vus[c.id] ? ', vu en classe' : '')) : `<div class="semaine"><span>${c.nom}</span><span class="petit gris">À venir${S.vus[c.id] ? ', vu en classe' : ''}</span></div>`).join('')}</section>${o === 'p' ? `<section class="carte liste"><h2>Le vocabulaire</h2>${lien('reperes', 'Repères', 'Les 31 distinctions du programme')}</section>` : ''}<p class="petit gris">Chapitres tirés de : ${ext(PROGRAMMES[o].src, PROGRAMMES[o].titre)}. Le découpage peut différer de celui du professeur.</p></main>`;
+  },
+  reperes() {
+    const su = REPERES.filter((_, i) => repSu(i + 1)).length, l = serieRep();
+    return tete('Repères', 'Le vocabulaire attendu dans une copie de philo.', 'reviser') + `<main><div class="deux"><div class="pile"><section class="carte"><p class="note">${su} / 31</p><p>${su === 31 ? 'Tous tes repères sont sus. Une série de temps en temps suffit.' : su ? 'Tu avances. Un repère est su après trois bonnes réponses de suite.' : 'Avance par petites séries. Un repère est su après trois bonnes réponses de suite.'}</p><h3>Ta prochaine série</h3><p>${l.map(i => `<a href="#repere-${i}">${REPERES[i - 1][0]}</a>`).join('<br>')}</p><p class="gris">Lis ces cinq fiches, puis réponds à 10 questions.</p><div><a class="bt" href="#reperes-serie">Commencer la série</a></div></section><section class="carte"><h2>À quoi ça sert ?</h2><p>Un repère distingue deux idées que l’on confond. Dans une copie, il fait avancer le problème : on ne récite pas sa définition, on s’en sert.</p><p class="petit gris">Source de la liste : ${ext(PROGRAMMES.p.src, PROGRAMMES.p.titre)}. Le programme ne donne pas de définitions : celles-ci sont rédigées pour l’appli. Si ton professeur en donne une autre, c’est la sienne qui compte.</p></section></div><section class="carte liste"><h2>Les 31 repères</h2>${REPERES.map((r, i) => lien('repere-' + (i + 1), r[0], repSu(i + 1) ? 'Su ✓' : S.rep[i + 1] ? 'En cours' : 'À découvrir')).join('')}</section></div></main>`;
+  },
+  repere(n) {
+    const r = REPERES[n - 1], z = U.cl = U.cl || {}, fin = r[5].every((_, i) => z[i] != null);
+    return tete(r[0], 'Repère ' + n + ' sur 31', 'reperes') + `<main><div class="lecture"><section class="tab"><h3>Définitions</h3>${r[1].map(d => `<div><b>${d[0]}</b><span>${d[1]}</span></div>`).join('')}</section><section class="def"><h3>Exemple</h3><p>${T(r[2])}</p></section><p class="piege"><b>Attention.</b> ${T(r[4])}</p><section class="carte"><h2>À toi : quel terme convient ?</h2>${r[5].map(([t, k], i) => `<div class="pile" style="gap:8px"><p>${t}</p><div class="rang">${r[1].map((d, j) => `<button type="button" class="puce ${z[i] != null && j === k ? 'j' : z[i] === j ? 'n' : ''}" data-a="clas" data-v="${i},${j}"${z[i] != null ? ' disabled' : ''}>${d[0]}${z[i] != null && j === k ? ' ✓' : ''}</button>`).join('')}</div>${z[i] != null && z[i] !== k ? `<p class="petit"><b class="orange">Pas encore.</b> ${r[1][k][0]} : ${r[1][k][1][0].toLowerCase() + r[1][k][1].slice(1)}</p>` : ''}</div>`).join('')}</section>${fin ? `<section class="carte"><h2>Dans une copie</h2><p>Écris une phrase qui utilise ce repère pour poser un problème, puis compare.</p><details><summary>Voir une phrase possible</summary><div><p>${T(r[6])}</p></div></details></section>` : ''}<section class="carte"><h2>Notions liées</h2><p>${r[3].map(i => { const c = chap('p' + i); return CH[c.id] ? `<a href="#${CH[c.id].slug}">${c.nom}</a>` : c.nom; }).join(', ')}. <span class="petit gris">Liens proposés par l’appli, pas par le programme.</span></p></section><div class="rang">${n < 31 ? `<a class="bt" href="#repere-${n + 1}">Repère suivant</a>` : ''}<a class="bt b2" href="#reperes-serie">M’entraîner</a></div></div></main>`;
+  },
+  serie() {
+    const z = U.se = U.se || questionsRep(serieRep());
+    if (z.i >= z.q.length) { const bon = z.q.filter(q => q.r === 0).length, rev = [...new Set(z.q.filter(q => q.r !== 0).map(q => q.n))];
+      return tete(bon >= 8 ? 'Série réussie, bravo' : bon >= 5 ? 'Tu progresses, continue' : 'Un premier repérage utile', 'Repères', 'reperes') + `<main><div class="lecture"><section class="carte"><p class="note">${bon} / ${z.q.length}</p><p>${rev.length ? 'Relis les fiches ci-dessous : ces repères reviendront en premier dans la prochaine série.' : 'Aucune erreur. La prochaine série apporte de nouveaux repères ou consolide ceux-ci.'}</p><div class="rang">${bt('serie', 'Nouvelle série')}<a class="bt b2" href="#reperes">Tous les repères</a></div></section>${rev.length ? `<section class="carte liste"><h2>À revoir</h2>${rev.map(i => lien('repere-' + i, REPERES[i - 1][0], REPERES[i - 1][4])).join('')}</section>` : ''}</div></main>`; }
+    const q = z.q[z.i], ok = q.r === 0;
+    return tete('Question ' + (z.i + 1) + ' sur ' + z.q.length, 'Repères', 'reperes') + `<main><div class="lecture"><section class="carte" style="font-size:17px">${q.t ? `<p>Quel terme correspond à cette définition ?</p><p><b>${q.q}</b></p>` : `<p>Quel terme convient à cet exemple ?</p><p><b>${q.q}</b></p>`}</section>${choix(q, q.or, q.r == null ? null : q.or.indexOf(q.r), 'srep')}${q.r != null ? `<div class="retourq ${ok ? 'oui' : 'non'}" aria-live="polite"><p><b>${ok ? 'Exact, bien vu.' : 'Pas encore. La réponse juste est encadrée en vert.'}</b></p>${REPERES[q.n - 1][1].map(d => `<p><b>${d[0]} :</b> ${d[1][0].toLowerCase() + d[1].slice(1)}</p>`).join('')}<p><a href="#repere-${q.n}">Ouvrir la fiche</a> <span class="petit">(cela arrête la série)</span></p></div>${bt('ssuiv', z.i + 1 < z.q.length ? 'Question suivante' : 'Voir mon résultat')}` : ''}</div></main>`;
   },
   chapitre(K) {
     const { LECONS } = K, S = etat(K);
@@ -376,6 +399,20 @@ ${ap.map(c => { const i = S.ctrl.indexOf(c); return `<section class="carte"><h2>
 <section class="carte"><h2>3. Ouvre-le là-bas</h2><label class="champ">Fichier de progrès<input type="file" id="fichier" accept=".json,application/json" data-c="fic"></label><details><summary>Coller le texte copié</summary><div><label class="champ">Texte des progrès<textarea id="colle" rows="3"></textarea></label><div>${bt('coller', 'Lire ce texte', '', 'b2')}</div></div></details>${U.ierr ? `<p class="orange" role="alert"><b>${U.ierr}</b></p>` : ''}${i ? `<div class="rang" style="align-items:stretch"><p class="def" style="flex:1 1 200px;display:block"><b>Cet appareil</b><br>${r(S)}</p><p class="def" style="flex:1 1 200px;display:block"><b>Le fichier</b><br>${r(i)}</p></div>${S.maj && i.maj < S.maj ? '<p class="piege"><b>Attention :</b> ce fichier est plus ancien. Tu perdrais tes derniers progrès.</p>' : ''}<p>Le fichier remplacera les progrès de cet appareil.</p><div class="rang">${bt('exp', 'Garder une copie avant', '', 'b2')}${bt('remplacer', 'Remplacer par le fichier')}</div>` : ''}${U.fait ? '<p class="vert" role="status"><b>C’est fait.</b> Tu reprends là où tu t’étais arrêté.</p>' : ''}<p class="petit gris">Tes progrès restent sur ton appareil, rien n’est envoyé en ligne. Effacer les données du navigateur peut les effacer : garde un fichier récent.</p></section></div></main>`;
   }
 };
+const repSu = i => !!S.rep[i] && S.rep[i][0] >= 3;
+// Cinq repères : d’abord ceux ratés, puis les nouveaux dans l’ordre, puis ceux à consolider
+const serieRep = () => { const l = REPERES.map((_, i) => i + 1), v = i => S.rep[i]; return [...l.filter(i => v(i) && !v(i)[0]), ...l.filter(i => v(i) && v(i)[0] && !repSu(i)).slice(0, 2), ...l.filter(i => !v(i)), ...l.filter(i => v(i) && v(i)[0] && !repSu(i)).slice(2), ...l.filter(repSu).sort((a, b) => v(a)[1] - v(b)[1])].slice(0, 5); };
+function questionsRep(l) {
+  const tous = [...new Set(REPERES.flatMap(r => r[1].map(d => d[0])))], q = [];
+  // termes trop proches pour être proposés ensemble
+  const PROCHES = ['En acte,Réel,En fait,Concret,Immédiat,Intuitif', 'En puissance,Possible,Contingent,Relatif,Accidentel', 'Abstrait,Idéal,Concept,Théorie,Formel', 'Convaincre,Preuve,Savoir,Vrai,Certain,Conclusion', 'Individu,Singulier,Privé,Subjectif,Particulier', 'Objectif,Absolu,Universel,Légitime,Essentiel,Nécessaire,Fondement', 'En droit,Légal,Légitime,Obligation,Fondement', 'Cause,Origine,Expliquer,Hypothèse,Principe', 'Image,Exemple,Ressemblance,Analogie,Métaphore', 'Médiat,Discursif', 'Croire,Probable,Hypothèse', 'Contrainte,Nécessaire', 'Public,Intersubjectif,Général,Universel', 'Conséquence,Conclusion', 'Matériel,Concret'].map(x => x.split(','));
+  const proche = (a, b) => PROCHES.some(p => p.includes(a) && p.includes(b));
+  l.forEach(n => { const D = REPERES[n - 1][1], k = Math.floor(Math.random() * D.length), e = melange(REPERES[n - 1][5])[0], memes = D.map(d => d[0]);
+    const o = [D[k][0], ...memes.filter((_, i) => i !== k)]; o.push(...melange(tous.filter(t => !memes.includes(t) && !proche(t, D[k][0]))).slice(0, Math.max(0, 4 - o.length)));
+    const p = [memes[e[1]], ...memes.filter((_, i) => i !== e[1])];
+    q.push({ n, t: 1, q: D[k][1], o, or: melange(o.map((_, i) => i)), r: null }, { n, t: 0, q: e[0], o: p, or: p.map((_, i) => i).sort((a, b) => memes.indexOf(p[a]) - memes.indexOf(p[b])), r: null }); });
+  return { i: 0, q: [...melange(q.filter(x => x.t)), ...melange(q.filter(x => !x.t))] };
+}
 function barre(k, nom) { const c = CHAPITRES.filter(c => c.mat === k), n = c.filter(x => S.vus[x.id]).length, v = c.filter(x => estValide(x.id)).length; return `<a class="mat" href="#chapitres"><div><b>${nom}</b><span class="gris petit">${n} vus sur ${c.length}${v ? ', ' + pl(v, 'validé') : ''}</span></div><div class="barre" aria-hidden="true">${c.map(x => `<i class="${etatChap(x)}"></i>`).join('')}</div></a>`; }
 const aRevoir = ({ COMP, slug }, l) => '<ul>' + l.map(s => `<li><b>${COMP[s][0]}.</b> ${COMP[s][2]} <a href="#${slug}-cours-${COMP[s][1]}">Revoir la leçon ${COMP[s][1]}</a></li>`).join('') + '</ul>';
 const correction = ({ COMP, slug }, q, ok, ko, bien) => `<div class="retourq ${ok ? 'oui' : 'non'}" aria-live="polite"><p><b>${ok ? 'Exact, bien vu.' : 'Pas encore. La réponse juste est encadrée en vert.'}</b></p><p>${T(q.e)}</p>${ok ? (bien ? `<p>${bien}</p>` : '') : `<p>${ko}</p>`}<p><b>Pour progresser :</b> ${COMP[q.s][2]} <a href="#${slug}-cours-${COMP[q.s][1]}">Leçon ${COMP[q.s][1]}</a></p></div>`;
@@ -383,6 +420,9 @@ const correction = ({ COMP, slug }, q, ok, ko, bien) => `<div class="retourq ${o
 // ---------- Actions ----------
 const A = {
   dom(v) { act.dom[v] = !act.dom[v]; maj('dominos'); }, pas() { act.sn++; maj('seuil'); }, pas0() { act.sn = 0; maj('seuil'); }, her() { act.hn++; maj('heron'); }, her0() { act.hn = 0; maj('heron'); },
+  clas(v) { const [i, j] = v.split(',').map(Number), n = +location.hash.split('-')[1]; U.cl[i] = j; sonne(REPERES[n - 1][5][i][1] === j ? 'juste' : 'faux'); },
+  srep(v) { const z = U.se, q = z.q[z.i]; if (q.r != null) return; q.r = q.or[v]; const x = S.rep[q.n] = S.rep[q.n] || [0, 0]; x[1]++; x[0] = q.r === 0 ? x[0] + 1 : 0; sonne(q.r === 0 ? 'juste' : 'faux'); sauver(); },
+  ssuiv() { U.se.i++; if (U.se.i >= U.se.q.length) sonne('fin'); scrollTo(0, 0); }, serie() { U.se = null; scrollTo(0, 0); },
   mat(v) { U.mat = v; }, verif(v) { U.rep = +v; sonne(U.or[v] === 0 ? 'juste' : 'faux'); },
   theme(v) { regle('theme', v); }, taille(v) { regle('taille', +v); }, essai(v) { sonne(v); }, exi(v) { S.exi = +v; seuils(); sauver(); },
   regdef() { Object.assign(G, { theme: 'auto', lum: 100, taille: 100, con: 0, anim: 1, son: 1, vol: 40, vib: 0, eveil: 0 }); regle('son', 1); U.fait = 'Les réglages d’origine sont remis.'; },
@@ -453,7 +493,8 @@ function ecran() {
     if ((m = /^exo-([a-z0-9]+)$/.exec(x)) && exo(K, m[1])) return ['reviser', () => V.exo(K, m[1])];
     return ['reviser', () => V[['qcm', 'exos', 'bilan'].includes(x) ? x : 'chapitre'](K)];
   }
-  const p = { 'carnet-revoir': ['carnet', 'revoir'], chapitres: ['reviser', 'chapitres'], controle: ['accueil', 'controle'], planning: ['accueil', 'planning'], parametres: ['parametres', 'parametres'], transfert: ['progres', 'transfert'] }[r] || (NAV.some(n => n[0] === r) ? [r, r] : ['accueil', 'accueil']);
+  if ((m = /^repere-(\d+)$/.exec(r)) && REPERES[m[1] - 1]) return ['reviser', () => V.repere(+m[1])];
+  const p = { reperes: ['reviser', 'reperes'], 'reperes-serie': ['reviser', 'serie'], 'carnet-revoir': ['carnet', 'revoir'], chapitres: ['reviser', 'chapitres'], controle: ['accueil', 'controle'], planning: ['accueil', 'planning'], parametres: ['parametres', 'parametres'], transfert: ['progres', 'transfert'] }[r] || (NAV.some(n => n[0] === r) ? [r, r] : ['accueil', 'accueil']);
   return [p[0], V[p[1]]];
 }
 function dessine(neuve) {

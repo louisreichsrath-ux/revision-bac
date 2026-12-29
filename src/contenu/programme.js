@@ -22,9 +22,9 @@ const CHAPITRES = [
     'Complexes : point de vue algébrique', 'Complexes : point de vue géométrique', 'Complexes et trigonométrie',
     'Équations polynomiales', 'Complexes en géométrie et racines de l’unité', 'Divisibilité, division euclidienne et congruences',
     'PGCD, théorèmes de Bézout et de Gauss', 'Nombres premiers et petit théorème de Fermat', 'Graphes', 'Matrices', 'Chaînes de Markov']),
-  ...liste('p', [1, 2, 6, 9, 10, 14, 16], [], [
+  ...liste('p', [1, 2, 6, 9, 10, 14, 16, 18], [], [
     'L’art', 'Le bonheur', 'La conscience', 'Le devoir', 'L’État', 'L’inconscient', 'La justice', 'Le langage', 'La liberté',
-    'La nature', 'La raison', 'La religion', 'La science', 'La technique', 'Le temps', 'Le travail', 'La vérité']),
+    'La nature', 'La raison', 'La religion', 'La science', 'La technique', 'Le temps', 'Le travail', 'La vérité', 'Méthode : dissertation et explication de texte']),
   ...liste('s', [5, 8, 10], [1], [
     'Innover et prototyper', 'Analyser un système', 'Énergie et puissance', 'Circuits électriques', 'Mouvements et liaisons',
     'Statique', 'Dynamique', 'Systèmes asservis', 'Information et réseaux', 'Algorithmes', 'Expérimenter et simuler']),
