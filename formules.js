@@ -1,7 +1,7 @@
 // Vérifie le contenu : formules valides, totaux sur 20, renvois justes, compétences assez fournies
 const fs = require('fs'), katex = require('katex'), D = __dirname + '/src/contenu/', chaps = fs.readdirSync(D).filter(f => f.startsWith('chap-')).sort();
-const s = ['programme.js', 'suites-cours.js', 'suites-questions.js', 'suites-exercices.js', 'chapitres.js', ...chaps].map(f => fs.readFileSync(D + f, 'utf8')).join('\n');
-const { CH, SRC, TYPES } = new Function(s + ';return {CH,SRC,TYPES}')(); let n = 0, k = 0; const ko = (...m) => { k++; console.log(...m); };
+const s = ['programme.js', 'suites-cours.js', 'suites-questions.js', 'suites-exercices.js', 'chapitres.js', ...chaps, 'concours.js'].map(f => fs.readFileSync(D + f, 'utf8')).join('\n');
+const { CH, SRC, TYPES, CON } = new Function(s + ';return {CH,SRC,TYPES,CON}')(); let n = 0, k = 0; const ko = (...m) => { k++; console.log(...m); };
 const w = o => { if (typeof o === 'string') { const t = o.replace(/```[\s\S]*?```|`[^`]*`/g, ''); if ((t.match(/\$/g) || []).length % 2) ko('$ impair', o); if ((t.match(/\*\*/g) || []).length % 2) ko('** impair', o); for (const m of t.matchAll(/\$([^$]*)\$/g)) { n++; try { katex.renderToString(m[1], { strict: false }) } catch (e) { ko(e.message) } } const h = t.replace(/\$[^$]*\$/g, ''); if (/\\[a-z]|\{|\}/.test(h)) ko('hors formule', h); } else if (o && typeof o === 'object') Object.values(o).forEach(w); };
 const FT = { m: Object.keys(TYPES), p: ['phr', 'cit', 'par', 'exe', 'lie', 'lon', 'aut', 'pbm', 'def'], s: ['uni', 'sch', 'loi', 'cal', 'jus', 'cou'] }; FT.x = FT.m; FT.h = FT.s;
 for (const [id, K] of Object.entries(CH)) {
@@ -13,4 +13,8 @@ for (const [id, K] of Object.entries(CH)) {
   if (K.EXOS.filter(e => e.bac).length !== 1) ko(id, 'exercice qui valide'); K.EXOS.forEach(e => { src(e.src); const t = e.q.reduce((a, q) => a + q.g.reduce((b, g) => b + g[0], 0), 0); if (Math.abs(t - 20) > 1e-9) ko(id, e.id, 'total', t); e.q.forEach((q, i) => { if (id !== 'm5' && !K.COMP[q.s]) ko(id, e.id, i, 'compétence', q.s); q.g.forEach(g => ft.includes(g[2]) || ko(id, e.id, 'type', g[2])); }); });
   console.log(id, K.LECONS.length + ' leçons', K.QUESTIONS.length + ' questions', K.EXOS.length + ' exercices');
 }
+// Concours : formules, barèmes, renvois
+w([CON.SERIES, CON.PB, CON.FICHES, CON.ANNALES.map(a => a.th)]); const fi = l => l.forEach(x => CON.FICHES[x] || CH[x] || ko('concours', 'fiche', x)); CON.COURS.forEach(c => fi(c[1])); CON.ANNALES.forEach(a => fi(a.rev));
+CON.SERIES.forEach(s => { fi(s.fiches); s.ex.forEach(e => e.a.forEach(a => { if (a.length !== 3 || ![0, 1].includes(a[1])) ko('concours', s.id, a[0]); })); });
+CON.PB.forEach(p => { fi(p.fiches); const t = p.q.reduce((a, q) => a + q.g.reduce((b, g) => b + g[0], 0), 0); if (Math.abs(t - 20) > 1e-9) ko('concours', p.id, 'total', t); p.q.forEach(q => q.g.forEach(g => FT[p.m].includes(g[2]) || ko('concours', p.id, 'type', g[2]))); });
 console.log(n + ' formules, ' + k + ' erreur(s)'); process.exit(k ? 1 : 0);
