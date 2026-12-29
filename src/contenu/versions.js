@@ -1,6 +1,7 @@
 // Versions de l’appli, la plus récente en premier : [numéro, date, nouveautés]
 // Ajouter une ligne à chaque mise en ligne : c’est ce numéro que compare le bouton « Mise à jour ».
 const VERSIONS = [
+  ['1.9', '2026-12-29', ['Maths expertes complètes : les 9 chapitres qui manquaient, des complexes aux chaînes de Markov', 'Tous les chapitres du plan sont maintenant ouverts', 'Une activité à manipuler dans chaque nouveau chapitre']],
   ['1.8', '2026-12-29', ['Philosophie complète : les dix notions qui manquaient, de la conscience à la vérité', 'Pour chacune, trois auteurs qui se répondent, un sujet et une explication de texte corrigés', 'Les citations ont été comparées aux textes en ligne']],
   ['1.7', '2026-12-29', ['SI : les 8 chapitres qui manquaient, de l’innovation aux essais, en passant par les circuits, la statique et la dynamique', 'Physique : les 7 chapitres qui manquaient, des incertitudes au photon', 'Une activité à manipuler dans chaque nouveau chapitre']],
   ['1.6', '2026-12-29', ['Maths : les 11 chapitres qui manquaient, du dénombrement à la loi des grands nombres', 'Tout le programme de spé maths est là, avec 165 questions de plus']],
