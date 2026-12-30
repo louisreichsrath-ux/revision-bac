@@ -1,6 +1,7 @@
 // Versions de l’appli, la plus récente en premier : [numéro, date, nouveautés]
 // Ajouter une ligne à chaque mise en ligne : c’est ce numéro que compare le bouton « Mise à jour ».
 const VERSIONS = [
+  ['2.8', '2026-12-30', ['Emploi du temps du lycée : ajoute tes cours et tes activités, tes séances se placent dans tes moments libres', 'Jours de travail conseillés, vacances et semaines A et B prises en compte']],
   ['2.7', '2026-12-30', ['Réviser autrement : quiz, fiches, résumés, examens blancs, podcasts et infographies', 'Les fiches reviennent au bon moment pour ne rien oublier', 'Objectif du jour et série de jours réussis']],
   ['2.6', '2026-12-30', ['Chaque chapitre propose des vidéos gratuites sur YouTube pour compléter le cours']],
   ['2.5', '2026-12-30', ['Chaque chapitre se termine par un DS type : deux exercices sur toutes les notions, puis un exercice de type bac', 'Philosophie : questions de cours, auteurs face à face et texte ou dissertation', 'Tes notes de type bac sont conservées']],

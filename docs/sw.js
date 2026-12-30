@@ -1,4 +1,4 @@
-const N = 'revision-bac-2.7', F = ['./', 'manifest.webmanifest', 'icone.svg', 'icone-180.png', 'icone-512.png'];
+const N = 'revision-bac-2.8', F = ['./', 'manifest.webmanifest', 'icone.svg', 'icone-180.png', 'icone-512.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(N).then(c => c.addAll(F))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k.startsWith('revision-bac') && k !== N).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

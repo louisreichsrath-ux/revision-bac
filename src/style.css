@@ -104,3 +104,5 @@ nav a.pc{display:none}@media(min-width:900px){nav a.pc{display:flex}.nuit .sr{di
 @media print{nav,.tete .retour,.bt,.puce,#voile{display:none!important}.app{padding:0}body{background:#fff}.carte,.info,.fil li{break-inside:avoid}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 .cle.th{background:var(--carte)}@media(max-width:500px){.fil .cle{margin-left:-46px;position:relative;z-index:1;padding-inline:11px;font-size:15px}}
 @media(max-width:500px){.resume .carte{padding-inline:12px}.resume .th,.resume .meth,.resume .piege,.resume .tab,details .def{padding-inline:10px;font-size:15px}}
+.edtc .lyc{position:absolute;inset-inline:0;overflow:hidden;padding:3px 5px;border-radius:4px;background:repeating-linear-gradient(135deg,var(--fin) 0 6px,color-mix(in srgb,var(--fin) 65%,var(--carte)) 6px 12px);color:var(--encre);font:13px/1.2 var(--titre);overflow-wrap:break-word;hyphens:auto}.edtc .act{border:1px dashed var(--vide)}.leg i.lyc{background:repeating-linear-gradient(135deg,var(--fin) 0 4px,color-mix(in srgb,var(--fin) 65%,var(--carte)) 4px 8px)}
+.edt .rang .b2{font-size:16px}

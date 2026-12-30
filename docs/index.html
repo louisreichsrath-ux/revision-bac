@@ -119,6 +119,8 @@ nav a.pc{display:none}@media(min-width:900px){nav a.pc{display:flex}.nuit .sr{di
 @media print{nav,.tete .retour,.bt,.puce,#voile{display:none!important}.app{padding:0}body{background:#fff}.carte,.info,.fil li{break-inside:avoid}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 .cle.th{background:var(--carte)}@media(max-width:500px){.fil .cle{margin-left:-46px;position:relative;z-index:1;padding-inline:11px;font-size:15px}}
 @media(max-width:500px){.resume .carte{padding-inline:12px}.resume .th,.resume .meth,.resume .piege,.resume .tab,details .def{padding-inline:10px;font-size:15px}}
+.edtc .lyc{position:absolute;inset-inline:0;overflow:hidden;padding:3px 5px;border-radius:4px;background:repeating-linear-gradient(135deg,var(--fin) 0 6px,color-mix(in srgb,var(--fin) 65%,var(--carte)) 6px 12px);color:var(--encre);font:13px/1.2 var(--titre);overflow-wrap:break-word;hyphens:auto}.edtc .act{border:1px dashed var(--vide)}.leg i.lyc{background:repeating-linear-gradient(135deg,var(--fin) 0 4px,color-mix(in srgb,var(--fin) 65%,var(--carte)) 4px 8px)}
+.edt .rang .b2{font-size:16px}
 </style>
 <script>try{const t=(JSON.parse(localStorage.getItem('revision-bac.reglages'))||{}).theme;document.documentElement.dataset.t=t==='sombre'||t!=='clair'&&matchMedia('(prefers-color-scheme: dark)').matches?'sombre':'clair'}catch(e){}</script>
 </head>
@@ -130,6 +132,7 @@ nav a.pc{display:none}@media(min-width:900px){nav a.pc{display:flex}.nuit .sr{di
 // Versions de l’appli, la plus récente en premier : [numéro, date, nouveautés]
 // Ajouter une ligne à chaque mise en ligne : c’est ce numéro que compare le bouton « Mise à jour ».
 const VERSIONS = [
+  ['2.8', '2026-12-30', ['Emploi du temps du lycée : ajoute tes cours et tes activités, tes séances se placent dans tes moments libres', 'Jours de travail conseillés, vacances et semaines A et B prises en compte']],
   ['2.7', '2026-12-30', ['Réviser autrement : quiz, fiches, résumés, examens blancs, podcasts et infographies', 'Les fiches reviennent au bon moment pour ne rien oublier', 'Objectif du jour et série de jours réussis']],
   ['2.6', '2026-12-30', ['Chaque chapitre propose des vidéos gratuites sur YouTube pour compléter le cours']],
   ['2.5', '2026-12-30', ['Chaque chapitre se termine par un DS type : deux exercices sur toutes les notions, puis un exercice de type bac', 'Philosophie : questions de cours, auteurs face à face et texte ou dissertation', 'Tes notes de type bac sont conservées']],
@@ -8848,6 +8851,92 @@ function propreOutils(o, n) {
   if (BUTS.includes(o.but)) n.but = o.but; const f = obj(o.fjr); if (estDate(f.d) && Array.isArray(f.k)) n.fjr = { d: f.d, k: f.k.filter(k => typeof k === 'string' && k.length < 60).slice(0, 400) };
 }
 
+// Emploi du temps du lycée : cours et activités de la semaine, vacances, moments libres pour les séances
+const VACS = { src: 'https://www.education.gouv.fr/calendrier-scolaire-100148', // veille des vacances (samedi) et jour de reprise
+  '': [['2026-10-17', '2026-11-02'], ['2026-12-19', '2027-01-04']], A: [['2027-02-13', '2027-03-01'], ['2027-04-10', '2027-04-26']], B: [['2027-02-20', '2027-03-08'], ['2027-04-17', '2027-05-03']], C: [['2027-02-06', '2027-02-22'], ['2027-04-03', '2027-04-19']] };
+const FERIES = ['2026-11-11', '2027-03-29', '2027-05-01', '2027-05-06', '2027-05-07', '2027-05-08', '2027-05-17']; // jours fériés de l’année scolaire, et vendredi 7 mai sans classe
+const conge = d => FERIES.includes(d) || d > '2027-07-02' || [...VACS[''], ...(VACS[S.ecole.z] || [])].some(([a, b]) => d > a && d < b);
+const AUTRES = ['Histoire-géographie', 'Langue vivante A', 'Langue vivante B', 'Enseignement scientifique', 'EPS', 'EMC', 'Option', 'Autre cours'];
+const videEcole = () => ({ c: [], ab: 0, ref: '', tr: 30, lim: '21:30', perm: 0, z: '' });
+const MODH = /^([01]\d|2[0-3]):[0-5]\d$/, versH = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+const lundiDe = d => plus(d, -((dat(d).getDay() + 6) % 7));
+const semB = d => S.ecole.ab && S.ecole.ref ? Math.abs(Math.round(ecart(S.ecole.ref, lundiDe(d)) / 7)) % 2 === 1 : false; // semaine B, comptée depuis une semaine A
+const nomC = c => c.m ? PROGRAMMES[c.m].nom : c.t;
+const triC = l => l.sort((x, y) => minutes(x.a) - minutes(y.a));
+const coursDu = d => conge(d) ? [] : triC(S.ecole.c.filter(c => c.j === dat(d).getDay() && (!S.ecole.ab || !c.q || (c.q === 2) === semB(d))));
+// Moments libres d’une journée : heures de permanence (si demandé), puis du retour du lycée jusqu’à l’heure limite
+function libres(j, l) {
+  const E = S.ecole, lim = minutes(E.lim), h = S.plan.h[j], sc = l.filter(c => !c.x), fin = sc.length ? Math.max(...sc.map(c => minutes(c.b))) : 0, r = [];
+  if (E.perm) { let q = null; sc.forEach(c => { const a = minutes(c.a); if (q != null && a - q >= 30) r.push([q + 5, a - 5]); q = Math.max(q || 0, minutes(c.b)); }); }
+  let deb = h ? minutes(h) : sc.length ? Math.max(fin + E.tr, fin <= 810 ? 840 : 0) : 600; deb = Math.ceil(deb / 5) * 5;
+  for (const c of triC(l.slice())) { const a = minutes(c.a), b = minutes(c.b); if (b <= deb) continue; if (a >= lim) break; if (a - deb >= 10) r.push([deb, a - (c.x ? 10 : 0)]); deb = Math.max(deb, b + 10); }
+  if (lim - deb >= 10) r.push([deb, lim]);
+  return r;
+}
+// Donne une heure à chaque séance du jour ; « tard » si elle ne tient dans aucun moment libre
+function placeJour(d, l) {
+  const j = dat(d).getDay(); if (!S.ecole.c.length) { let t = Math.min(minutes(heureJ(j)), 1320); return l.map(x => { const y = { ...x, a: t, b: t + x.n }; t = y.b; return y; }); }
+  const L = libres(j, coursDu(d)), fin = L.length ? L[L.length - 1] : [Math.min(1320, minutes(S.ecole.lim)), 0]; let der = null;
+  return l.map(x => { const f = L.find(f => f[1] - f[0] >= x.n); if (f) { const a = f[0]; f[0] += x.n; return { ...x, a, b: a + x.n }; } const a = Math.min(1435 - x.n, der != null ? der : fin[0]); der = a + x.n; if (fin === L[L.length - 1]) fin[0] = der; return { ...x, a, b: der, tard: 1 }; }).sort((x, y) => x.a - y.a);
+}
+// Jours les plus libres, espacés dans la semaine, avec au moins un jour de repos
+const tempsJ = j => libres(j, triC(S.ecole.c.filter(c => c.j === j))).filter(f => f[1] - f[0] >= Math.min(25, S.plan.duree)).reduce((n, f) => n + f[1] - f[0], 0);
+function conseil() {
+  const n = Math.min(6, Math.max(3, Math.ceil(planning().besoin / S.plan.duree))), r = [], dist = j => r.length ? Math.min(...r.map(k => Math.min(Math.abs(j - k), 7 - Math.abs(j - k)))) : 0;
+  while (r.length < n) { const l = [1, 2, 3, 4, 5, 6, 0].filter(j => !r.includes(j) && tempsJ(j) >= S.plan.duree).map(j => [j, Math.min(1, tempsJ(j) / 240) + .25 * dist(j)]).sort((a, b) => b[1] - a[1]); if (!l.length) break; r.push(l[0][0]); }
+  return r.sort((a, b) => (a || 7) - (b || 7));
+}
+// Grille commune : séances (liens) et cours (cases grises). Les heures sans séance sont plus serrées.
+function tableau(jours, nom) {
+  const tr = l => new Set(l.flatMap(([a, b]) => { const r = []; for (let h = Math.floor(a / 30); h * 30 < b; h++) r.push(h); return r; }));
+  const tous = jours.flatMap(x => x.l), fort = tr(tous.map(x => [x.a, x.b])), H = [...new Set([...fort, ...tr(jours.flatMap(x => x.c.map(c => [minutes(c.a), minutes(c.b)])))])].sort((a, b) => a - b);
+  const k = Math.max(1.5, Math.min(3.4, 90 / Math.min(60, ...tous.map(x => x.n)))), R = H.map(h => fort.has(h) ? k : .8), top = []; let haut = 0; H.forEach((h, i) => { top.push(haut); haut += 30 * R[i]; });
+  const y = m => { const i = H.indexOf(Math.floor(m / 30)); return top[i] + (m % 30) * R[i]; }, yb = m => { const i = H.indexOf(Math.floor((m - 1) / 30)); return top[i] + ((m - 1) % 30 + 1) * R[i]; };
+  const trait = H.map((h, i) => `<i style="top:${top[i]}px"${i && H[i - 1] !== h - 1 ? ' class="saut"' : ''}></i>`).join('');
+  return `<div class="edtg" tabindex="0" role="group" aria-label="${nom}"><div class="edtj" style="grid-template-columns:44px repeat(${jours.length},minmax(${jours.length > 3 ? 92 : 78}px,1fr))"><span></span>${jours.map(x => `<div class="edth${x.auj ? ' auj' : ''}"><b>${x.nom}</b>${x.f.map(t => `<em>${t}</em>`).join('')}</div>`).join('')}<div class="edta" style="height:${haut}px">${H.map((h, i) => R[i] > 1 || h % 2 === 0 || !i ? `<span style="top:${top[i]}px">${hm(h * 30)}</span>` : '').join('')}</div>${jours.map(x => `<div class="edtc" style="height:${haut}px">${trait}${x.c.map(c => { const a = y(minutes(c.a)), b = yb(minutes(c.b)); return `<span class="lyc${c.x ? ' act' : ''}" style="top:${a}px;height:${b - a - 2}px" title="${esc(nomC(c) + ', ' + hm(minutes(c.a)) + ' à ' + hm(minutes(c.b)))}">${esc(nomC(c))}${c.q ? ' <small>' + 'AB'[c.q - 1] + '</small>' : ''}</span>`; }).join('')}${x.l.map(e => `<a class="m${e.m}${e.f ? ' fait' : ''}" href="#${e.r}" title="${esc(e.t)}" aria-label="${esc(SEM[x.j] + ' de ' + hm(e.a) + ' à ' + hm(e.b) + ', ' + PROGRAMMES[e.m].nom + ' : ' + e.t + (e.k ? ', ' + e.k : ''))}" style="top:${y(e.a)}px;height:${yb(e.b) - y(e.a) - 2}px"><b style="-webkit-line-clamp:${Math.max(1, Math.floor((e.n * k - 8 - (e.n * k < 48 ? 0 : 29)) / 15.6))}">${esc(court(e.t))}</b>${e.n * k < 48 ? '' : `<small>${e.n} min${e.k ? ', ' + e.k : ''}</small>`}</a>`).join('')}</div>`).join('')}</div></div>`;
+}
+const Maj1 = s => s[0].toUpperCase() + s.slice(1), listeJ = l => l.map(j => SEM[j]).join(', ').replace(/, ([^,]*)$/, ' et $1');
+const lienEcole = () => lien('lycee', 'Mon emploi du temps du lycée', S.ecole.c.length ? pl(S.ecole.c.filter(c => !c.x).length, 'cours', 'cours') + (S.ecole.c.some(c => c.x) ? ' et ' + pl(S.ecole.c.filter(c => c.x).length, 'activité') : '') + ' par semaine' : 'Ajoute tes cours, l’appli place tes séances');
+const lisForm = () => { if (!$('ea')) return; U.ea = $('ea').value; U.eb = $('eb').value; U.em = $('em').value; U.et = $('et') ? $('et').value : U.et || ''; };
+const VE = {
+  lycee() {
+    const E = S.ecole, j = U.ej == null ? 1 : U.ej, l = triC(E.c.filter(c => c.j === j)), ed = U.ee != null ? E.c[U.ee] : null, der = l[l.length - 1], a = U.ea || (der ? der.b : '08:00'), b = U.eb || versH(Math.min(1439, minutes(a) + 60)), m = U.em || 'm', q = U.eq || 0;
+    const jt = [1, 2, 3, 4, 5, 6, 0].filter(j => E.c.some(c => c.j === j)).map(j => ({ j, nom: Maj1(SEM[j].slice(0, 3)) + '.', f: [], l: [], c: triC(E.c.filter(c => c.j === j && !(E.ab && c.q === 2))) })), co = E.c.length ? conseil() : [], pareil = co.length === S.plan.jours.length && co.every(x => S.plan.jours.includes(x)), serre = E.c.length ? S.plan.jours.filter(j => !libres(j, triC(E.c.filter(c => c.j === j))).some(f => f[1] - f[0] >= S.plan.duree)) : [];
+    const opt = (v, t) => `<option value="${esc(v)}"${v === m ? ' selected' : ''}>${esc(t)}</option>`;
+    return tete('Mon emploi du temps du lycée', 'Tes séances se placent autour de tes cours.', 'planning') + `<main><div class="deux"><div class="pile"><section class="carte"><h2>${ed ? 'Modifier ce cours' : 'Ajouter un cours'}</h2><div class="rang">${[1, 2, 3, 4, 5, 6, 0].map(k => puce('ej', k, Maj1(SEM[k].slice(0, 3)), k === j, SEM[k])).join('')}</div>
+<label class="champ">Matière ou activité<select id="em" data-c="em">${Object.entries(PROGRAMMES).map(([k, p]) => opt(k, p.nom)).join('')}${AUTRES.map(t => opt(t, t)).join('')}${opt('*', 'Activité (sport, musique…)')}</select></label>${m === '*' ? `<label class="champ">Nom de l’activité<input id="et" maxlength="30" value="${esc(U.et || '')}" autocomplete="off"></label>` : ''}
+<div class="deuxn"><label class="champ">Début<input type="time" id="ea" data-c="ea" step="300" value="${a}"></label><label class="champ">Fin<input type="time" id="eb" step="300" value="${b}"></label></div>${E.ab ? `<div class="rang">${['Toutes les semaines', 'Semaine A', 'Semaine B'].map((t, i) => puce('eq', i, t, q === i)).join('')}</div>` : ''}${U.err ? `<p class="orange" role="alert"><b>${U.err}</b></p>` : ''}<div class="rang">${bt('eajout', ed ? 'Enregistrer' : 'Ajouter à ' + SEM[j])}${ed ? bt('esup', 'Supprimer', '', 'b2') + bt('eann', 'Annuler', '', 'b2') : ''}</div>
+<h3>${Maj1(SEM[j])}</h3>${l.length ? `<div class="liste" style="padding:0">${l.map(c => `<button type="button" class="lien" data-a="eed" data-v="${E.c.indexOf(c)}"><span><b>${esc(nomC(c))}</b><small>${hm(minutes(c.a))} à ${hm(minutes(c.b))}${E.ab && c.q ? ', semaine ' + 'AB'[c.q - 1] : ''}</small></span></button>`).join('')}</div>` : '<p class="gris">Rien ce jour-là pour l’instant.</p>'}</section></div>
+<div class="pile">${E.c.length ? `<section class="carte"><div class="retourq oui"><p><b>Jours conseillés : ${listeJ(co)}.</b> Ce sont tes jours les plus libres, espacés dans la semaine.${co.length * S.plan.duree >= planning().besoin ? ` Avec ${co.length} séances de ${S.plan.duree} min, tout le programme tient avant juin.` : ' Avec des séances plus longues, il en faudrait moins.'}</p>${pareil ? '<p>C’est déjà ton choix.</p>' : `<div>${bt('econs', 'Travailler ces jours-là')}</div>`}</div>${serre.length ? `<p class="piege"><b>Attention.</b> Une séance de ${S.plan.duree} min ne tient pas avant ${hm(minutes(E.lim))} : ${listeJ(serre)}. Raccourcis tes séances ou change de jour.</p>` : ''}<div><a class="bt b2" href="#planning">Voir mes séances</a></div></section>` : ''}
+<section class="carte"><h2>Mes réglages</h2><h3>Pause et trajet après les cours</h3><div class="rang">${[0, 15, 30, 45, 60, 90].map(t => puce('etr', t, t ? t + ' min' : 'Aucun', E.tr === t)).join('')}</div><label class="champ heure">Je ne travaille plus après<input type="time" data-c="elim" value="${E.lim}"></label><label class="coche"><input type="checkbox" data-c="eperm"${E.perm ? ' checked' : ''}><span>Utiliser mes heures de permanence <span class="petit gris">(les trous entre deux cours)</span></span></label><label class="coche"><input type="checkbox" data-c="eab"${E.ab ? ' checked' : ''}><span>J’ai des semaines A et B</span></label>${E.ab ? `<div class="rang"><span>Cette semaine est :</span>${puce('eref', 'A', 'A', !semB(jour()))}${puce('eref', 'B', 'B', semB(jour()))}</div>` : ''}<h3>Zone de vacances</h3><div class="rang">${['A', 'B', 'C'].map(z => puce('ez', z, 'Zone ' + z, E.z === z)).join('')}</div><p class="petit gris">Pendant les vacances et les jours fériés, tes journées sont libres. Source : ${ext(VACS.src, 'calendrier scolaire officiel')}.</p></section></div></div>
+${jt.length ? `<section class="carte edt"><h2>Ma semaine type${E.ab ? ' (A)' : ''}</h2>${tableau(jt, 'Semaine type')}</section>` : ''}</main>`;
+  }
+};
+const AE = {
+  ej(v) { lisForm(); U.ej = +v; U.ea = U.eb = ''; U.err = ''; U.ee = null; }, eq(v) { lisForm(); U.eq = +v; },
+  eajout() {
+    lisForm(); const a = U.ea, b = U.eb, E = S.ecole, j = U.ej == null ? 1 : U.ej, act = U.em === '*', q = E.ab ? U.eq || 0 : 0;
+    if (!MODH.test(a) || !MODH.test(b) || minutes(b) - minutes(a) < 10) { U.err = 'L’heure de fin doit être après l’heure de début.'; return; }
+    const gene = E.c.find((c, i) => i !== U.ee && c.j === j && (!q || !c.q || c.q === q) && minutes(c.a) < minutes(b) && minutes(a) < minutes(c.b)); if (gene) { U.err = 'Ce créneau chevauche ' + esc(nomC(gene)) + ', de ' + hm(minutes(gene.a)) + ' à ' + hm(minutes(gene.b)) + '.'; return; }
+    if (U.ee == null && E.c.length >= 80) { U.err = 'Ton emploi du temps est déjà plein.'; return; }
+    const o = { j, a, b, m: PROGRAMMES[U.em] ? U.em : '', t: PROGRAMMES[U.em] ? '' : act ? (U.et || '').trim().slice(0, 30) || 'Activité' : U.em, q, x: act ? 1 : 0 };
+    if (U.ee != null) E.c[U.ee] = o; else E.c.push(o); U.ee = null; U.err = ''; U.et = ''; U.ea = b; U.eb = versH(Math.min(1439, minutes(b) + 60)); sauver();
+  },
+  eed(v) { const c = S.ecole.c[v]; U.ee = +v; U.ea = c.a; U.eb = c.b; U.em = c.m || (c.x ? '*' : c.t); U.et = c.x ? c.t : ''; U.eq = c.q; U.err = ''; scrollTo(0, 0); },
+  esup() { S.ecole.c.splice(U.ee, 1); U.ee = null; U.ea = U.eb = ''; U.err = ''; sauver(); }, eann() { U.ee = null; U.ea = U.eb = ''; U.err = ''; },
+  etr(v) { lisForm(); S.ecole.tr = +v; sauver(); }, ez(v) { lisForm(); S.ecole.z = S.ecole.z === v ? '' : v; sauver(); }, eref(v) { lisForm(); S.ecole.ref = plus(lundiDe(jour()), v === 'A' ? 0 : 7); sauver(); },
+  econs() { S.plan.jours = conseil(); S.plan.ok = 1; sauver(); }, sco() { U.sco = U.sco ? 0 : 1; }
+};
+const CE = {
+  em() { lisForm(); }, ea(v, on, el) { lisForm(); if (MODH.test(el.value) && !(U.ee != null)) U.eb = versH(Math.min(1439, minutes(el.value) + 60)); },
+  elim(v, on, el) { lisForm(); if (MODH.test(el.value)) { S.ecole.lim = el.value; sauver(); } }, eperm(v, on) { lisForm(); S.ecole.perm = on ? 1 : 0; sauver(); },
+  eab(v, on) { lisForm(); S.ecole.ab = on ? 1 : 0; if (on && !S.ecole.ref) S.ecole.ref = lundiDe(jour()); if (!on) U.eq = 0; sauver(); }
+};
+function propreEcole(o, n) {
+  const e = obj(o.ecole), E = n.ecole; if (Array.isArray(e.c)) E.c = e.c.slice(0, 80).filter(c => c && [0, 1, 2, 3, 4, 5, 6].includes(c.j) && MODH.test(c.a) && MODH.test(c.b) && c.a < c.b).map(c => ({ j: c.j, a: c.a, b: c.b, m: Object.hasOwn(PROGRAMMES, c.m) ? c.m : '', t: typeof c.t === 'string' && c.t ? c.t.slice(0, 30) : Object.hasOwn(PROGRAMMES, c.m) ? '' : 'Cours', q: [0, 1, 2].includes(c.q) ? c.q : 0, x: c.x ? 1 : 0 }));
+  E.ab = e.ab ? 1 : 0; if (estDate(e.ref)) E.ref = lundiDe(e.ref); if ([0, 15, 30, 45, 60, 90].includes(e.tr)) E.tr = e.tr; if (MODH.test(e.lim)) E.lim = e.lim; E.perm = e.perm ? 1 : 0; if (['A', 'B', 'C'].includes(e.z)) E.z = e.z;
+}
+
 'use strict';
 // ---------- Outils ----------
 const $ = i => document.getElementById(i);
@@ -8889,7 +8978,7 @@ const CLE = 'revision-bac.v1', SECOURS = 'revision-bac.secours'; let SEUIL_QCM =
 const MAXC = 60, MAXT = 40000; // cours personnels : nombre et longueur maximale
 const vide = () => ({ lec: {}, qcm: { best: 0, n: 0 }, posees: {}, stat: {}, qz: null, exo: {} }); // progrès d’un chapitre
 const videCon = () => ({ s: {}, p: {}, a: {}, z: null, h: null }); // concours : séries, problèmes, annales, série ouverte, chronomètre
-const neuf = () => ({ v: 1, maj: '', debut: jour(), sauv: '', vus: Object.fromEntries(CHAPITRES.filter(c => c.vu).map(c => [c.id, 1])), revu: {}, ...vide(), ch: {}, der: '', carnet: [], ctrl: [], rep: {}, cours: [], con: videCon(), plan: { jours: [1, 3, 6], duree: 45, geipi: 0, ok: 0, h: {} }, exi: 0, fi: {}, jrs: {}, but: 20, fjr: { d: '', k: [] } });
+const neuf = () => ({ v: 1, maj: '', debut: jour(), sauv: '', vus: Object.fromEntries(CHAPITRES.filter(c => c.vu).map(c => [c.id, 1])), revu: {}, ...vide(), ch: {}, der: '', carnet: [], ctrl: [], rep: {}, cours: [], con: videCon(), plan: { jours: [1, 3, 6], duree: 45, geipi: 0, ok: 0, h: {} }, exi: 0, fi: {}, jrs: {}, but: 20, fjr: { d: '', k: [] }, ecole: videEcole() });
 const estDate = s => typeof s === 'string' && /^\d{4}-\d\d-\d\d$/.test(s) && !isNaN(dat(s));
 const num = (x, a, b, def) => Number.isFinite(x) ? Math.min(b, Math.max(a, x)) : def;
 const obj = x => x && typeof x === 'object' ? x : {};
@@ -8913,7 +9002,7 @@ function propre(o) {
   if (Array.isArray(o.carnet)) n.carnet = o.carnet.slice(0, 500).filter(f => f && FAUTES[f.m] && FAUTES[f.m][f.t]).map(f => { const c = typeof f.c === 'string' && Object.hasOwn(CH, f.c) ? f.c : 'm5', K = CH[c], s = typeof f.s === 'string' && Object.hasOwn(K.COMP, f.s) ? f.s : ''; return { m: f.m, t: f.t, c: s ? c : '', s, x: txt(f.x, 300), et: num(f.et, 0, 3, 0), due: estDate(f.due) ? f.due : jour(), n: num(f.n, 1, 999, 1), u: (Array.isArray(f.u) ? f.u : []).filter(i => K.QUESTIONS[i]) }; });
   if (Array.isArray(o.ctrl)) n.ctrl = o.ctrl.slice(0, 100).filter(c => c && PROGRAMMES[c.m] && estDate(c.d) && Array.isArray(c.ch)).map(c => ({ m: c.m, d: c.d, ch: c.ch.filter(i => chap(i) && chap(i).mat === c.m), f: Object.fromEntries(Object.entries(obj(c.f)).filter(([k, v]) => /^[a-z0-9-]{1,30}$/.test(k) && estDate(v))), court: c.court ? 1 : 0, note: num(c.note, 0, 20, null) }));
   REPERES.forEach((_, i) => { const x = obj(o.rep)[i + 1]; if (Array.isArray(x)) n.rep[i + 1] = [num(x[0], 0, 9999, 0), num(x[1], 0, 9999, 0)]; }); // [réussites de suite, réponses]
-  n.exi = o.exi ? 1 : 0; propreOutils(o, n);
+  n.exi = o.exi ? 1 : 0; propreOutils(o, n); propreEcole(o, n);
   if (Array.isArray(o.cours)) n.cours = o.cours.slice(0, MAXC).filter(c => c && chap(c.c) && typeof c.x === 'string').map(c => ({ c: c.c, t: txt(c.t, 100), x: txt(c.x, MAXT), d: estDate(c.d) ? c.d : jour() }));
   const k = obj(o.con), nn = num;
   CON.SERIES.forEach(e => { const x = obj(k.s)[e.id]; if (Array.isArray(x)) n.con.s[e.id] = [nn(x[0], 0, 16, 0), nn(x[1], 0, 9999, 0)]; });
@@ -9063,9 +9152,11 @@ const heureJ = j => S.plan.h[j] || (j === 0 || j === 6 ? '10:00' : '18:00'), min
 const hm = m => Math.floor(m / 60) % 24 + ' h' + (m % 60 ? ' ' + String(m % 60).padStart(2, '0') : '');
 // Séances du planning, jour par jour : les chapitres se suivent, 90 minutes chacun, coupés selon la durée choisie
 function seancesPlan() {
-  const p = S.plan, o = planning().ordre, J = {}; if (!p.jours.length) return J; let i = 0, pris = 0;
+  const p = S.plan, P = planning(), o = P.ordre.slice(), max = o.length - P.trop.length, J = {}; if (!p.jours.length) return J; let i = 0, pris = 0;
   for (let d = jour(); d < FIN_PLAN && i < o.length; d = plus(d, 1)) if (p.jours.includes(dat(d).getDay())) { let libre = p.duree; J[d] = [];
-    while (libre && i < o.length) { const n = Math.min(libre, MIN_CHAP - pris), c = o[i]; J[d].push({ m: c.mat, t: c.nom, n, r: CH[c.id] ? CH[c.id].slug : 'planning', k: pris || n < MIN_CHAP ? (pris ? 'suite' : 'début') : '' }); libre -= n; pris += n; if (pris === MIN_CHAP) { pris = 0; i++; } } }
+    const du = new Set(S.ecole.c.length ? coursDu(d).map(c => c.m).filter(Boolean) : []); // un chapitre qui commence : si possible dans une matière du jour
+    while (libre && i < o.length) { if (!pris && du.size && !du.has(o[i].mat)) { const g = o.findIndex((c, k) => k > i && k < i + 4 && k < max && du.has(c.mat) && !(p.geipi && o[i].geipi && !c.geipi)); if (g > 0) o.splice(i, 0, o.splice(g, 1)[0]); }
+ const n = Math.min(libre, MIN_CHAP - pris), c = o[i]; J[d].push({ id: c.id, m: c.mat, t: c.nom, n, r: CH[c.id] ? CH[c.id].slug : 'planning', k: pris || n < MIN_CHAP ? (pris ? 'suite' : 'début') : '' }); libre -= n; pris += n; if (pris === MIN_CHAP) { pris = 0; i++; } } }
   return J;
 }
 // « Suites : leçons 1 à 4 » devient « Leçons 1 à 4, Suites » : le plus utile reste visible dans une petite case
@@ -9076,20 +9167,16 @@ function edt() {
   S.ctrl.forEach(c => { drap(c.d, 'Contrôle : ' + PROGRAMMES[c.m].nom.toLowerCase()); });
   const dj = []; ctrlAVenir().forEach(c => repartit(c).forEach(t => dj.push({ d: t.fait || t.d, m: c.m, t: t.nom, n: t.min, r: t.r || 'controle', k: t.fait ? 'fait ✓' : 'contrôle', f: t.fait })));
   if (S.plan.geipi) drap(EPREUVES.geipi.d, 'Concours Geipi, après-midi'); drap(EPREUVES.philo.d, 'Bac de philo, 8 h'); drap(EPREUVES.spe.d, 'Bac : maths ou SI, 8 h'); drap(plus(EPREUVES.spe.d, 1), 'Bac : maths ou SI, 8 h');
-  const jours = [0, 1, 2, 3, 4, 5, 6].map(i => { const d = plus(d0, i), j = dat(d).getDay(); let t = Math.min(minutes(heureJ(j)), 1320); const l = [...dj.filter(x => x.d === d), ...(J[d] || [])].map(x => { const y = { ...x, a: t }; t += x.n; return { ...y, b: t }; }); return { d, j, l, f: F[d] || [], ici: S.plan.jours.includes(j) || l.length || F[d] }; }).filter(x => x.ici && (x.d >= auj || x.l.length));
-  // lignes d’une demi-heure, seulement celles où il y a une séance
-  const tous = jours.flatMap(x => x.l), H = [...new Set(tous.flatMap(x => { const r = []; for (let h = Math.floor(x.a / 30); h * 30 < x.b; h++) r.push(h); return r; }))].sort((a, b) => a - b);
-  const k = Math.max(1.5, Math.min(3.4, 90 / Math.min(60, ...tous.map(x => x.n)))), y = m => (H.indexOf(Math.floor(m / 30)) * 30 + m % 30) * k, haut = H.length * 30 * k;
-  const trait = H.map((h, i) => `<i style="top:${i * 30 * k}px"${i && H[i - 1] !== h - 1 ? ' class="saut"' : ''}></i>`).join('');
+  const sco = S.ecole.c.length && !U.sco, jours = [0, 1, 2, 3, 4, 5, 6].map(i => { const d = plus(d0, i), j = dat(d).getDay(), c = sco ? coursDu(d) : [], l = placeJour(d, [...dj.filter(x => x.d === d), ...(J[d] || [])]); return { d, j, l, c, auj: d === auj, nom: SEM[j].slice(0, 3) + '. ' + dat(d).getDate(), f: F[d] || [], ici: S.plan.jours.includes(j) || l.length || F[d] || c.length }; }).filter(x => x.ici && (x.d >= auj || x.l.length)), tous = jours.flatMap(x => x.l), tard = jours.filter(x => x.l.some(e => e.tard));
   const vide = d0 >= FIN_PLAN ? 'Semaine réservée aux <a href="#blancs">bacs blancs</a> et aux fautes du <a href="#carnet">carnet</a>.' : 'Aucune séance cette semaine.';
   return `<section class="carte edt"><h2>Mon emploi du temps</h2><div class="sem">${bt('sem', '‹', -1, 'b2').replace('data-a', (w ? '' : 'disabled ') + 'aria-label="Semaine précédente" data-a')}<p role="status"><b><span>Du ${jm(d0)}</span> <span>au ${jm(plus(d0, 6))}</span></b>${w ? '' : '<br><span class="gris">cette semaine</span>'}</p>${bt('sem', '›', 1, 'b2').replace('data-a', (w < max - 1 ? '' : 'disabled ') + 'aria-label="Semaine suivante" data-a')}</div>
-${jours.length ? `<div class="edtg" tabindex="0" role="group" aria-label="Emploi du temps de la semaine"><div class="edtj" style="grid-template-columns:44px repeat(${jours.length},minmax(${jours.length > 3 ? 92 : 78}px,1fr))"><span></span>${jours.map(x => `<div class="edth${x.d === auj ? ' auj' : ''}"><b>${SEM[x.j].slice(0, 3)}. ${dat(x.d).getDate()}</b>${x.f.map(t => `<em>${t}</em>`).join('')}</div>`).join('')}<div class="edta" style="height:${haut}px">${H.map((h, i) => `<span style="top:${i * 30 * k}px">${hm(h * 30)}</span>`).join('')}</div>${jours.map(x => `<div class="edtc" style="height:${haut}px">${trait}${x.l.map(e => `<a class="m${e.m}${e.f ? ' fait' : ''}" href="#${e.r}" title="${esc(e.t)}" aria-label="${esc(SEM[x.j] + ' de ' + hm(e.a) + ' à ' + hm(e.b) + ', ' + PROGRAMMES[e.m].nom + ' : ' + e.t + (e.k ? ', ' + e.k : ''))}" style="top:${y(e.a)}px;height:${(e.b - e.a) * k - 2}px"><b style="-webkit-line-clamp:${Math.max(1, Math.floor((e.n * k - 8 - (e.n * k < 48 ? 0 : 29)) / 15.6))}">${esc(court(e.t))}</b>${e.n * k < 48 ? '' : `<small>${e.n} min${e.k ? ', ' + e.k : ''}</small>`}</a>`).join('')}</div>`).join('')}</div></div>` : ''}${tous.length ? `<p class="leg">${Object.entries(PROGRAMMES).filter(([m]) => tous.some(x => x.m === m)).map(([m, p]) => `<span><i class="m${m}"></i>${p.nom}</span>`).join('')}</p>` : `<p>${vide}</p>`}</section>`;
+${jours.length ? tableau(jours, 'Emploi du temps de la semaine') : ''}${tous.length ? `<p class="leg">${Object.entries(PROGRAMMES).filter(([m]) => tous.some(x => x.m === m)).map(([m, p]) => `<span><i class="m${m}"></i>${p.nom}</span>`).join('')}${jours.some(x => x.c.length) ? '<span><i class="lyc"></i>lycée et activités</span>' : ''}</p>` : `<p>${vide}</p>`}${tard.length ? `<p class="piege"><b>Journée chargée.</b> Tout ne tient pas avant ${hm(minutes(S.ecole.lim))} : ${listeJ(tard.map(x => x.j))}. Fais le plus important, le reste se replacera.</p>` : ''}<div class="rang">${S.ecole.c.length ? puce('sco', '', 'Afficher mes cours', !U.sco) : ''}<a class="bt b2" href="#lycee">${S.ecole.c.length ? 'Modifier mes cours' : 'Ajouter mes cours du lycée'}</a></div></section>`;
 }
 function aujourdhui() { // ordre : contrôle proche, puis fautes, puis planning
   const l = [];
   ctrlAVenir().forEach(c => repartit(c).filter(t => !t.fait && t.d === jour()).forEach(t => l.push({ t: t.nom, d: 'Contrôle de ' + PROGRAMMES[c.m].nom.toLowerCase() + ', ' + quand(c.d) + '. ' + t.min + ' min', r: 'controle' })));
   const n = dues().length; if (n) l.push({ t: pl(n, 'faute') + ' à reprendre', d: 'Carnet d’erreurs, environ ' + 2 * n + ' min', r: 'carnet-revoir' });
-  if (S.plan.ok && S.plan.jours.includes(dat(jour()).getDay())) { const s = planning().sem.find(s => s.l.length); if (s && s.d <= jour()) l.push({ t: s.l[0].nom, d: 'Planning, ' + S.plan.duree + ' min à partir de ' + hm(minutes(heureJ(dat(jour()).getDay()))), r: CH[s.l[0].id] ? CH[s.l[0].id].slug : 'planning' }); }
+  if (S.plan.ok) { const c = ctrlAVenir().flatMap(c => repartit(c).filter(t => !t.fait && t.d === jour()).map(t => ({ n: t.min }))), s = placeJour(jour(), [...c, ...(seancesPlan()[jour()] || [])]).find(x => x.t); if (s) l.push({ t: s.t, d: 'Planning, ' + S.plan.duree + ' min à partir de ' + hm(s.a), r: s.r }); }
   return l;
 }
 
@@ -9194,7 +9281,7 @@ const V = {
 ${MAJ.etat === 'dispo' ? `<section class="carte"><p><b>Une nouvelle version est prête.</b> Tes progrès seront gardés.</p><div><a class="bt b2" href="#parametres">Voir la mise à jour</a></div></section>` : ''}${rappel ? `<section class="carte"><p><b>Pense à enregistrer tes progrès.</b> Effacer les données du navigateur les effacerait aussi.</p><div><a class="bt b2" href="#transfert">Enregistrer un fichier</a></div></section>` : ''}
 <div class="deux"><div class="pile">${carteBut()}<section class="carte" style="gap:0"><div class="pile" style="gap:8px;padding-bottom:12px"><h2>Mes matières</h2><div class="leg"><span><i class="ok"></i>validé</span><span><i class="vu"></i>vu en classe</span><span><i></i>pas encore vu</span></div></div>${Object.entries(PROGRAMMES).map(([k, p]) => barre(k, p.nom)).join('')}</section></div>
 <div class="pile"><section class="carte liste"><h2>Aujourd’hui</h2>${l.length ? l.map(x => lien(x.r, x.t, x.d)).join('') : `<p style="padding-bottom:10px">Rien d’urgent. Avance dans ton chapitre, ou <a href="#planning">organise tes semaines</a>.</p>`}</section>
-<section class="carte liste"><h2>Je m’organise</h2>${lien('controle', 'J’ai un contrôle le…', c ? 'Prochain : ' + PROGRAMMES[c.m].nom.toLowerCase() + ', ' + jjm(c.d) : 'Donne la date, l’appli prépare tes séances')}${lien('carnet', 'Carnet d’erreurs', n ? pl(n, 'faute') + ' en cours' : 'Vide pour l’instant')}${lien('planning', 'Planning jusqu’aux épreuves', S.plan.ok ? pl(S.plan.jours.length, 'jour') + ' par semaine, ' + S.plan.duree + ' minutes' : 'Choisis tes jours et la durée')}${S.plan.geipi && jour() <= EPREUVES.geipi.d ? lien('concours', 'Concours Geipi Polytech', 'Dans ' + pl(ecart(jour(), EPREUVES.geipi.d), 'jour')) : ''}${lien('transfert', 'Transférer mes progrès', 'Vers un autre appareil, par un fichier')}</section></div></div></main>`;
+<section class="carte liste"><h2>Je m’organise</h2>${lien('controle', 'J’ai un contrôle le…', c ? 'Prochain : ' + PROGRAMMES[c.m].nom.toLowerCase() + ', ' + jjm(c.d) : 'Donne la date, l’appli prépare tes séances')}${lien('carnet', 'Carnet d’erreurs', n ? pl(n, 'faute') + ' en cours' : 'Vide pour l’instant')}${lienEcole()}${lien('planning', 'Planning jusqu’aux épreuves', S.plan.ok ? pl(S.plan.jours.length, 'jour') + ' par semaine, ' + S.plan.duree + ' minutes' : 'Choisis tes jours et la durée')}${S.plan.geipi && jour() <= EPREUVES.geipi.d ? lien('concours', 'Concours Geipi Polytech', 'Dans ' + pl(ecart(jour(), EPREUVES.geipi.d), 'jour')) : ''}${lien('transfert', 'Transférer mes progrès', 'Vers un autre appareil, par un fichier')}</section></div></div></main>`;
   },
   reviser() {
     const K = chapSuivant(), e = etapeChap(K), vus = PRETS.filter(c => S.vus[c.id] && c !== K), autres = CHAPITRES.filter(c => S.vus[c.id] && !CH[c.id]), av = PRETS.filter(c => !S.vus[c.id]);
@@ -9345,9 +9432,10 @@ ${en.length ? `<section class="carte" style="gap:0">${en.map(f => `<div class="s
 ${ap.map(c => { const i = S.ctrl.indexOf(c); return `<section class="carte"><h2>${PROGRAMMES[c.m].nom}, ${jjm(c.d)}</h2>${c.note != null ? `<p>Ta note : <b>${nb(c.note, 2)}/20</b></p>` : `<label class="champ">Ta note sur 20<input id="n${i}" inputmode="decimal" autocomplete="off"></label><div>${bt('cnote', 'Enregistrer la note', i)}</div>`}<p>Range aussi les fautes relevées par ton professeur dans le <a href="#carnet">carnet d’erreurs</a>.</p></section>`; }).join('')}</div></div></main>`;
   },
   planning() {
-    const p = S.plan, P = planning(), s = P.sem.filter(x => x.l.length), n = P.aFaire.length;
+    const p = S.plan, P = planning(), n = P.aFaire.length; let s = P.sem.filter(x => x.l.length);
+    if (S.ecole.c.length) { const f = {}, q = {}; Object.entries(seancesPlan()).forEach(([d, l]) => l.forEach(x => { if ((q[x.id] = (q[x.id] || 0) + x.n) === MIN_CHAP) (f[lundiDe(d)] = f[lundiDe(d)] || []).push(chap(x.id)); })); s = Object.keys(f).sort().map(d => ({ d, f: plus(d, 6), l: f[d] })); } // même ordre que la grille
     const bilan = !p.jours.length ? ['non', 'Choisis au moins un jour.'] : P.trop.length ? ['non', `Ça ne tient pas encore : il resterait ${pl(P.trop.length, 'chapitre')} fin mai. Ajoute un jour ou allonge tes séances. Sinon, commence par les chapitres où tu fais le plus de fautes.`] : P.tard.length ? ['non', `${pl(P.tard.length, 'chapitre utile', 'chapitres utiles')} au concours ne ${P.tard.length > 1 ? 'tiennent' : 'tient'} pas avant le 28 avril : ${P.tard.map(c => c.nom).join(', ')}. Ajoute un jour ou allonge tes séances.`] : ['oui', n ? `Tes ${pl(n, 'chapitre')} à revoir tiennent : tu finis le ${jm(P.fin)}.` : 'Tous tes chapitres cochés sont revus.'];
-    return tete('Planning jusqu’aux épreuves', 'Il se recalcule chaque jour à partir de ce qui reste.', 'accueil') + `<main>${edt()}<div class="deux"><div class="pile"><section class="carte"><h2>Quels jours es-tu disponible ?</h2><div class="rang">${[1, 2, 3, 4, 5, 6, 0].map(j => puce('pj', j, SEM[j].slice(0, 3), p.jours.includes(j), SEM[j])).join('')}</div>${p.jours.length ? `<h3>À quelle heure commences-tu ?</h3><div class="rang">${[1, 2, 3, 4, 5, 6, 0].filter(j => p.jours.includes(j)).map(j => `<label class="champ heure">${SEM[j][0].toUpperCase() + SEM[j].slice(1)}<input type="time" data-c="ph" data-v="${j}" value="${heureJ(j)}"></label>`).join('')}</div>` : ''}<h3>Durée d’une séance</h3><div class="rang">${[10, 25, 45, 60].map(d => puce('pd', d, d + ' min', p.duree === d)).join('')}</div><label class="coche" style="border:0;padding:0"><input type="checkbox" data-c="geipi"${p.geipi ? ' checked' : ''}><span>Je m’inscris au concours Geipi Polytech <span class="petit gris">(les notions utiles sont placées avant le 28 avril)</span></span></label></section>
+    return tete('Planning jusqu’aux épreuves', 'Il se recalcule chaque jour à partir de ce qui reste.', 'accueil') + `<main>${edt()}<div class="deux"><div class="pile"><section class="carte"><h2>Quels jours es-tu disponible ?</h2><div class="rang">${[1, 2, 3, 4, 5, 6, 0].map(j => puce('pj', j, SEM[j].slice(0, 3), p.jours.includes(j), SEM[j])).join('')}</div>${p.jours.length ? `<h3>À quelle heure commences-tu ?</h3>${S.ecole.c.length ? '<p class="petit gris">Laisse vide pour un horaire automatique, après tes cours.</p>' : ''}<div class="rang">${[1, 2, 3, 4, 5, 6, 0].filter(j => p.jours.includes(j)).map(j => `<label class="champ heure">${SEM[j][0].toUpperCase() + SEM[j].slice(1)}<input type="time" data-c="ph" data-v="${j}" value="${S.ecole.c.length ? S.plan.h[j] || '' : heureJ(j)}"></label>`).join('')}</div>` : ''}<h3>Durée d’une séance</h3><div class="rang">${[10, 25, 45, 60].map(d => puce('pd', d, d + ' min', p.duree === d)).join('')}</div><label class="coche" style="border:0;padding:0"><input type="checkbox" data-c="geipi"${p.geipi ? ' checked' : ''}><span>Je m’inscris au concours Geipi Polytech <span class="petit gris">(les notions utiles sont placées avant le 28 avril)</span></span></label></section>
 <section class="carte"><div class="retourq ${bilan[0]}" role="status"><p><b>${bilan[1]}</b></p></div><p>Compte environ ${MIN_CHAP} minutes par chapitre : c’est une estimation, à ajuster. Tu disposes de ${P.parSem} minutes par semaine.</p>${P.venir.length ? `<p>${pl(P.venir.length, 'chapitre')} pas encore ${P.venir.length > 1 ? 'vus' : 'vu'} en classe ${P.venir.length > 1 ? 'entreront' : 'entrera'} dans le planning quand tu les <a href="#chapitres">cocheras</a>. Pour tout revoir avant juin, il faudra en moyenne ${P.besoin} minutes par semaine.</p>` : ''}<p>Une semaine ratée ? Rien ne s’empile : le travail se répartit sur les semaines qui restent.</p></section>
 <section class="carte" style="gap:0"><h2 style="padding-bottom:8px">Les dates à retenir</h2>${['geipi', 'philo', 'spe'].map(k => `<div class="semaine"><b>${EPREUVES[k].nom}, ${k === 'spe' ? '16 et 17 juin' : jm(EPREUVES[k].d)}</b><span class="gris">${EPREUVES[k].det}${k === 'geipi' ? ', si tu t’inscris' : ''}</span></div>`).join('')}<p class="petit gris" style="padding-top:8px">Sources : ${ext(EPREUVES.src, 'calendrier officiel des écrits 2027')} ; ${ext(EPREUVES.geipi.src, 'site du concours')}. Les maths expertes n’ont pas d’épreuve en juin : elles se préparent avec tes contrôles.</p></section></div>
 <section class="carte"><h2>Vue d’ensemble</h2><details data-d="tout"${U.htout ? ' open' : ''}><summary>Quel chapitre finir chaque semaine ?</summary><div style="gap:0">${s.map(x => `<div class="semaine"><b>Du ${jm(x.d)} au ${jm(x.f)}</b>${x.l.map(c => `<div><span>${CH[c.id] ? `<a href="#${CH[c.id].slug}">${c.nom}</a>` : c.nom} <span class="petit gris">${PROGRAMMES[c.mat].nom}</span></span>${CH[c.id] ? '' : bt('revu', 'Revu', c.id, 'b2')}</div>`).join('')}</div>`).join('') || '<p style="padding:12px 0">Rien à placer pour l’instant.</p>'}<div class="semaine"><b>Du ${jm(FIN_PLAN)} au ${jm(plus(EPREUVES.philo.d, -1))}</b><span><a href="#blancs">Bacs blancs</a> et fautes du carnet</span></div><p class="petit gris">Pour les chapitres sans cours dans l’appli, travaille avec ton cours du lycée, puis touche « Revu ». Un chapitre qui a son cours ici sort du planning quand il est validé.</p>${Object.keys(S.revu).length ? `<p style="padding-top:8px">${bt('revu0', 'Remettre les chapitres revus', '', 'b2')}</p>` : ''}</div></details></section></div></main>`;
@@ -9478,13 +9566,13 @@ const C = {
   pcrit(v, on) { const [id, k] = v.split(','), x = S.con.p[id]; if (on) x.g[k] = 1; else delete x.g[k]; sauver(); },
   cs(v, on) { U.cd = $('cd').value; U.cs = (U.cs || []).filter(x => x !== v); if (on) U.cs.push(v); },
   cf(v, on) { const [i, k] = v.split(','); if (on) S.ctrl[i].f[k] = jour(); else delete S.ctrl[i].f[k]; sauver(); },
-  ph(v, on, el) { if (/^\d\d:\d\d$/.test(el.value)) { S.plan.h[v] = el.value; S.plan.ok = 1; sauver(); } },
+  ph(v, on, el) { if (!el.value) { delete S.plan.h[v]; sauver(); } else if (/^\d\d:\d\d$/.test(el.value)) { S.plan.h[v] = el.value; S.plan.ok = 1; sauver(); } },
   geipi(v, on) { S.plan.geipi = on ? 1 : 0; S.plan.ok = 1; sauver(); },
   async mcf(v, on, el) { const f = el.files[0], b = { c: $('mcc').value, t: $('mct').value, x: $('mcx').value }; if (!f) return; const t = await f.text(); if (/\u0000|\ufffd/.test(t.slice(0, 2000))) { U.br = b; U.err = 'Ce fichier n’est pas du texte. Envoie-le plutôt dans ton projet.'; return; } U.err = t.length > MAXT ? 'Le texte est long : seuls les 40 000 premiers caractères sont gardés.' : ''; U.br = { ...b, t: b.t || f.name.replace(/\.\w+$/, '').slice(0, 100), x: t.slice(0, MAXT) }; },
   async fic(v, on, el) { const f = el.files[0]; if (f) lire(await f.text()); }
 };
 
-Object.assign(V, VO); Object.assign(A, AO);
+Object.assign(V, VO, VE); Object.assign(A, AO, AE); Object.assign(C, CE);
 
 // ---------- Navigation ----------
 const racine = $('app');
@@ -9504,7 +9592,7 @@ function ecran() {
   if ((m = /^moncours-(\d+)$/.exec(r)) && S.cours[m[1] - 1]) return ['reviser', () => V.moncours(+m[1])];
   if ((m = /^concours-fiche-([a-z]+)$/.exec(r)) && Object.hasOwn(CON.FICHES, m[1])) return ['reviser', () => V.ficheCon(m[1])];
   if ((m = /^concours-annale-(\d{4})$/.exec(r)) && CON.ANNALES.some(a => a.an === +m[1])) return ['reviser', () => V.annale(+m[1])];
-  const p = { concours: ['reviser', 'concours'], 'concours-cours': ['reviser', 'coursCon'], 'concours-annales': ['reviser', 'annalesCon'], challenges: ['reviser', 'challenges'], blancs: ['reviser', 'blancs'], quiz: ['reviser', 'quiz'], fiches: ['reviser', 'fiches'], resumes: ['reviser', 'resumes'], podcasts: ['reviser', 'podcasts'], infographies: ['reviser', 'infographies'], objectif: ['accueil', 'objectif'], 'mes-cours': ['reviser', 'mescours'], reperes: ['reviser', 'reperes'], 'reperes-serie': ['reviser', 'serie'], 'carnet-revoir': ['carnet', 'revoir'], chapitres: ['reviser', 'chapitres'], controle: ['accueil', 'controle'], planning: ['accueil', 'planning'], parametres: ['parametres', 'parametres'], transfert: ['progres', 'transfert'] }[r] || (NAV.some(n => n[0] === r) ? [r, r] : ['accueil', 'accueil']);
+  const p = { concours: ['reviser', 'concours'], 'concours-cours': ['reviser', 'coursCon'], 'concours-annales': ['reviser', 'annalesCon'], challenges: ['reviser', 'challenges'], blancs: ['reviser', 'blancs'], quiz: ['reviser', 'quiz'], lycee: ['accueil', 'lycee'], fiches: ['reviser', 'fiches'], resumes: ['reviser', 'resumes'], podcasts: ['reviser', 'podcasts'], infographies: ['reviser', 'infographies'], objectif: ['accueil', 'objectif'], 'mes-cours': ['reviser', 'mescours'], reperes: ['reviser', 'reperes'], 'reperes-serie': ['reviser', 'serie'], 'carnet-revoir': ['carnet', 'revoir'], chapitres: ['reviser', 'chapitres'], controle: ['accueil', 'controle'], planning: ['accueil', 'planning'], parametres: ['parametres', 'parametres'], transfert: ['progres', 'transfert'] }[r] || (NAV.some(n => n[0] === r) ? [r, r] : ['accueil', 'accueil']);
   return [p[0], V[p[1]]];
 }
 function dessine(neuve) {
