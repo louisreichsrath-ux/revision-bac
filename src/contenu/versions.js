@@ -1,6 +1,7 @@
 // Versions de l’appli, la plus récente en premier : [numéro, date, nouveautés]
 // Ajouter une ligne à chaque mise en ligne : c’est ce numéro que compare le bouton « Mise à jour ».
 const VERSIONS = [
+  ['2.9.3','2026-12-30',['Vingt modèles à manipuler redessinés avec plus de détails : voiture, panier de basket, ambulance, bouilloire, maison, trottinette, ascenseur, bielle-manivelle…','Les roues tournent à la bonne vitesse et les flèches restent dans le cadre']],
   ['2.9.2', '2026-12-30', ['Dessins plus soignés pour le traîneau et le circuit électrique']],
   ['2.9.1', '2026-12-30', ['Modèles à manipuler : les durées de plus de 24 heures s’affichent correctement']],
   ['2.9', '2026-12-30', ['Modèles à manipuler : un exemple concret pour chaque chapitre de physique et de SI', 'Les lois du cours se calculent avec tes réglages, et des défis corrigés t’attendent']],
