@@ -53,15 +53,31 @@ MOD.s4 = {
   ch: [['K', 'Interrupteur', [['1', 'Fermé'], ['0', 'Ouvert']], '1'], ['m', 'Loi à visualiser', [['n', 'Nœud A'], ['1', 'Maille 1'], ['2', 'Maille 2']], 'n']],
   par: [['E', 'Tension de la source', 0, 24, 1, 12, 'V'], ['r1', 'Résistance R₁', 20, 200, 10, 50, 'Ω'], ['r2', 'Résistance R₂', 20, 200, 10, 100, 'Ω'], ['r3', 'Résistance R₃', 20, 200, 10, 200, 'Ω']], dur: () => 20, vit: 1, t0: 0, cache: 1,
   calc(p) { const f = p.K === '1', rp = f ? p.r2 * p.r3 / (p.r2 + p.r3) : p.r2, i1 = p.E / (p.r1 + rp), u2 = i1 * rp; return { f, rp, i1, i2: u2 / p.r2, i3: f ? u2 / p.r3 : 0, u1: i1 * p.r1, u2, u3: f ? u2 : 0 }; },
-  H: 260, dess(p, t, c) {
-    const seg = (pts, i, d0 = 0) => { let g = '', L = 0; const l = pts.slice(1).map((q, k) => { const a = pts[k], n = Math.hypot(q[0] - a[0], q[1] - a[1]); L += n; return [a, q, n]; }); if (i < 1e-6) return ''; for (let s = (t * i * 220 + d0) % 22; s < L; s += 22) { let r = s; for (const [a, q, n] of l) { if (r <= n) { g += rond2((a[0] + (q[0] - a[0]) * r / n).toFixed(1), (a[1] + (q[1] - a[1]) * r / n).toFixed(1), 3.6, 'bleu'); break; } r -= n; } } return g; };
-    const res = (x, y, v, n, r) => rc(x - (v ? 11 : 26), y - (v ? 26 : 11), v ? 22 : 52, v ? 52 : 22, 'carte', 'stroke="var(--encre)" stroke-width="2"') + tx(x, y + 5, n, 'middle', 'encre', 'font-weight:700'), M = (d, on) => on ? `<path d="${d}" fill="var(--opale)"/>` : '';
-    return M('M40 50H190V210H40z', p.m === '1') + M('M190 50H300V210H190z', p.m === '2') + li2('M190 50H40V210H300V' + (c.f ? '50' : '170') + (c.f ? 'H190V210' : 'M300 145V50H190V210'), 'encre', 2)
-      + seg([[190, 210], [40, 210], [40, 50], [190, 50]], c.i1) + seg([[190, 50], [190, 210]], c.i2) + seg([[190, 50], [300, 50], [300, 210], [190, 210]], c.i3)
-      + `<circle cx="40" cy="130" r="17" fill="var(--carte)" stroke="var(--encre)" stroke-width="2"/>` + li2('M40 113V147') + tx(16, 135, 'E', 'middle', 'encre', 'font-weight:700') + res(112, 50, 0, 'R₁') + res(190, 128, 1, 'R₂') + res(300, 105, 1, 'R₃') + (c.f ? rond2(300, 170, 3.5, 'encre') + rond2(300, 145, 3.5, 'encre') : li2('M300 170L318 148', 'encre', 3) + rond2(300, 170, 3.5, 'encre')) + tx(322, 178, 'K', 'middle')
-      + (p.m === 'n' ? `<circle cx="190" cy="50" r="15" fill="none" stroke="var(--orange)" stroke-width="3"/>` : '') + rond2(190, 50, 5, 'encre') + rond2(190, 210, 5, 'encre') + tx(190, 28, 'A', 'middle', 'encre', 'font-weight:700') + tx(190, 230, 'B', 'middle', 'encre', 'font-weight:700')
-      + tx(160, 74, 'I₁ = ' + nb(c.i1 * 1e3, 0) + ' mA', 'end', 'bleu') + tx(182, 188, 'I₂ = ' + nb(c.i2 * 1e3, 0) + ' mA', 'end', 'bleu') + tx(292, 74, c.f ? 'I₃ = ' + nb(c.i3 * 1e3, 0) + ' mA' : 'I₃ = 0', 'end', 'bleu')
-      + fl(138, 24, -52, 0, 'orange') + tx(112, 16, 'U₁ = ' + nb(c.u1, 1) + ' V', 'middle', 'orange') + fl(66, 160, 0, -60, 'orange') + tx(72, 134, nb(p.E, 1) + ' V', 'start', 'orange') + fl(212, 158, 0, -60, 'orange') + tx(218, 134, nb(c.u2, 1) + ' V', 'start', 'orange');
+  H: 244, dess(p, t, c) { // dessin proposé par Gemini
+    const seg = function (pts, i, d0) {
+      let g = '', L = 0;
+      const l = pts.slice(1).map((q, k) => { const a = pts[k], n = Math.hypot(q[0] - a[0], q[1] - a[1]); L += n; return [a, q, n]; });
+      if (i < 1e-6) return '';
+      const offset = d0 || 0;
+      for (let s = (t * i * 220 + offset) % 22; s < L; s += 22) { let r = s; for (const [a, q, n] of l) { if (r <= n) { g += rond2((a[0] + (q[0] - a[0]) * r / n).toFixed(1), (a[1] + (q[1] - a[1]) * r / n).toFixed(1), 3.8, 'bleu'); break; } r -= n; } }
+      return g;
+    };
+    const res = function (x, y, v, n) {
+      return rc(x - (v ? 12 : 27), y - (v ? 27 : 12), v ? 24 : 54, v ? 54 : 24, 'carte', 'stroke="var(--encre)" stroke-width="2.2" rx="3"')
+        + tx(x, y + 5, n, 'middle', 'encre', 'font-weight:700');
+    };
+    const M = function (d, on) { return on ? `<path d="${d}" fill="var(--opale)" opacity="0.72"/>` : ''; };
+    const fil = c.f ? 'M190 50H40V210H300V50H190V210' : 'M190 50H40V210H300V170M300 145V50H190V210';
+    return M('M40 50H190V210H40z', p.m === '1') + M('M190 50H300V210H190z', p.m === '2') + li2(fil, 'encre', 2.4)
+      + seg([[190, 210], [40, 210], [40, 50], [190, 50]], c.i1, 0) + seg([[190, 50], [190, 210]], c.i2, 7) + seg([[190, 50], [300, 50], [300, 210], [190, 210]], c.i3, 14)
+      + `<circle cx="40" cy="130" r="18" fill="var(--carte)" stroke="var(--encre)" stroke-width="2.2"/>` + li2('M32 123h16M40 115v16M33 139h14', 'encre', 1.8)
+      + tx(14, 135, 'E', 'middle', 'encre', 'font-weight:700') + res(115, 50, 0, 'R₁') + res(190, 130, 1, 'R₂') + res(300, 102, 1, 'R₃')
+      + (c.f ? rond2(300, 170, 3.8, 'encre') + rond2(300, 145, 3.8, 'encre') + li2('M300 170V145', 'encre', 2.6) : rond2(300, 170, 3.8, 'encre') + rond2(300, 145, 3.8, 'encre') + li2('M300 170L319 148', 'encre', 2.8))
+      + tx(324, 176, 'K', 'start', 'encre', 'font-size:12px') + (p.m === 'n' ? `<circle cx="190" cy="50" r="16" fill="none" stroke="var(--orange)" stroke-width="3"/>` : '')
+      + rond2(190, 50, 5, 'encre') + rond2(190, 210, 5, 'encre') + tx(190, 28, 'A', 'middle', 'encre', 'font-weight:700') + tx(190, 232, 'B', 'middle', 'encre', 'font-weight:700')
+      + tx(160, 82, 'I₁ = ' + nb(c.i1 * 1e3, 0) + ' mA', 'end', 'bleu', 'font-size:12px') + tx(180, 194, 'I₂ = ' + nb(c.i2 * 1e3, 0) + ' mA', 'end', 'bleu', 'font-size:12px') + tx(290, 74, c.f ? 'I₃ = ' + nb(c.i3 * 1e3, 0) + ' mA' : 'I₃ = 0', 'end', 'bleu', 'font-size:12px')
+      + fl(142, 22, -54, 0, 'orange') + tx(115, 14, 'U₁ = ' + nb(c.u1, 1) + ' V', 'middle', 'orange', 'font-size:12px') + fl(66, 160, 0, -60, 'orange') + tx(73, 134, nb(p.E, 1) + ' V', 'start', 'orange', 'font-size:12px')
+      + fl(213, 160, 0, -60, 'orange') + tx(220, 134, nb(c.u2, 1) + ' V', 'start', 'orange', 'font-size:12px');
   },
   lect: (p, t, c) => [['Tension U₁', nb(c.u1, 2) + ' V'], ['Tension U₂', nb(c.u2, 2) + ' V'], ['Résistance équivalente', nb(p.r1 + c.rp, 1) + ' Ω'], ['Puissance fournie', nb(p.E * c.i1, 2) + ' W']],
   lois: (p, t, c) => [p.m === 'n' ? R`\text{Nœud }A\;:\quad I_1=I_2+I_3\;:\quad ${LX(c.i1 * 1e3, 1)}\approx${LX(c.i2 * 1e3, 1)}+${LX(c.i3 * 1e3, 1)}\ \text{mA}` : p.m === '1' ? R`\text{Maille 1}\;:\quad E-U_1-U_2=0\;:\quad ${p.E}-${LX(c.u1, 2)}-${LX(c.u2, 2)}\approx0` : c.f ? R`\text{Maille 2}\;:\quad U_2-U_3=0\;:\quad ${LX(c.u2, 2)}-${LX(c.u3, 2)}=0` : R`\text{Maille 2}\;:\quad U_2-U_3-U_K=0\;:\quad ${LX(c.u2, 2)}-0-${LX(c.u2, 2)}=0`, R`\text{Loi d’Ohm}\;:\quad U_1=R_1I_1=${p.r1}\times${LX(c.i1, 3)}\approx${LX(c.u1, 2)}\ \text V`, c.f ? R`R_{23}=\dfrac{R_2R_3}{R_2+R_3}\approx${LX(c.rp, 1)}\ \Omega` : R`U_2=E\times\dfrac{R_2}{R_1+R_2}\approx${LX(c.u2, 2)}\ \text V`],

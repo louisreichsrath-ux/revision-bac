@@ -1,6 +1,7 @@
 // Versions de l’appli, la plus récente en premier : [numéro, date, nouveautés]
 // Ajouter une ligne à chaque mise en ligne : c’est ce numéro que compare le bouton « Mise à jour ».
 const VERSIONS = [
+  ['2.9.2', '2026-12-30', ['Dessins plus soignés pour le traîneau et le circuit électrique']],
   ['2.9.1', '2026-12-30', ['Modèles à manipuler : les durées de plus de 24 heures s’affichent correctement']],
   ['2.9', '2026-12-30', ['Modèles à manipuler : un exemple concret pour chaque chapitre de physique et de SI', 'Les lois du cours se calculent avec tes réglages, et des défis corrigés t’attendent']],
   ['2.8', '2026-12-30', ['Emploi du temps du lycée : ajoute tes cours et tes activités, tes séances se placent dans tes moments libres', 'Jours de travail conseillés, vacances et semaines A et B prises en compte']],
