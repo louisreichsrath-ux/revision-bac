@@ -1,6 +1,7 @@
 // Versions de l’appli, la plus récente en premier : [numéro, date, nouveautés]
 // Ajouter une ligne à chaque mise en ligne : c’est ce numéro que compare le bouton « Mise à jour ».
 const VERSIONS = [
+  ['2.1', '2026-12-30', ['Progrès : les chapitres sont rangés par matière']],
   ['2.0', '2026-12-29', ['Challenges : 12 problèmes difficiles, avec des indices à ouvrir un par un', 'Bacs blancs : maths, SI, physique et philosophie, avec chronomètre, barème et correction', 'Mes cours : dépose ton cours et garde-le à côté de celui de l’appli']],
   ['1.9', '2026-12-29', ['Maths expertes complètes : les 9 chapitres qui manquaient, des complexes aux chaînes de Markov', 'Tous les chapitres du plan sont maintenant ouverts', 'Une activité à manipuler dans chaque nouveau chapitre']],
   ['1.8', '2026-12-29', ['Philosophie complète : les dix notions qui manquaient, de la conscience à la vérité', 'Pour chacune, trois auteurs qui se répondent, un sujet et une explication de texte corrigés', 'Les citations ont été comparées aux textes en ligne']],
