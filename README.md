@@ -11,7 +11,7 @@ Appli de révision du bac 2027 (terminale générale, spécialités maths et SI)
 - `src/contenu/concours.js` : la rubrique Concours Geipi Polytech (énoncés originaux, le site du concours interdit de reproduire ses sujets)
 - `src/contenu/defis.js`, `src/contenu/blancs.js` : les rubriques Challenges et Bacs blancs (énoncés originaux, notés comme les problèmes du concours)
 - `construire.js` : assemble les deux (`npm install`, puis `node construire.js`)
-- `formules.js`, `essai.js`, `essai-carnet.js`, `essai-param.js`, `essai-chapitres.js`, `essai-concours.js`, `essai-defis.js` : vérifications (Chrome nécessaire)
+- `formules.js`, `essai.js`, `essai-carnet.js`, `essai-param.js`, `essai-chapitres.js`, `essai-concours.js`, `essai-defis.js`, `essai-outils.js` : vérifications (Chrome nécessaire)
 
 ## Mettre en ligne une nouvelle version
 

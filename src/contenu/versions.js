@@ -1,6 +1,7 @@
 // Versions de l’appli, la plus récente en premier : [numéro, date, nouveautés]
 // Ajouter une ligne à chaque mise en ligne : c’est ce numéro que compare le bouton « Mise à jour ».
 const VERSIONS = [
+  ['2.7', '2026-12-30', ['Réviser autrement : quiz, fiches, résumés, examens blancs, podcasts et infographies', 'Les fiches reviennent au bon moment pour ne rien oublier', 'Objectif du jour et série de jours réussis']],
   ['2.6', '2026-12-30', ['Chaque chapitre propose des vidéos gratuites sur YouTube pour compléter le cours']],
   ['2.5', '2026-12-30', ['Chaque chapitre se termine par un DS type : deux exercices sur toutes les notions, puis un exercice de type bac', 'Philosophie : questions de cours, auteurs face à face et texte ou dissertation', 'Tes notes de type bac sont conservées']],
   ['2.4', '2026-12-30', ['Progrès : un diagramme radar par matière et par chapitre', 'Bilan de chapitre : un radar montre ta maîtrise de chaque notion']],

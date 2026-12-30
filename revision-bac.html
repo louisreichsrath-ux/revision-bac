@@ -99,6 +99,22 @@ nav a.pc{display:none}@media(min-width:900px){nav a.pc{display:flex}.nuit .sr{di
 .sem b span{white-space:nowrap}.edtc a b{display:-webkit-box;-webkit-box-orient:vertical;flex:none}
 .radar{display:block;width:100%;max-width:380px;margin:4px auto}.radar .toile{fill:none;stroke:var(--trait)}.radar .vise{fill:none;stroke:var(--vert);stroke-width:2;stroke-dasharray:5 4}.radar .aire{fill:var(--bleu);fill-opacity:.25;stroke:var(--bleu);stroke-width:2.5;stroke-linejoin:round}.radar circle{fill:var(--bleu)}.radar circle.ok{fill:var(--vert)}.radar text{font:600 14px var(--titre);text-anchor:middle;fill:var(--encre)}
 .ligne{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--fin)}.ligne small{display:block;color:var(--gris)}.ligne>b{white-space:nowrap}
+
+.grille{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tuile{display:grid;grid-template-columns:24px minmax(0,1fr);gap:0 8px;align-items:center;padding:12px 8px;border:1px solid var(--trait);border-radius:6px;color:var(--encre);text-decoration:none}.tuile:hover{border-color:var(--bleu);background:var(--pale);color:var(--encre)}.tuile svg{width:24px;height:24px;grid-row:1/3;fill:none;stroke:var(--bleu);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.tuile b{font:600 16px/1.2 var(--titre);align-self:end}.tuile small{font-size:14px;line-height:1.3;color:var(--gris);align-self:start}
+.jauge{height:14px;border-radius:7px;background:var(--fin);overflow:hidden}.jauge i{display:block;height:100%;background:var(--bleu);border-radius:7px}
+.fiche{min-height:220px;font-size:18px;align-content:center}.verso{border-top:2px solid var(--bleu);padding-top:14px}.trois{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.trois .bt{padding-inline:6px}
+.lecteur{display:grid;grid-template-columns:56px 1fr 56px;gap:8px}.lecteur span{font-size:28px;line-height:1}button.lien{width:100%;background:none;border:0;border-top:1px solid var(--fin);text-align:left}button.lien[aria-current] b{color:var(--bleu)}
+.resume .carte{gap:10px}
+.deuxn{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;max-width:380px}.cal small{text-align:center;color:var(--gris)}.cal i{font-style:normal;text-align:center;padding:7px 0;border-radius:5px;border:1px solid var(--fin);font-size:14px}.cal .vu{background:var(--pale)}.cal .ok{background:var(--plein);color:#fff;font-weight:700}.cal .auj{outline:2px solid var(--orange)}.cal .fut{opacity:.4}
+.info{--k:var(--plein);background:var(--carte);border:1px solid var(--trait);border-radius:10px;overflow:hidden;max-width:900px;margin-inline:auto;width:100%;display:grid;gap:18px;padding-bottom:18px}.info>:not(header){margin-inline:16px}.info header{background:var(--k);color:#fff;padding:18px 16px}.info header h2{font-size:32px}.ip{--k:#8E3009}.is{--k:#1D6B4F}.ih{--k:#4A5C66}.ix{--k:#1C3846}
+.fig svg{max-width:420px;margin:auto}.fil{list-style:none;padding:0;counter-reset:n;display:grid;gap:0}.fil li{counter-increment:n;position:relative;padding:0 0 20px 50px;margin:0;display:grid;gap:8px}.fil li::before{content:counter(n);position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50%;background:var(--k);color:#fff;font:600 19px/34px var(--titre);text-align:center;z-index:1}.fil li:not(:last-child)::after{content:'';position:absolute;left:15px;top:34px;bottom:0;border-left:4px solid var(--fin)}.fil h3{font-size:20px;padding-top:6px}
+.cle{background:var(--pale);border-radius:6px;padding:12px 14px;display:grid;gap:6px}.cle.th{background:none;border:2px solid var(--bleu)}.cle.piege{background:var(--opale)}.mini{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:8px 12px}
+.stop{background:var(--opale);border-radius:6px;padding:14px;display:grid;gap:8px}.stop h3{color:var(--orange)}
+.noeud{border:3px solid var(--k);border-radius:12px;padding:14px;display:grid;gap:6px}.trio{display:grid;gap:12px}.trio>div{border-radius:8px;padding:14px;display:grid;gap:4px;align-content:start;background:var(--pale)}.trio .a1{background:var(--vpale)}.trio .a2{background:var(--opale)}.trio small{font-weight:700;color:var(--gris)}.trio h3{font-size:22px}.pbs>div{display:grid;gap:4px;padding:10px 0;border-top:1px solid var(--fin)}.pbs h3{padding-bottom:8px}
+@media(min-width:700px){.trio{grid-template-columns:repeat(3,1fr)}.pbs>div{grid-template-columns:2fr 3fr;gap:16px}}
+@media print{nav,.tete .retour,.bt,.puce,#voile{display:none!important}.app{padding:0}body{background:#fff}.carte,.info,.fil li{break-inside:avoid}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+.cle.th{background:var(--carte)}@media(max-width:500px){.fil .cle{margin-left:-46px;position:relative;z-index:1;padding-inline:11px;font-size:15px}}
+@media(max-width:500px){.resume .carte{padding-inline:12px}.resume .th,.resume .meth,.resume .piege,.resume .tab,details .def{padding-inline:10px;font-size:15px}}
 </style>
 <script>try{const t=(JSON.parse(localStorage.getItem('revision-bac.reglages'))||{}).theme;document.documentElement.dataset.t=t==='sombre'||t!=='clair'&&matchMedia('(prefers-color-scheme: dark)').matches?'sombre':'clair'}catch(e){}</script>
 </head>
@@ -110,6 +126,7 @@ nav a.pc{display:none}@media(min-width:900px){nav a.pc{display:flex}.nuit .sr{di
 // Versions de l’appli, la plus récente en premier : [numéro, date, nouveautés]
 // Ajouter une ligne à chaque mise en ligne : c’est ce numéro que compare le bouton « Mise à jour ».
 const VERSIONS = [
+  ['2.7', '2026-12-30', ['Réviser autrement : quiz, fiches, résumés, examens blancs, podcasts et infographies', 'Les fiches reviennent au bon moment pour ne rien oublier', 'Objectif du jour et série de jours réussis']],
   ['2.6', '2026-12-30', ['Chaque chapitre propose des vidéos gratuites sur YouTube pour compléter le cours']],
   ['2.5', '2026-12-30', ['Chaque chapitre se termine par un DS type : deux exercices sur toutes les notions, puis un exercice de type bac', 'Philosophie : questions de cours, auteurs face à face et texte ou dissertation', 'Tes notes de type bac sont conservées']],
   ['2.4', '2026-12-30', ['Progrès : un diagramme radar par matière et par chapitre', 'Bilan de chapitre : un radar montre ta maîtrise de chaque notion']],
@@ -8529,6 +8546,304 @@ const BLANCS = [
 ];
 BLANCS.forEach(b => { b.g = 'blanc'; });
 
+// Écoute : traduit le texte et les formules d’une leçon en phrases à lire à voix haute
+const parle = (() => {
+  const GREC = { alpha: 'alpha', beta: 'bêta', gamma: 'gamma', delta: 'delta', Delta: 'delta', varepsilon: 'epsilon', epsilon: 'epsilon', eta: 'êta', theta: 'thêta', lambda: 'lambda', mu: 'mu', nu: 'nu', pi: 'pi', sigma: 'sigma', tau: 'tau', varphi: 'phi', phi: 'phi', Phi: 'phi', omega: 'oméga', Omega: 'oméga', ell: 'l', infty: 'l’infini', langle: 'moyenne de', rangle: '', emptyset: 'ensemble vide', hbar: 'h barre' };
+  const FONC = { cos: 'cosinus', sin: 'sinus', tan: 'tangente', ln: 'logarithme', log: 'logarithme décimal', arg: 'argument', max: 'maximum', min: 'minimum', PGCD: 'PGCD', exp: 'exponentielle' };
+  const OPE = { times: 'fois', cdot: 'scalaire', leqslant: 'inférieur ou égal à', leq: 'inférieur ou égal à', geqslant: 'supérieur ou égal à', geq: 'supérieur ou égal à', neq: 'différent de', approx: 'environ égal à', equiv: 'est congru à', in: 'dans', notin: 'hors de', to: 'tend vers', mapsto: '⇒', iff: 'équivaut à', implies: 'entraîne', pm: 'plus ou moins', mid: 'divise', nmid: 'ne divise pas', cap: 'inter', cup: 'union', wedge: 'vectoriel', cdots: 'etc.,', ldots: 'etc.,', dots: 'etc.,', perp: 'orthogonal à', circ: 'rond', subset: 'est inclus dans', rightarrow: 'donne', sim: 'environ', ll: 'très inférieur à', gg: 'très supérieur à', parallel: 'parallèle à', colon: ':' };
+  const SIGNE = { '=': 'égale', '+': 'plus', '-': 'moins', '−': 'moins', '<': 'inférieur strictement à', '>': 'supérieur strictement à', '/': 'sur', '!': 'factorielle', '°': 'degrés', '%': 'pour cent', '*': 'fois', '×': 'fois' };
+  const UNITE = { kg: 'kilogrammes', g: 'grammes', m: 'mètres', cm: 'centimètres', mm: 'millimètres', km: 'kilomètres', s: 'secondes', ms: 'millisecondes', h: 'heures', min: 'minutes', J: 'joules', kJ: 'kilojoules', W: 'watts', kW: 'kilowatts', Wh: 'wattheures', kWh: 'kilowattheures', Ah: 'ampères-heures', V: 'volts', A: 'ampères', N: 'newtons', Pa: 'pascals', Hz: 'hertz', kHz: 'kilohertz', dB: 'décibels', K: 'kelvins', L: 'litres', C: 'coulombs', T: 'teslas', rad: 'radians', 'm/s': 'mètres par seconde', 'km/h': 'kilomètres par heure', 'rad/s': 'radians par seconde', 'tr/min': 'tours par minute', eV: 'électronvolts', nm: 'nanomètres', '%': 'pour cent' };
+  const SAUTE = new Set(['displaystyle', 'textstyle', 'left', 'right', 'Big', 'big', 'bigl', 'bigr', 'Bigl', 'Bigr', 'mathcal', 'mathbb', 'mathbf', 'boldsymbol', 'mathstrut', 'limits', 'nolimits', 'hspace']);
+  const F = new Set('fghuvwyzFGHPEVMTXYpsx'.split('')); // lettres suivies d’une parenthèse : « f de x »
+  // Découpe : chaque élément est { c: commande ou caractère, a: arguments, i: indice, e: exposant }
+  function lit(s) {
+    let p = 0;
+    const blanc = () => { while (p < s.length && (/\s/.test(s[p]) || (s[p] === '\\' && /[,;:! ]/.test(s[p + 1] || '') && ++p))) p++; };
+    const un = () => { blanc(); if (s[p] === '{') { p++; const l = suite('}'); p++; return l; } if (/\d/.test(s[p] || '')) return [{ c: 'nb', t: s[p++] }]; const x = atome(); return x ? [x] : []; };
+    const brut = () => { blanc(); if (s[p] !== '{') return s[p++]; let n = 1, d = ++p; while (p < s.length && n) { if (s[p] === '{') n++; if (s[p] === '}') n--; p++; } return s.slice(d, p - 1); };
+    function atome() {
+      blanc(); if (p >= s.length) return null; const c = s[p];
+      if (c === '{') { p++; const l = suite('}'); p++; return { c: 'groupe', a: [l] }; }
+      if (c === '\\') {
+        const m = /^\\([a-zA-Z]+|.)/.exec(s.slice(p)); p += m[0].length; const k = m[1];
+        if (SAUTE.has(k)) return atome();
+        if (['dfrac', 'frac', 'tfrac', 'dbinom', 'binom'].includes(k)) return { c: k.includes('binom') ? 'binom' : 'frac', a: [un(), un()] };
+        if (k === 'sqrt') { let n = null; blanc(); if (s[p] === '[') { const f = s.indexOf(']', p); n = lit(s.slice(p + 1, f)); p = f + 1; } return { c: 'sqrt', a: [un()], n }; }
+        if (['vec', 'overrightarrow', 'overline', 'bar', 'widehat', 'hat', 'dot', 'ddot', 'underline'].includes(k)) return { c: k, a: [un()] };
+        if (['text', 'mathrm', 'textbf', 'operatorname', 'textit', 'mathit'].includes(k)) return { c: 'text', t: brut() };
+        if (k === 'begin') { const e = brut(), f = s.indexOf('\\end{' + e + '}', p), d = s.slice(p, f); p = f + e.length + 6; return { c: 'tableau', k: e, l: d.split(/\\\\(?:\[[^\]]*\])?/).map(x => x.split('&').map(y => lit(y))) }; }
+        return { c: k === '{' || k === '}' ? '' : k === '|' ? '‖' : k === '\\' ? ',' : k, cmd: 1 };
+      }
+      const n = /^\d[\d\s]*(?:(?:\{,\}|,)\d+)?/.exec(s.slice(p)); if (n) { p += n[0].length; return { c: 'nb', t: n[0].replace(/\s/g, '').replace('{,}', ',') }; }
+      p++; return { c };
+    }
+    function suite(fin) {
+      const l = []; for (;;) { blanc(); if (p >= s.length || s[p] === fin) return l;
+        if (s[p] === '_' || s[p] === '^') { const k = s[p++] === '_' ? 'i' : 'e', v = un(); if (!l.length) l.push({ c: '' }); l[l.length - 1][k] = v; continue; }
+        if (s[p] === '\'') { p++; if (l.length) l[l.length - 1].prime = (l[l.length - 1].prime || 0) + 1; continue; }
+        const x = atome(); if (x) l.push(x); }
+    }
+    return suite();
+  }
+  const simple = l => l.length === 1 || (l.length === 2 && l[0].c === '-') || (l.length === 2 && l.every(x => x.c.length === 1 || x.c === 'nb' || GREC[x.c]));
+  let cplx = false;
+  function dit(l) {
+    const r = []; let ouvre = 0;
+    for (let i = 0; i < l.length; i++) {
+      const x = l[i], av = l[i - 1], ap = l[i + 1]; let m = '';
+      // Intervalle ou crochet
+      if (x.c === '[' || x.c === ']') {
+        let j = i + 1, n = 0; while (j < l.length && !((l[j].c === ']' || l[j].c === '[') && !n)) j++;
+        const d = l.slice(i + 1, j), k = d.findIndex(y => y.c === ';'), f = l[j] || { c: ']' };
+        if (k > 0) { const a = d.slice(0, k), b = d.slice(k + 1), inf = z => z.some(y => y.c === 'infty'), ia = x.c === '[', ib = f.c === ']';
+          m = inf(a) && inf(b) ? 'de moins l’infini à plus l’infini' : inf(a) ? 'de moins l’infini à ' + dit(b) + (ib ? ' inclus' : ' exclu') : inf(b) ? 'de ' + dit(a) + (ia ? ' inclus' : ' exclu') + ' à plus l’infini' : 'de ' + dit(a) + ' à ' + dit(b) + (ia && ib ? ', bornes incluses' : !ia && !ib ? ', bornes exclues' : ia ? ', ' + dit(a) + ' inclus, ' + dit(b) + ' exclu' : ', ' + dit(a) + ' exclu, ' + dit(b) + ' inclus'); }
+        else if (f.i && f.e) m = 'crochet de ' + dit(d) + ', entre ' + dit(f.i) + ' et ' + dit(f.e) + ',';
+        else m = /^(nb|n|m|p|q|2)$/.test((d[0] || {}).c || '') || d.some(y => y.c === 'pi') ? 'modulo ' + dit(d) : dit(d);
+        i = j; r.push(m); if (f.e && !f.i) r.push(puis(f.e)); continue;
+      }
+      if (x.c === '|' || x.c === '‖') { let j = i + 1; while (j < l.length && l[j].c !== x.c) j++; r.push((x.c === '‖' ? 'norme de ' : cplx ? 'module de ' : 'valeur absolue de ') + dit(l.slice(i + 1, j)) + ','); if (l[j] && l[j].e) r.push(puis(l[j].e)); i = j; continue; }
+      if (x.c === '(') {
+        let j = i + 1, n = 1; while (j < l.length) { if (l[j].c === '(') n++; if (l[j].c === ')' && !--n) break; j++; }
+        const d = l.slice(i + 1, j), f = l[j] || {}, dd = dit(d), pv = d.some(y => y.c === ';'), fct = av && (F.has(av.c) || FONC[av.c] || (av.c === 'text' && FONC[av.t]) || GREC[av.c] && ['sigma', 'varphi', 'theta', 'omega', 'Phi'].includes(av.c)) && !/^(moins|plus)/.test(dd) && !(av.c === 'h' && d.length > 1) || av && av.prime;
+        const noms = d.every(y => /^[A-Za-z]$/.test(y.c));
+        if (pv && av && /^[A-Z]$/.test(av.c) && !FONC[av.c] && !/^[BPVE]$/.test(av.c)) m = 'de coordonnées ' + dd;
+        else if (av && av.c === 'text' && FONC[av.t]) m = 'de ' + dd; else if (fct) m = (FONC[av.c] ? '' : 'de ') + dd + (d.length > 1 ? ',' : '');
+        else if (pv || noms || (!av && j >= l.length - 1)) m = dd; else m = (r.length ? 'facteur de ' : '') + dd + ',';
+        if (m.startsWith('facteur de ') && av && (OPE[av.c] || SIGNE[av.c] || av.c === ',')) m = m.slice(11);
+        r.push(m); if (f.prime) r.push('prime'); if (f.i) r.push('indice ' + dit(f.i)); if (f.e) r.push('le tout ' + puis(f.e)); i = j; continue;
+      }
+      if (x.c === ')') continue;
+      if (x.c === 'frac') m = x.a[0].length && simple(x.a[0]) && simple(x.a[1]) ? dit(x.a[0]) + ' sur ' + dit(x.a[1]) : dit(x.a[0]) + (simple(x.a[0]) ? ' sur ' : ', le tout sur ') + dit(x.a[1]) + ',';
+      else if (x.c === 'binom') m = dit(x.a[1]) + ' parmi ' + dit(x.a[0]);
+      else if (x.c === 'sqrt') m = 'racine ' + (x.n ? 'd’ordre ' + dit(x.n) + ' ' : '') + 'de ' + dit(x.a[0]) + (x.a[0].length > 1 ? ',' : '');
+      else if (x.c === 'vec' || x.c === 'overrightarrow') m = 'vecteur ' + dit(x.a[0]);
+      else if (x.c === 'overline' || x.c === 'bar') m = dit(x.a[0]) + ' barre';
+      else if (x.c === 'widehat' || x.c === 'hat') m = 'angle ' + dit(x.a[0]);
+      else if (x.c === 'dot') m = dit(x.a[0]) + ' point'; else if (x.c === 'ddot') m = dit(x.a[0]) + ' deux points'; else if (x.c === 'underline') m = dit(x.a[0]);
+      else if (x.c === 'groupe') m = dit(x.a[0]);
+      else if (x.c === 'tableau') m = x.k === 'cases' || x.k === 'aligned' ? x.l.map(z => z.map(dit).join(' ')).join(' ; ') : x.l.every(z => z.length === 1) ? 'de coordonnées ' + x.l.map(z => dit(z[0])).join(', ') : 'matrice ' + x.l.map((z, k) => 'ligne ' + (k + 1) + ' : ' + z.map(dit).join(', ')).join(' ; ') + ',';
+      else if (x.c === 'nb') m = x.t;
+      else if (x.c === 'text') {
+        const t = x.t.trim();
+        if (t === 'e' && x.e) { r.push('exponentielle de ' + dit(x.e) + (x.e.length > 1 ? ',' : '')); continue; }
+        const pre = av && (av.c === 'nb' || av.c === 'text' && UNITE[av.t.trim()]); m = FONC[t] || (pre && UNITE[t]) || (t === 'd' ? 'd' : t.replace(/²/g, ' carré').replace(/\//g, ' sur '));
+      }
+      else if (x.c === 'e' && x.e) { r.push('exponentielle de ' + dit(x.e) + (x.e.length > 1 ? ',' : '')); continue; }
+      else if (x.c === 'lim') { r.push('la limite' + (x.i ? ', quand ' + dit(x.i) : '') + ', de'); continue; }
+      else if (x.c === 'int') { r.push('l’intégrale' + (x.i ? ' de ' + dit(x.i) + ' à ' + dit(x.e || []) : '') + ' de'); continue; }
+      else if (x.c === 'sum') { r.push('la somme' + (x.i ? ', pour ' + dit(x.i) + (x.e ? ' jusqu’à ' + dit(x.e) : '') + ',' : '') + (ap && ap.c === 'vec' ? ' des' : ' de')); continue; }
+      else if (FONC[x.c]) m = FONC[x.c] + (x.prime ? ' prime' : '') + (x.i ? ' de base ' + dit(x.i) : '') + (x.e ? ' ' + puis(x.e) : '') + (ap && !x.prime && !SIGNE[ap.c] && !OPE[ap.c] && ap.c !== ',' ? ' de' : '');
+      else if (x.c === 'infty') m = av && (av.c === '+' || av.c === '-') ? 'l’infini' : 'l’infini';
+      else if (GREC[x.c] != null) m = GREC[x.c];
+      else if (x.c === 'cdot') m = av && (av.c === 'vec' || av.c === 'overrightarrow') ? 'scalaire' : 'fois';
+      else if (OPE[x.c]) m = OPE[x.c]; else if (SIGNE[x.c]) m = SIGNE[x.c];
+      else if (x.c === ';' || x.c === ',') m = ','; else if (x.c === '.' || x.c === ':') m = x.c; else if (x.c === 'quad' || x.c === 'qquad') m = ',';
+      else if (x.cmd && x.c) m = '⟦' + x.c + '⟧'; // commande inconnue, repérée par les contrôles
+      else m = x.c;
+      if (FONC[x.c]) { r.push(m); continue; }
+      if (x.prime) m += x.prime > 1 ? ' seconde' : ' prime';
+      if (x.i) { const d = dit(x.i); m += simple(x.i) || x.i.every(y => /^\w$/.test(y.c) || y.c === 'text') ? ' ' + d : ' indice ' + d + ','; }
+      if (x.e) m += ' ' + puis(x.e);
+      r.push(m);
+    }
+    return r.filter(Boolean).join(' ').replace(/(\S+) ⇒/g, 'qui à $1 associe').replace(/ +,/g, ',').replace(/,(\s*,)+/g, ',').replace(/\s+/g, ' ').trim();
+  }
+  const puis = e => { const d = dit(e); return d === '2' ? 'au carré' : d === '3' ? 'au cube' : d === 'rond' ? 'degrés' : d === 'plus' ? 'par valeurs supérieures' : d === 'moins' ? 'par valeurs inférieures' : 'puissance ' + d + (e.length > 1 ? ',' : ''); };
+  const lettres = { '₊': ' plus ', '₁': ' 1', '₂': ' 2', '₀': ' 0', 'ₙ': ' n', '²': ' au carré', '³': ' au cube', '∞': 'l’infini', '⩽': ' inférieur ou égal à ', '⩾': ' supérieur ou égal à ', '→': ', puis ', '≡': ' congru à ', '−': 'moins ', '·': ' ', '′': ' prime', '…': '…', '°': ' degrés', '×': ' fois ', '≈': ' environ ', 'ℂ': 'C', 'ℝ': 'R', 'ⁿ': ' puissance n', 'ℓ': 'l' };
+  return (s, complexe) => {
+    cplx = !!complexe;
+    return String(s).replace(/```[\s\S]*?```/g, ' Le programme est affiché dans la leçon. ').replace(/`([^`]*)`/g, (_, c) => c.replace(/_/g, ' ').replace(/\/\//g, ' division entière ').replace(/==/g, ' égale ').replace(/\*\*/g, ' puissance ').replace(/[()[\]{}:"]/g, ' ').replace(/%/g, ' modulo '))
+      .replace(/\$([^$]*)\$/g, (_, f) => ' ' + dit(lit(f)) + ' ').replace(/\*\*/g, '').replace(/•\s*/g, '').replace(/ = /g, ' égale ').replace(/ \+ /g, ' plus ').replace(/ [×*] /g, ' fois ').replace(/ < /g, ' inférieur à ').replace(/ > /g, ' supérieur à ').replace(/=/g, ' égale ').replace(/\s\/\s/g, ', ')
+      .replace(/[₊₁₂₀ₙ²³∞⩽⩾→≡−·′°×≈ℂℝⁿℓ]/g, c => lettres[c]).replace(/%/g, ' pour cent').replace(/[«»"]/g, '').replace(/ (sur|dans)\s+de (?=\S+( \S+)? (inclus |exclu )?à )/g, ' $1 l’intervalle de ').replace(/\n+/g, '\n').replace(/[ \t\u00a0]+/g, ' ').replace(/ ([,.])/g, '$1').replace(/ -(?=\p{L})/gu, ' ').replace(/ :,/g, ' :').replace(/,\s*([.;:!?])/g, '$1').replace(/,(\s*,)+/g, ',').trim();
+  };
+})();
+
+// Réviser autrement : quiz, fiches à répétition espacée, résumés, podcasts, infographies, et objectif du jour
+// Tout vient des leçons de l’appli : rien n’est ajouté au cours.
+
+// ---------- Fiches ----------
+const DELF = [1, 3, 7, 16, 35, 80], NEUVES = 10, TYF = { d: 'Définition', f: 'Formule ou propriété', a: 'Auteur' };
+const cleF = s => { let h = 5381; for (const c of s) h = (h * 33 ^ c.codePointAt(0)) >>> 0; return h.toString(36); };
+const net = s => s.replace(/[.\s]+$/, '');
+const majus = s => s[0].toUpperCase() + s.slice(1);
+let FCH = null, FID = null; // fiches par chapitre, et par identifiant
+function fiches(c) {
+  if (!FCH) {
+    FCH = {}; FID = {};
+    CHAPITRES.filter(x => CH[x.id]).forEach(({ id }) => {
+      const K = CH[id], l = FCH[id] = [], vus = new Set();
+      const pose = (t, q, r, n) => { if (vus.has(q)) return; vus.add(q); const f = { id: id + '.' + cleF(q), c: id, t, q, r, n }; l.push(f); FID[f.id] = f; };
+      K.LECONS.forEach((L, i) => L.b.forEach(b => {
+        const [k, x, y] = b, n = i + 1;
+        if (k === 'def') pose('d', 'Donne la définition : **' + x + '**.', y, n);
+        if (k === 'th') pose('f', K.mat === 's' || K.mat === 'h' ? 'Que dit la règle : **' + net(x) + '** ?' : 'Énonce : **' + net(x) + '**, avec les conditions.', y, n);
+        if (k === 'tab' && !(K.mat === 'p' && (n === K.LECONS.length && id !== 'p18' || /en une ligne/.test(x)))) y.forEach(r => pose(K.mat === 'p' ? 'd' : 'f', '**' + x + '**\n' + majus(r[0]), r[1], n));
+        if (k === 'aut') { const [, , nom, src, idee, , cit, exe] = b; pose('a', 'Quelle est la thèse de **' + nom + '** dans ce chapitre ?', '**' + idee + '**\n**Exemple.** ' + exe, n); if (cit) pose('a', 'Qui a écrit : « ' + cit + ' » ?', '**' + nom + '**\n' + SRC[src][0], n); }
+      }));
+    });
+  }
+  return c ? FCH[c] : FID;
+}
+const ouvertes = () => PRETS.filter(K => S.vus[K.id] || commence(K)); // chapitres dont les fiches peuvent sortir
+const duesF = () => ouvertes().flatMap(K => fiches(K.id)).filter(f => S.fi[f.id] && S.fi[f.id][1] <= jour());
+const neuvesF = () => { const n = Object.values(S.fi).filter(x => x[3] === jour()).length, l = ouvertes().map(K => fiches(K.id).filter(f => !S.fi[f.id])).filter(l => l.length), r = []; const d = chapSuivant().id; l.sort((a, b) => (b[0].c === d) - (a[0].c === d)); for (let i = 0; r.length < NEUVES - n && l.some(x => x[i]); i++) l.forEach(x => { if (x[i] && r.length < NEUVES - n) r.push(x[i]); }); return r; };
+const suesF = K => fiches(K.id).filter(f => S.fi[f.id] && S.fi[f.id][0] >= 3).length;
+
+// ---------- Objectif du jour ----------
+const BUTS = [10, 20, 30, 45, 60];
+const minJour = d => (S.jrs[d] || [0, 0])[0], reussi = d => !!(S.jrs[d] && S.jrs[d][1]);
+// Compte des minutes de travail estimées ; une même leçon ou copie ne compte qu’une fois par jour
+function effort(cle, min) {
+  const d = jour(); if (S.fjr.d !== d) S.fjr = { d, k: [] }; if (cle) { if (S.fjr.k.includes(cle)) return; S.fjr.k.push(cle); }
+  const x = S.jrs[d] = S.jrs[d] || [0, 0]; x[0] = Math.min(1440, Math.round((x[0] + min) * 10) / 10);
+  if (!x[1] && x[0] >= S.but) { x[1] = 1; if (cle) setTimeout(() => sonne('fin'), 500); }
+}
+const repos = d => S.plan.ok && S.plan.jours.length > 0 && !S.plan.jours.includes(dat(d).getDay()); // jour sans séance prévue
+function serieJ(fin = jour()) { let n = 0, d = reussi(fin) ? fin : plus(fin, -1); for (let i = 0; i < 400; i++, d = plus(d, -1)) { if (reussi(d)) n++; else if (!repos(d)) break; } return n; }
+const recordJ = () => Object.keys(S.jrs).filter(reussi).reduce((m, d) => Math.max(m, serieJ(d)), 0);
+const jauge = () => { const m = minJour(jour()), p = Math.min(100, Math.round(100 * m / S.but)); return `<div class="jauge" role="img" aria-label="${nb(m, 0)} minutes sur ${S.but}"><i style="width:${p}%"></i></div>`; };
+const phraseJ = () => { const m = minJour(jour()), n = serieJ(); return reussi(jour()) ? 'Objectif atteint, bravo.' + (n > 1 ? ' ' + n + ' jours réussis de suite.' : '') : m ? 'Encore ' + pl(Math.max(1, Math.ceil(S.but - m)), 'minute') + '.' + (n ? ' Série en cours : ' + pl(n, 'jour') + '.' : '') : n ? 'Série en cours : ' + pl(n, 'jour réussi', 'jours réussis') + '.' : 'Une leçon et quelques fiches suffisent pour commencer.'; };
+const carteBut = () => `<section class="carte"><div class="sr"><h2>Objectif du jour</h2><a href="#objectif">Régler</a></div>${jauge()}<p><b>${nb(minJour(jour()), 0)} min sur ${S.but}.</b> ${phraseJ()}</p></section>`;
+
+// ---------- Quiz ----------
+function tireQuiz(m, tous) {
+  const l = PRETS.filter(K => (m === '*' || K.mat === m) && (tous || S.vus[K.id] || commence(K))), r = [];
+  const par = m === '*' ? melange([...new Set(l.map(K => K.mat))]).map(x => melange(l.filter(K => K.mat === x))) : melange(l).map(K => [K]);
+  for (let t = 0; t < 40 && r.length < 10; t++) for (const g of par) { if (r.length >= 10) break; const K = g[t % g.length]; if (!K) continue; const P = etat(K).posees, q = melange(K.QUESTIONS.filter(q => !r.some(x => x.K === K && x.q === q))).sort((a, b) => (P[a.id] || 0) - (P[b.id] || 0))[0]; if (q) r.push({ K, q, or: melange(q.o.map((_, i) => i)), r: null }); }
+  return melange(r);
+}
+
+// ---------- Écoute ----------
+const LEC = { k: '', l: [], i: 0, on: false, j: 0 };
+const voixOk = () => typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined';
+const voixFr = () => { const l = speechSynthesis.getVoices().filter(v => /^fr/i.test(v.lang)); return l.find(v => v.name === G.voix) || l.find(v => /fr[-_]FR/i.test(v.lang) && /natural|google|premium|enhanced|amélie|thomas|audrey/i.test(v.name)) || l.find(v => /fr[-_]FR/i.test(v.lang)) || l[0]; };
+// Une étape : [leçon, bloc à afficher, texte à lire]
+function script(K) {
+  const x = /^x[1-5]$/.test(K.id), D = s => parle(s, x), l = [[0, ['p', '**' + K.nom + '.** ' + majus(pl(K.LECONS.length, 'leçon')) + ', à écouter puis à revoir avec les fiches.'], K.nom + '. ' + pl(K.LECONS.length, 'leçon') + '. Écoute, puis revois avec les fiches.']];
+  K.LECONS.forEach((L, i) => {
+    l.push([i + 1, null, 'Leçon ' + (i + 1) + '. ' + D(L.t) + '.']);
+    L.b.forEach(b => { const [k, a, c] = b; let t = '';
+      if (k === 'p') { if (/```/.test(a)) return; t = D(a); } else if (k === 'def') t = 'Définition. ' + D(a) + '. ' + D(c); else if (k === 'th') t = 'À retenir. ' + D(a) + '. ' + D(c); else if (k === 'piege') t = 'Attention. ' + D(a);
+      else if (k === 'meth') { if (/```/.test(c)) return; t = 'Méthode : ' + D(a) + '. ' + D(c); } else if (k === 'aut') t = b[2] + '. ' + D(b[4]) + ' ' + D(b[5]) + (b[6] ? ' Citation : ' + b[6] + '. ' : ' ') + 'Exemple. ' + D(b[7]) + (b[8] ? ' Attention. ' + D(b[8]) : '');
+      else if (k === 'tab') t = D(a) + '. ' + c.map(r => D(r[0]) + ' : ' + D(r[1])).join('. ') + '.'; else return;
+      l.push([i + 1, b, t]); });
+  });
+  l.push([K.LECONS.length, ['p', '**C’est terminé.** Teste-toi maintenant avec les fiches ou le QCM.'], 'C’est terminé. Teste-toi maintenant avec les fiches ou le Q C M.']);
+  return l;
+}
+const dureeL = l => Math.max(1, Math.round(l.reduce((n, x) => n + x[2].length, 0) / 14 / 60 / G.vit));
+// Phrases courtes : certains navigateurs coupent les longues lectures
+const phrases = t => t.split(/\n|(?<=[.!?;:])\s+/).flatMap(s => { const r = []; while (s.length > 180) { let k = s.lastIndexOf(',', 180); if (k < 40) k = s.lastIndexOf(' ', 180); if (k < 1) k = 180; r.push(s.slice(0, k + 1)); s = s.slice(k + 1); } r.push(s); return r; }).map(s => s.trim()).filter(s => /[\p{L}\d]/u.test(s));
+function tais() { LEC.on = false; LEC.j++; try { speechSynthesis.cancel(); } catch (e) { } }
+function lisSuite() {
+  const x = LEC.l[LEC.i]; if (!x) { tais(); LEC.i = 0; sonne('fin'); dessine(); return; }
+  const jet = ++LEC.j, l = phrases(x[2]), v = voixFr(); LEC.on = true; let p = 0; try { speechSynthesis.cancel(); } catch (e) { }
+  const suiv = () => {
+    if (jet !== LEC.j) return;
+    if (p >= l.length) { effort('pod-' + LEC.k + '-' + LEC.i, x[2].length / 14 / 60); sauver(); LEC.i++; if (LEC.l[LEC.i]) { lisSuite(); if (location.hash === '#' + CH[LEC.k].slug + '-podcast') dessine(); } else lisSuite(); return; }
+    const u = new SpeechSynthesisUtterance(l[p++]); u.lang = 'fr-FR'; if (v) u.voice = v; u.rate = G.vit; u.onend = suiv; u.onerror = e => { if (jet === LEC.j && e.error !== 'interrupted' && e.error !== 'canceled') { tais(); U.muet = 1; dessine(); } }; LEC.u = u; speechSynthesis.speak(u);
+  };
+  setTimeout(suiv, 60);
+}
+
+// ---------- Écrans ----------
+const ICOT = { quiz: 'M9 9a3 3 0 1 1 4 2.8c-.7.3-1 .8-1 1.7M12 17v.1M4 4h16v16H4z', fiches: 'M7 7h13v13H7zM4 16V4h12', resumes: 'M6 3h9l4 4v14H6zM9 11h7M9 15h7M9 7h3', blancs: 'M5 4h14v17H5zM9 2h6v4H9zM8 11l2 2 4-4M8 17h8', podcasts: 'M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v6H4zM17 14h3v6h-3z', infographies: 'M4 20h16M7 20v-6M12 20V6M17 20v-9' };
+const OUTILS = [['quiz', 'Quiz', '10 questions mêlées'], ['fiches', 'Fiches', 'À retourner, au bon moment'], ['resumes', 'Résumés', 'L’essentiel à relire'], ['blancs', 'Examens blancs', 'Maths, SI, philo'], ['podcasts', 'Podcasts', 'Les leçons à écouter'], ['infographies', 'Infographies', 'Un chapitre d’un coup d’œil']];
+const tuile = (r, n, d, i) => `<a class="tuile" href="#${r}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICOT[i]}"/></svg><b>${n}</b><small>${d}</small></a>`;
+const grille = () => { const d = duesF().length + neuvesF().length; return `<section class="carte"><h2>Réviser autrement</h2><div class="grille">${OUTILS.map(([r, n, t]) => tuile(r, n, r === 'fiches' && d ? pl(d, 'fiche') + ' aujourd’hui' : t, r)).join('')}</div></section>`; };
+const grilleCh = K => `<section class="carte"><h2>Réviser ce chapitre</h2><div class="grille">${tuile(K.slug + '-resume', 'Résumé', 'L’essentiel', 'resumes')}${tuile(K.slug + '-fiches', 'Fiches', suesF(K) + ' sues sur ' + fiches(K.id).length, 'fiches')}${tuile(K.slug + '-podcast', 'Podcast', 'À écouter', 'podcasts')}${tuile(K.slug + '-infographie', 'Infographie', 'D’un coup d’œil', 'infographies')}</div></section>`;
+const figure = K => { for (const L of K.LECONS) for (const b of L.b) if (b[0] === 'act') { let h = ''; try { h = ACT[b[1]](); } catch (e) { } const m = /<svg[\s\S]*?<\/svg>/.exec(h), t = /<h3>([\s\S]*?)<\/h3>/.exec(h); if (m) return m[0]; } return ''; };
+// Bloc le plus parlant d’une leçon : la propriété ou la définition la plus courte
+const cleL = L => { const t = b => b[0] === 'tab' ? b[2].flat().join('').length * .8 : b[2].length + (b[0] === 'th' && !/[=≤<]|leq|geq/.test(b[2]) ? 150 : 0), l = L.b.filter(b => ['th', 'def', 'tab'].includes(b[0])).sort((a, b) => (a[0] === 'th' ? 0 : a[0] === 'def' ? 60 : 120) + t(a) - (b[0] === 'th' ? 0 : b[0] === 'def' ? 60 : 120) - t(b)); return l[0] || L.b.find(b => b[0] === 'meth') || L.b.find(b => b[0] === 'piege'); };
+const choixCh = (route, titre, desc, sous) => {
+  const o = U.mat || chapSuivant().mat, l = PRETS.filter(K => K.mat === o), v = l.filter(K => S.vus[K.id]), a = l.filter(K => !S.vus[K.id]), li = K => lien(K.slug + '-' + route, K.nom, sous(K));
+  return tete(titre, desc, 'reviser') + `<main><div class="rang">${Object.entries(PROGRAMMES).map(([k, p]) => puce('mat', k, p.nom, k === o)).join('')}</div>${v.length ? `<section class="carte liste"><h2>Vus en classe</h2>${v.map(li).join('')}</section>` : ''}${a.length ? `<section class="carte liste"><h2>${v.length ? 'Pas encore vus' : 'Chapitres'}</h2>${a.map(li).join('')}</section>` : ''}</main>`;
+};
+const VO = {
+  quiz() {
+    const z = U.qu, m = U.mat || '*', tous = !!U.tous;
+    if (!z) { const n = PRETS.filter(K => (m === '*' || K.mat === m) && (tous || S.vus[K.id] || commence(K))).length;
+      return tete('Quiz', '10 questions mêlées, corrigées une par une', 'reviser') + `<main><div class="lecture"><section class="carte"><h2>Sur quoi ?</h2><div class="rang">${puce('mat', '*', 'Tout', m === '*')}${Object.entries(PROGRAMMES).map(([k, p]) => puce('mat', k, p.nom, k === m)).join('')}</div><div class="rang">${puce('qtous', '', 'Chapitres vus ou commencés', !tous)}${puce('qtous', '1', 'Tous les chapitres', tous)}</div><p>${n ? 'Le quiz pioche dans ' + pl(n, 'chapitre') + '.' : 'Aucun chapitre vu dans cette matière. Choisis « Tous les chapitres ».'}</p><div>${n ? bt('qzdeb', 'Commencer') : ''}</div></section><p class="petit gris">Mélanger les chapitres oblige à reconnaître la bonne méthode, comme au bac. Chaque erreur va dans ton carnet.</p></div></main>`; }
+    if (z.i >= z.l.length) { const bon = z.l.filter(x => x.r === 0).length, faux = z.l.filter(x => x.r !== 0), par = [...new Set(faux.map(x => x.K))];
+      return tete(bon >= 8 ? 'Quiz réussi, bravo' : bon >= 5 ? 'Tu progresses, continue' : 'Un premier repérage utile', 'Quiz', 'quiz') + `<main><div class="lecture"><section class="carte"><p class="note">${bon} / ${z.l.length}</p><p>${faux.length ? 'Reprends les points ci-dessous, puis relance un quiz demain.' : 'Aucune erreur. Attaque un exercice pour aller plus loin.'}</p><div class="rang">${bt('qzdeb', 'Nouveau quiz')}<a class="bt b2" href="#reviser">Terminer</a></div></section>${par.map(K => `<section class="carte"><h2>À approfondir : ${K.nom}</h2>${aRevoir(K, [...new Set(faux.filter(x => x.K === K).map(x => x.q.s))])}</section>`).join('')}</div></main>`; }
+    const x = z.l[z.i], ok = x.r === 0;
+    return tete('Question ' + (z.i + 1) + ' sur ' + z.l.length, x.K.nom, 'reviser') + `<main><div class="lecture"><section class="carte" style="font-size:17px">${blocTexte(x.q.q)}</section>${choix(x.q, x.or, x.r == null ? null : x.or.indexOf(x.r), 'qzrep')}${x.r != null ? correction(x.K, x.q, ok, 'Cette faute est rangée dans ton carnet.') + bt('qzsuiv', z.i + 1 < z.l.length ? 'Question suivante' : 'Voir mon résultat') : ''}</div></main>`;
+  },
+  fiches() {
+    if (U.fs) return VO.serieF('fiches');
+    const d = duesF().length, n = neuvesF().length, o = U.mat || chapSuivant().mat, sues = Object.values(S.fi).filter(x => x[0] >= 3).length;
+    return tete('Fiches', 'Formules, définitions et auteurs', 'reviser') + `<main><div class="deux"><div class="pile"><section class="carte"><h2>Aujourd’hui</h2><p>${d || n ? [d ? '<b>' + pl(d, 'fiche') + ' à revoir</b>' : '', n ? '<b>' + pl(n, 'nouvelle fiche', 'nouvelles fiches') + '</b>' : ''].filter(Boolean).join(' et ') + '.' : 'Tout est à jour. Les prochaines fiches reviendront au bon moment.'}</p><div>${d || n ? bt('fideb', 'Commencer') : ''}</div><p class="petit gris">${pl(Object.keys(S.fi).length, 'fiche commencée', 'fiches commencées')}, ${pl(sues, 'bien sue', 'bien sues')}.</p></section><section class="carte"><h2>Comment ça marche</h2><p>Lis la question, réponds à voix haute ou sur un brouillon, puis retourne la fiche. Une fiche sue revient après ${DELF.slice(0, -1).join(', ')} puis ${DELF[DELF.length - 1]} jours. Une fiche ratée revient dans la série, puis demain.</p><p class="petit gris">Ces délais sont un choix de l’appli. Tu reçois au plus ${NEUVES} nouvelles fiches par jour, tirées des chapitres vus ou commencés.</p></section></div>
+<div class="pile"><div class="rang">${Object.entries(PROGRAMMES).map(([k, p]) => puce('mat', k, p.nom, k === o)).join('')}</div><section class="carte liste"><h2>Par chapitre</h2>${PRETS.filter(K => K.mat === o).map(K => lien(K.slug + '-fiches', K.nom, suesF(K) + ' sues sur ' + fiches(K.id).length)).join('')}</section></div></div></main>`;
+  },
+  fichesCh(K) {
+    if (U.fs) return VO.serieF(K.slug + '-fiches');
+    const l = fiches(K.id), e = f => S.fi[f.id] ? S.fi[f.id][0] >= 3 ? '<b class="vert">sue</b>' : 'en cours' : 'nouvelle';
+    return tete('Fiches ' + K.sur, pl(l.length, 'fiche') + ', ' + suesF(K) + ' bien sues', K.slug) + `<main><div class="lecture"><section class="carte"><p>Révise tout le chapitre d’un coup, par exemple avant un contrôle. Les moins sues sortent en premier.</p><div class="rang">${bt('fich', 'Réviser ' + Math.min(15, l.length) + ' fiches', K.id)}</div></section>${Object.entries(TYF).map(([t, n]) => { const m = l.filter(f => f.t === t); return m.length ? `<details data-d="t${t}"${U['ht' + t] ? ' open' : ''}><summary>${t === 'a' ? 'Auteurs' : t === 'd' ? 'Définitions' : 'Formules et propriétés'} (${m.length})</summary><div>${m.map(f => `<div class="def">${blocTexte(f.q)}<p class="petit gris">${e(f)}</p>${blocTexte(f.r)}</div>`).join('')}</div></details>` : ''; }).join('')}</div></main>`;
+  },
+  serieF(ret) {
+    const z = U.fs, f = fiches()[z.l[z.i]];
+    if (!f) return tete('Série terminée, bravo', 'Fiches', ret) + `<main><div class="lecture"><section class="carte"><p class="note">${z.ok} / ${z.n}</p><p>${z.ok === z.n ? 'Tout était su du premier coup.' : pl(z.n - z.ok, 'fiche revient', 'fiches reviennent') + ' bientôt. C’est normal : c’est comme ça que la mémoire se construit.'}</p><div class="rang"><a class="bt" href="#accueil">Terminer</a>${bt('fifin', 'Retour aux fiches', '', 'b2')}</div></section>${z.rat.length ? `<section class="carte liste"><h2>À relire</h2>${[...new Set(z.rat.map(i => { const g = fiches()[i]; return g.c + '-' + g.n; }))].map(x => { const [c, n] = x.split('-'), K = CH[c]; return lien(K.slug + '-cours-' + n, K.LECONS[n - 1].t, K.nom); }).join('')}</section>` : ''}</div></main>`;
+    const K = CH[f.c];
+    return tete('Fiche ' + (z.i + 1) + ' sur ' + z.l.length, K.nom, ret) + `<main><div class="lecture"><section class="carte fiche"><p class="petit gris">${TYF[f.t]}, leçon « ${K.LECONS[f.n - 1].t} »</p><div class="recto">${blocTexte(f.q)}</div>${z.v ? `<div class="verso" aria-live="polite">${blocTexte(f.r)}</div>` : ''}</section>${z.v ? `<p>Ta réponse était-elle la bonne ?</p><div class="trois">${bt('finot', 'Non', '0', 'b2')}${bt('finot', 'Avec effort', '1', 'b2')}${bt('finot', 'Oui', '2')}</div>` : bt('fivoir', 'Retourner la fiche')}</div></main>`;
+  },
+  resumes() { return choixCh('resume', 'Résumés', 'L’essentiel de chaque chapitre, à relire ou à imprimer', K => pl(K.LECONS.length, 'leçon') + ' en une page'); },
+  resume(K) {
+    return tete('Résumé', K.nom, K.slug) + `<main><div class="lecture resume">${K.LECONS.map((L, i) => { const l = L.b.filter(b => ['def', 'th', 'tab', 'meth', 'piege', 'aut'].includes(b[0])); return l.length ? `<section class="carte"><h2>${i + 1}. ${L.t}</h2>${l.map(b => b[0] === 'aut' ? `<p><b>${b[2]}.</b> ${T(b[4])}${b[6] ? ` <span class="gris">« ${T(b[6])} »</span>` : ''}</p>` : b[0] === 'def' ? `<p><b>${b[1]} :</b> ${T(b[2])}</p>` : bloc(b)).join('')}</section>` : ''; }).join('')}<div class="rang"><a class="bt" href="#${K.slug}-fiches">Me tester avec les fiches</a>${bt('impr', 'Imprimer', '', 'b2')}</div>${sources(K.src, K.note)}</div></main>`;
+  },
+  podcasts() { return choixCh('podcast', 'Podcasts', 'Les leçons lues à voix haute par ton appareil', K => 'Environ ' + dureeL(script(K)) + ' minutes'); },
+  podcast(K) {
+    if (LEC.k !== K.id) { tais(); LEC.k = K.id; LEC.l = script(K); LEC.i = 0; }
+    const x = LEC.l[LEC.i] || LEC.l[0], n = x[0], b = x[1];
+    if (!voixOk()) return tete('Podcast', K.nom, K.slug) + `<main><div class="lecture"><section class="carte"><p><b>Cet appareil ne sait pas lire à voix haute dans ce navigateur.</b> Essaie avec Chrome, Edge ou Safari, ou lis le résumé.</p><div><a class="bt" href="#${K.slug}-resume">Ouvrir le résumé</a></div></section></div></main>`;
+    return tete('Podcast', K.nom + ', environ ' + dureeL(LEC.l) + ' minutes', K.slug) + `<main><div class="lecture"><section class="carte"><div class="jauge" role="img" aria-label="Avancement : ${LEC.i + 1} sur ${LEC.l.length}"><i style="width:${Math.round(100 * (LEC.i + 1) / LEC.l.length)}%"></i></div><div class="lecteur">${bt('podm', '<span aria-hidden="true">‹</span>', '-1', 'b2')}${bt('podj', LEC.on ? 'Pause' : LEC.i ? 'Reprendre' : 'Écouter')}${bt('podm', '<span aria-hidden="true">›</span>', '1', 'b2')}</div><div class="rang" style="justify-content:center">${[.8, 1, 1.2, 1.5].map(v => puce('podv', v, '×' + nb(v, 1), G.vit === v, 'Vitesse ' + nb(v, 1))).join('')}</div>${U.muet ? '<p class="orange" role="alert"><b>La lecture s’est arrêtée.</b> Vérifie qu’une voix française est installée sur ton appareil, puis réessaie.</p>' : ''}</section>${n ? `<h2>Leçon ${n}. ${K.LECONS[n - 1].t}</h2>` : ''}${b ? bloc(b) : ''}<section class="carte liste"><h2>Aller à une leçon</h2>${K.LECONS.map((L, i) => `<button type="button" class="lien" data-a="podl" data-v="${i + 1}"${n === i + 1 ? ' aria-current="true"' : ''}><span><b>${i + 1}. ${L.t}</b></span></button>`).join('')}</section><p class="petit gris">La voix est celle de ton appareil : elle peut mal prononcer un mot ou une formule. Garde l’écran allumé, car certains téléphones coupent la lecture en veille. Les exemples corrigés restent dans les leçons.</p></div></main>`;
+  },
+  infographies() { return choixCh('infographie', 'Infographies', 'Un chapitre d’un coup d’œil', K => K.mat === 'p' ? 'Notion, auteurs et problèmes' : 'Une idée clé par leçon'); },
+  infographie(K) {
+    const aut = K.LECONS.flatMap(L => L.b.filter(b => b[0] === 'aut')), def = K.LECONS.flatMap(L => L.b).find(b => b[0] === 'def'), pie = K.LECONS.flatMap(L => L.b.filter(b => b[0] === 'piege')).sort((a, b) => a[1].length - b[1].length).slice(0, 2), fig = figure(K); let h;
+    if (aut.length) {
+      const pb = K.LECONS[K.LECONS.length - 1].b.find(b => b[0] === 'tab');
+      h = `<div class="noeud"><h3>${def[1]}</h3><p>${T(def[2])}</p></div><div class="trio">${aut.map((b, i) => `<div class="a${i}"><small>${b[1]}</small><h3>${b[2]}</h3><p>${T(b[4])}</p></div>`).join('')}</div>${pb ? `<div class="pbs"><h3>${pb[1]}</h3>${pb[2].map(r => `<div><b>${T(r[0])}</b><span>${T(r[1])}</span></div>`).join('')}</div>` : ''}`;
+    } else h = `${fig ? `<div class="fig">${fig}</div>` : ''}<ol class="fil">${K.LECONS.map(L => { const b = cleL(L); return `<li><h3>${L.t}</h3>${b ? `<div class="cle ${b[0]}">${b[0] !== 'piege' ? `<b>${b[0] === 'meth' ? 'Méthode : ' : ''}${b[1]}</b>` : ''}${b[0] === 'tab' ? `<div class="mini">${b[2].slice(0, 4).map(r => `<span>${T(r[0])}</span><span>${T(r[1])}</span>`).join('')}</div>` : blocTexte(b[0] === 'piege' ? b[1] : b[2])}</div>` : ''}</li>`; }).join('')}</ol>`;
+    return tete('Infographie', K.nom, K.slug) + `<main><article class="info i${K.mat}"><header><small>${PROGRAMMES[K.mat].nom}, terminale</small><h2>${K.nom}</h2></header>${h}${pie.length ? `<div class="stop"><h3>Les pièges</h3>${pie.map(b => `<p>${T(b[1])}</p>`).join('')}</div>` : ''}</article><div class="rang" style="justify-content:center"><a class="bt" href="#${K.slug}-resume">Voir le résumé</a>${bt('impr', 'Imprimer', '', 'b2')}</div></main>`;
+  },
+  objectif() {
+    const n = serieJ(), r = Math.max(n, recordJ()), j = jour(), lundi = plus(j, -((dat(j).getDay() + 6) % 7)), J = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+    return tete('Objectif du jour', 'Un peu chaque jour vaut mieux qu’une longue soirée.', 'accueil') + `<main><div class="deux"><div class="pile"><section class="carte"><h2>Aujourd’hui</h2>${jauge()}<p><b>${nb(minJour(j), 0)} min sur ${S.but}.</b> ${phraseJ()}</p></section><section class="carte"><h2>Mon objectif</h2><div class="rang">${BUTS.map(b => puce('but', b, b + ' min', S.but === b)).join('')}</div><p class="petit gris">Les minutes sont estimées d’après ce que tu termines : leçon lue, QCM, quiz, fiches, exercice corrigé, podcast. Le temps passé devant l’écran ne compte pas.</p></section></div><section class="carte"><div class="deuxn"><div><p class="note">${n}</p><p>${n > 1 ? 'jours réussis de suite' : 'jour réussi de suite'}</p></div><div><p class="note">${r}</p><p>meilleure série</p></div></div><div class="cal" role="img" aria-label="${pl([...Array(35)].filter((_, i) => reussi(plus(lundi, i - 28))).length, 'jour réussi', 'jours réussis')} sur les cinq dernières semaines">${J.map(x => `<small>${x}</small>`).join('')}${[...Array(35)].map((_, i) => { const d = plus(lundi, i - 28); return `<i class="${reussi(d) ? 'ok' : minJour(d) ? 'vu' : ''}${d === j ? ' auj' : ''}${d > j ? ' fut' : ''}">${+d.slice(8)}</i>`; }).join('')}</div><div class="leg"><span><i class="ok"></i>objectif atteint</span><span><i class="vu"></i>commencé</span></div><p class="petit gris">${S.plan.ok ? 'Les jours sans séance dans ton <a href="#planning">planning</a> ne cassent pas la série.' : 'Choisis tes jours de travail dans le <a href="#planning">planning</a> : les autres jours ne casseront pas la série.'}</p></section></div></main>`;
+  }
+};
+
+// ---------- Actions ----------
+const AO = {
+  qtous(v) { U.tous = v ? 1 : 0; },
+  qzdeb() { U.qu = { i: 0, l: tireQuiz(U.mat || '*', !!U.tous) }; if (!U.qu.l.length) U.qu = null; scrollTo(0, 0); },
+  qzrep(v) { const x = U.qu.l[U.qu.i]; if (x.r != null) return; x.r = x.or[v]; const ok = x.r === 0; compte(x.K, x.q, ok); sonne(ok ? 'juste' : 'faux'); if (!ok) ajouteFaute(x.K.mat, x.q.t, x.q.s, '', x.K.id).u.push(x.q.id); sauver(); },
+  qzsuiv() { U.qu.i++; if (U.qu.i >= U.qu.l.length) { sonne('fin'); effort('', 8); sauver(); } scrollTo(0, 0); },
+  fideb() { const l = [...melange(duesF()).slice(0, 30), ...neuvesF()].map(f => f.id); if (l.length) U.fs = { i: 0, l, n: l.length, ok: 0, rat: [], v: 0 }; scrollTo(0, 0); },
+  fich(c) { const n = f => S.fi[f.id] ? S.fi[f.id][0] : -1, l = melange(fiches(c)).sort((a, b) => n(a) - n(b)).slice(0, 15).map(f => f.id); U.fs = { i: 0, l, n: l.length, ok: 0, rat: [], v: 0 }; scrollTo(0, 0); },
+  fivoir() { U.fs.v = 1; },
+  finot(v) {
+    const z = U.fs, id = z.l[z.i], j = jour(), a = S.fi[id], x = S.fi[id] = a || [0, j, 0, j], deja = z.rat.includes(id); x[2]++; z.v = 0; z.i++;
+    if (v === '0') { x[0] = 0; x[1] = plus(j, 1); if (!deja) z.rat.push(id); if (z.l.length < z.n * 3) z.l.push(id); sonne('faux'); }
+    else { sonne('juste'); if (!deja) { z.ok++; if (v === '2') { x[1] = plus(j, DELF[Math.min(x[0], DELF.length - 1)]); x[0] = Math.min(DELF.length, x[0] + 1); } else x[1] = plus(j, DELF[Math.max(0, x[0] - 1)]); } }
+    effort('', .4); if (z.i >= z.l.length) sonne('fin'); sauver(); scrollTo(0, 0);
+  },
+  fifin() { U.fs = null; scrollTo(0, 0); },
+  podj() { U.muet = 0; if (LEC.on) tais(); else lisSuite(); },
+  podm(v) { const on = LEC.on; tais(); LEC.i = Math.min(LEC.l.length - 1, Math.max(0, LEC.i + +v)); if (on) lisSuite(); },
+  podl(v) { const i = LEC.l.findIndex(x => x[0] === +v); tais(); LEC.i = Math.max(0, i); lisSuite(); scrollTo(0, 0); },
+  podv(v) { regle('vit', +v); if (LEC.on) { tais(); lisSuite(); } },
+  impr() { try { print(); } catch (e) { } return true; },
+  but(v) { S.but = +v; const x = S.jrs[jour()]; if (x && x[0] >= S.but) x[1] = 1; sauver(); }
+};
+addEventListener('hashchange', () => { if (LEC.on && !/-podcast$/.test(location.hash)) tais(); });
+addEventListener('pagehide', () => { if (LEC.on) tais(); });
+// Relit les fiches et l’objectif d’un fichier de progrès
+function propreOutils(o, n) {
+  Object.entries(obj(o.fi)).slice(0, 5000).forEach(([k, x]) => { if (Object.hasOwn(fiches(), k) && Array.isArray(x) && estDate(x[1])) n.fi[k] = [num(x[0], 0, DELF.length, 0), x[1], num(x[2], 0, 9999, 0), estDate(x[3]) ? x[3] : x[1]]; });
+  Object.entries(obj(o.jrs)).slice(-800).forEach(([d, x]) => { if (estDate(d) && Array.isArray(x)) n.jrs[d] = [num(x[0], 0, 1440, 0), x[1] ? 1 : 0]; });
+  if (BUTS.includes(o.but)) n.but = o.but; const f = obj(o.fjr); if (estDate(f.d) && Array.isArray(f.k)) n.fjr = { d: f.d, k: f.k.filter(k => typeof k === 'string' && k.length < 60).slice(0, 400) };
+}
+
 'use strict';
 // ---------- Outils ----------
 const $ = i => document.getElementById(i);
@@ -8570,7 +8885,7 @@ const CLE = 'revision-bac.v1', SECOURS = 'revision-bac.secours'; let SEUIL_QCM =
 const MAXC = 60, MAXT = 40000; // cours personnels : nombre et longueur maximale
 const vide = () => ({ lec: {}, qcm: { best: 0, n: 0 }, posees: {}, stat: {}, qz: null, exo: {} }); // progrès d’un chapitre
 const videCon = () => ({ s: {}, p: {}, a: {}, z: null, h: null }); // concours : séries, problèmes, annales, série ouverte, chronomètre
-const neuf = () => ({ v: 1, maj: '', debut: jour(), sauv: '', vus: Object.fromEntries(CHAPITRES.filter(c => c.vu).map(c => [c.id, 1])), revu: {}, ...vide(), ch: {}, der: '', carnet: [], ctrl: [], rep: {}, cours: [], con: videCon(), plan: { jours: [1, 3, 6], duree: 45, geipi: 0, ok: 0, h: {} }, exi: 0 });
+const neuf = () => ({ v: 1, maj: '', debut: jour(), sauv: '', vus: Object.fromEntries(CHAPITRES.filter(c => c.vu).map(c => [c.id, 1])), revu: {}, ...vide(), ch: {}, der: '', carnet: [], ctrl: [], rep: {}, cours: [], con: videCon(), plan: { jours: [1, 3, 6], duree: 45, geipi: 0, ok: 0, h: {} }, exi: 0, fi: {}, jrs: {}, but: 20, fjr: { d: '', k: [] } });
 const estDate = s => typeof s === 'string' && /^\d{4}-\d\d-\d\d$/.test(s) && !isNaN(dat(s));
 const num = (x, a, b, def) => Number.isFinite(x) ? Math.min(b, Math.max(a, x)) : def;
 const obj = x => x && typeof x === 'object' ? x : {};
@@ -8594,7 +8909,7 @@ function propre(o) {
   if (Array.isArray(o.carnet)) n.carnet = o.carnet.slice(0, 500).filter(f => f && FAUTES[f.m] && FAUTES[f.m][f.t]).map(f => { const c = typeof f.c === 'string' && Object.hasOwn(CH, f.c) ? f.c : 'm5', K = CH[c], s = typeof f.s === 'string' && Object.hasOwn(K.COMP, f.s) ? f.s : ''; return { m: f.m, t: f.t, c: s ? c : '', s, x: txt(f.x, 300), et: num(f.et, 0, 3, 0), due: estDate(f.due) ? f.due : jour(), n: num(f.n, 1, 999, 1), u: (Array.isArray(f.u) ? f.u : []).filter(i => K.QUESTIONS[i]) }; });
   if (Array.isArray(o.ctrl)) n.ctrl = o.ctrl.slice(0, 100).filter(c => c && PROGRAMMES[c.m] && estDate(c.d) && Array.isArray(c.ch)).map(c => ({ m: c.m, d: c.d, ch: c.ch.filter(i => chap(i) && chap(i).mat === c.m), f: Object.fromEntries(Object.entries(obj(c.f)).filter(([k, v]) => /^[a-z0-9-]{1,30}$/.test(k) && estDate(v))), court: c.court ? 1 : 0, note: num(c.note, 0, 20, null) }));
   REPERES.forEach((_, i) => { const x = obj(o.rep)[i + 1]; if (Array.isArray(x)) n.rep[i + 1] = [num(x[0], 0, 9999, 0), num(x[1], 0, 9999, 0)]; }); // [réussites de suite, réponses]
-  n.exi = o.exi ? 1 : 0;
+  n.exi = o.exi ? 1 : 0; propreOutils(o, n);
   if (Array.isArray(o.cours)) n.cours = o.cours.slice(0, MAXC).filter(c => c && chap(c.c) && typeof c.x === 'string').map(c => ({ c: c.c, t: txt(c.t, 100), x: txt(c.x, MAXT), d: estDate(c.d) ? c.d : jour() }));
   const k = obj(o.con), nn = num;
   CON.SERIES.forEach(e => { const x = obj(k.s)[e.id]; if (Array.isArray(x)) n.con.s[e.id] = [nn(x[0], 0, 16, 0), nn(x[1], 0, 9999, 0)]; });
@@ -8624,8 +8939,8 @@ function sauver() { S.maj = new Date().toISOString(); try { localStorage.setItem
 addEventListener('storage', e => { if (e.key === CLE && e.newValue) { try { const o = propre(JSON.parse(e.newValue)); if (o) { S = o; seuils(); dessine(); } } catch (x) { } } });
 
 // ---------- Réglages, propres à chaque appareil ----------
-const CLER = 'revision-bac.reglages', G = { theme: 'auto', lum: 100, taille: 100, con: 0, anim: 1, son: 1, vol: 40, vib: 0, eveil: 0 };
-try { const r = JSON.parse(localStorage.getItem(CLER)) || {}; if (['auto', 'clair', 'sombre'].includes(r.theme)) G.theme = r.theme; if ([90, 100, 115, 130].includes(r.taille)) G.taille = r.taille; G.lum = num(r.lum, 40, 100, 100); G.vol = num(r.vol, 5, 100, 40); ['con', 'anim', 'son', 'vib', 'eveil'].forEach(k => { if (r[k] === 0 || r[k] === 1) G[k] = r[k]; }); } catch (e) { }
+const CLER = 'revision-bac.reglages', G = { theme: 'auto', lum: 100, taille: 100, con: 0, anim: 1, son: 1, vol: 40, vib: 0, eveil: 0, vit: 1 };
+try { const r = JSON.parse(localStorage.getItem(CLER)) || {}; if (['auto', 'clair', 'sombre'].includes(r.theme)) G.theme = r.theme; if ([90, 100, 115, 130].includes(r.taille)) G.taille = r.taille; G.lum = num(r.lum, 40, 100, 100); G.vol = num(r.vol, 5, 100, 40); if ([.8, 1, 1.2, 1.5].includes(r.vit)) G.vit = r.vit; ['con', 'anim', 'son', 'vib', 'eveil'].forEach(k => { if (r[k] === 0 || r[k] === 1) G[k] = r[k]; }); } catch (e) { }
 const nuitSys = matchMedia('(prefers-color-scheme: dark)');
 function applique() {
   const h = document.documentElement; h.dataset.t = G.theme === 'auto' ? (nuitSys.matches ? 'sombre' : 'clair') : G.theme; h.dataset.con = G.con ? 'oui' : 'non'; h.dataset.anim = G.anim ? 'oui' : 'non';
@@ -8873,14 +9188,14 @@ const V = {
     const rappel = (S.lec[1] || S.qcm.n || S.carnet.length) && ecart(S.sauv || S.debut, jour()) >= 7;
     return `<header class="nuit"><div>${roue}<div class="haut"><div><small>Philo, lundi 14 juin 2027 à 8 h</small><p class="jours">${j > 0 ? 'J − ' + j : j === 0 ? 'Jour J' : 'Passée'}</p></div><small style="text-align:right">Maths et SI<br>16 et 17 juin${js > 0 ? '<br>J − ' + js : ''}</small></div><section class="carte"><h1 tabindex="-1" style="font-size:26px">${e.t}</h1><p class="gris">${e.d}</p><a class="bt" href="#${e.r}">Continuer</a></section></div></header><main>
 ${MAJ.etat === 'dispo' ? `<section class="carte"><p><b>Une nouvelle version est prête.</b> Tes progrès seront gardés.</p><div><a class="bt b2" href="#parametres">Voir la mise à jour</a></div></section>` : ''}${rappel ? `<section class="carte"><p><b>Pense à enregistrer tes progrès.</b> Effacer les données du navigateur les effacerait aussi.</p><div><a class="bt b2" href="#transfert">Enregistrer un fichier</a></div></section>` : ''}
-<div class="deux"><section class="carte" style="gap:0"><div class="pile" style="gap:8px;padding-bottom:12px"><h2>Mes matières</h2><div class="leg"><span><i class="ok"></i>validé</span><span><i class="vu"></i>vu en classe</span><span><i></i>pas encore vu</span></div></div>${Object.entries(PROGRAMMES).map(([k, p]) => barre(k, p.nom)).join('')}</section>
+<div class="deux"><div class="pile">${carteBut()}<section class="carte" style="gap:0"><div class="pile" style="gap:8px;padding-bottom:12px"><h2>Mes matières</h2><div class="leg"><span><i class="ok"></i>validé</span><span><i class="vu"></i>vu en classe</span><span><i></i>pas encore vu</span></div></div>${Object.entries(PROGRAMMES).map(([k, p]) => barre(k, p.nom)).join('')}</section></div>
 <div class="pile"><section class="carte liste"><h2>Aujourd’hui</h2>${l.length ? l.map(x => lien(x.r, x.t, x.d)).join('') : `<p style="padding-bottom:10px">Rien d’urgent. Avance dans ton chapitre, ou <a href="#planning">organise tes semaines</a>.</p>`}</section>
 <section class="carte liste"><h2>Je m’organise</h2>${lien('controle', 'J’ai un contrôle le…', c ? 'Prochain : ' + PROGRAMMES[c.m].nom.toLowerCase() + ', ' + jjm(c.d) : 'Donne la date, l’appli prépare tes séances')}${lien('carnet', 'Carnet d’erreurs', n ? pl(n, 'faute') + ' en cours' : 'Vide pour l’instant')}${lien('planning', 'Planning jusqu’aux épreuves', S.plan.ok ? pl(S.plan.jours.length, 'jour') + ' par semaine, ' + S.plan.duree + ' minutes' : 'Choisis tes jours et la durée')}${S.plan.geipi && jour() <= EPREUVES.geipi.d ? lien('concours', 'Concours Geipi Polytech', 'Dans ' + pl(ecart(jour(), EPREUVES.geipi.d), 'jour')) : ''}${lien('transfert', 'Transférer mes progrès', 'Vers un autre appareil, par un fichier')}</section></div></div></main>`;
   },
   reviser() {
     const K = chapSuivant(), e = etapeChap(K), vus = PRETS.filter(c => S.vus[c.id] && c !== K), autres = CHAPITRES.filter(c => S.vus[c.id] && !CH[c.id]), av = PRETS.filter(c => !S.vus[c.id]);
     const ligne = c => { const x = etapeChap(c), E = etat(c); return lien(c.slug, c.nom, (estValide(c.id) ? 'Validé ✓' : commence(c) ? pl(lecturesFaites(c), 'leçon lue', 'leçons lues') + ' sur ' + c.LECONS.length + (E.qcm.n ? ', QCM ' + E.qcm.best + '/10' : '') : 'À commencer, ' + c.LECONS.length + ' leçons')); };
-    return tete('Réviser', 'Un chapitre se valide avec le QCM et un exercice rédigé.') + `<main><div class="deux"><div class="pile"><section class="carte"><p class="petit gris">${PROGRAMMES[K.mat].nom}</p><h2>${K.nom}</h2>${etapes(K, -1)}<p>${e.t}. <span class="gris">${e.d}</span></p><div class="rang"><a class="bt" href="#${e.r}">Continuer</a><a class="bt b2" href="#${K.slug}">Voir le chapitre</a></div></section><section class="carte liste"><h2>Aller plus loin</h2>${lien('challenges', 'Challenges', pl(DEFIS.filter(ouvert).length, 'problème difficile ouvert', 'problèmes difficiles ouverts') + ' sur ' + DEFIS.length)}${lien('blancs', 'Bacs blancs', 'Maths, SI et philo, en temps réel')}${lien('concours', 'Concours Geipi Polytech', 'Vrai ou faux, problèmes, cours et sujets officiels')}</section>${vus.length ? `<section class="carte liste"><h2>Mes autres chapitres</h2>${Object.entries(PROGRAMMES).map(([k, p]) => { const l = vus.filter(c => c.mat === k), v = l.filter(c => estValide(c.id)).length; return l.length ? `<details class="grp"${k === K.mat || U['h' + k] ? ' open' : ''} data-d="${k}"><summary>${p.nom} <span class="gris petit">${pl(l.length, 'chapitre')}${v ? ', ' + pl(v, 'validé') : ''}</span></summary><div>${l.map(c => ligne(c)).join('')}</div></details>` : ''; }).join('')}</section>` : ''}<section class="carte liste"><h2>Mes cours</h2>${lien('mes-cours', 'Déposer ou relire un cours', S.cours.length ? pl(S.cours.length, 'cours déposé', 'cours déposés') : 'Aucun pour l’instant')}</section><section class="carte liste"><h2>Philo : le vocabulaire</h2>${lien('reperes', 'Repères', REPERES.filter((_, i) => repSu(i + 1)).length + ' sus sur 31, par séries de 10 questions')}</section></div>
+    return tete('Réviser', 'Un chapitre se valide avec le QCM et un exercice rédigé.') + `<main><div class="deux"><div class="pile"><section class="carte"><p class="petit gris">${PROGRAMMES[K.mat].nom}</p><h2>${K.nom}</h2>${etapes(K, -1)}<p>${e.t}. <span class="gris">${e.d}</span></p><div class="rang"><a class="bt" href="#${e.r}">Continuer</a><a class="bt b2" href="#${K.slug}">Voir le chapitre</a></div></section>${grille()}<section class="carte liste"><h2>Aller plus loin</h2>${lien('challenges', 'Challenges', pl(DEFIS.filter(ouvert).length, 'problème difficile ouvert', 'problèmes difficiles ouverts') + ' sur ' + DEFIS.length)}${lien('concours', 'Concours Geipi Polytech', 'Vrai ou faux, problèmes, cours et sujets officiels')}</section>${vus.length ? `<section class="carte liste"><h2>Mes autres chapitres</h2>${Object.entries(PROGRAMMES).map(([k, p]) => { const l = vus.filter(c => c.mat === k), v = l.filter(c => estValide(c.id)).length; return l.length ? `<details class="grp"${k === K.mat || U['h' + k] ? ' open' : ''} data-d="${k}"><summary>${p.nom} <span class="gris petit">${pl(l.length, 'chapitre')}${v ? ', ' + pl(v, 'validé') : ''}</span></summary><div>${l.map(c => ligne(c)).join('')}</div></details>` : ''; }).join('')}</section>` : ''}<section class="carte liste"><h2>Mes cours</h2>${lien('mes-cours', 'Déposer ou relire un cours', S.cours.length ? pl(S.cours.length, 'cours déposé', 'cours déposés') : 'Aucun pour l’instant')}</section><section class="carte liste"><h2>Philo : le vocabulaire</h2>${lien('reperes', 'Repères', REPERES.filter((_, i) => repSu(i + 1)).length + ' sus sur 31, par séries de 10 questions')}</section></div>
 <div class="pile">${av.length ? `<section class="carte liste"><h2>Prêts, pas encore vus en classe</h2>${Object.entries(PROGRAMMES).map(([k, p]) => { const l = av.filter(c => c.mat === k); return l.length ? `<details class="grp"${U['hv' + k] ? ' open' : ''} data-d="v${k}"><summary>${p.nom} <span class="gris petit">${pl(l.length, 'chapitre')}</span></summary><div>${l.map(ligne).join('')}</div></details>` : ''; }).join('')}</section>` : ''}${autres.length ? `<section class="carte liste"><h2>Plus tard dans l’appli</h2><p style="padding-bottom:10px">Ces chapitres vus en classe seront écrits un par un.</p>${autres.map(c => `<p class="semaine"><span>${c.nom} <span class="gris petit">${PROGRAMMES[c.mat].nom}</span></span></p>`).join('')}</section>` : ''}</div></div><p><a href="#chapitres">Modifier mes chapitres vus en classe</a></p></main>`;
   },
   chapitres() {
@@ -8907,7 +9222,7 @@ ${MAJ.etat === 'dispo' ? `<section class="carte"><p><b>Une nouvelle version est 
   },
   chapitre(K) {
     const { LECONS } = K, gardeS = S_(), S = etat(K);
-    return tete(K.titre || K.nom, PROGRAMMES[K.mat].nom + ', terminale', 'reviser') + `<main><div class="lecture">${etapes(K, 0)}<section class="carte" style="gap:0">${LECONS.map((l, i) => lien(K.slug + '-cours-' + (i + 1), (i + 1) + '. ' + l.t, S.lec[i + 1] ? 'Lue ✓' : 'Environ ' + l.min + ' minutes')).join('')}</section><section class="carte liste">${lien(K.slug + '-qcm', 'QCM', S.qcm.n ? 'Meilleur score : ' + S.qcm.best + ' sur 10' : '10 questions corrigées')}${lien(K.slug + '-exos', 'Exercices', [...new Set(visibles(K).filter(e => e.id !== 'blanc').map(e => e.niv))].join(', '))}${lien(K.slug + '-bilan', 'Bilan', 'Ce que tu sais, ce qu’il faut revoir')}</section>${videos(K.id)}<section class="carte liste"><h2>Mon cours</h2>${gardeS.cours.map((c, i) => c.c === K.id ? lien('moncours-' + (i + 1), esc(c.t) || K.nom, 'Déposé le ' + jm(c.d)) : '').join('')}${lien('mes-cours', 'Déposer un cours', 'Pour le garder à côté de celui de l’appli')}</section>${sources(K.src, K.note)}</div></main>`;
+    return tete(K.titre || K.nom, PROGRAMMES[K.mat].nom + ', terminale', 'reviser') + `<main><div class="lecture">${etapes(K, 0)}<section class="carte" style="gap:0">${LECONS.map((l, i) => lien(K.slug + '-cours-' + (i + 1), (i + 1) + '. ' + l.t, S.lec[i + 1] ? 'Lue ✓' : 'Environ ' + l.min + ' minutes')).join('')}</section><section class="carte liste">${lien(K.slug + '-qcm', 'QCM', S.qcm.n ? 'Meilleur score : ' + S.qcm.best + ' sur 10' : '10 questions corrigées')}${lien(K.slug + '-exos', 'Exercices', [...new Set(visibles(K).filter(e => e.id !== 'blanc').map(e => e.niv))].join(', '))}${lien(K.slug + '-bilan', 'Bilan', 'Ce que tu sais, ce qu’il faut revoir')}</section>${grilleCh(K)}${videos(K.id)}<section class="carte liste"><h2>Mon cours</h2>${gardeS.cours.map((c, i) => c.c === K.id ? lien('moncours-' + (i + 1), esc(c.t) || K.nom, 'Déposé le ' + jm(c.d)) : '').join('')}${lien('mes-cours', 'Déposer un cours', 'Pour le garder à côté de celui de l’appli')}</section>${sources(K.src, K.note)}</div></main>`;
   },
   lecon(K, n) {
     const { LECONS } = K, l = LECONS[n - 1], k = l.k; if (!U.or) U.or = melange(k.o.map((_, i) => i));
@@ -8972,7 +9287,7 @@ ${e.q.map((q, i) => `${q.ex ? `<h3>${q.ex}</h3>` : ''}<section class="carte"><di
   blancs() {
     const li = e => { const x = S.con.p[e.id], m = e.ch.filter(c => !S.vus[c]).length; return lien(adr(e), e.t, e.d + (x && x.note != null ? '. Meilleur résultat : ' + noteDe(e, x.best) : m ? '. Il te manque ' + pl(m, 'chapitre') : '')); };
     const f = l => l.map(i => li(pbs(i))).join(''), si = pbs('blancsi'), a = S.con.p.blancsi, b = S.con.p.blancphysique;
-    return tete('Bacs blancs', 'Un sujet complet, dans les conditions de juin.', 'reviser') + `<main><div class="deux"><div class="pile"><section class="carte"><h2>Avant de commencer</h2><p>Choisis un matin sans interruption. Pose ton téléphone une fois le chronomètre lancé, et rédige sur des feuilles comme le jour J.</p><p>Garde ces sujets pour le printemps, quand presque tous les chapitres sont vus. Les deux dernières semaines du <a href="#planning">planning</a> leur sont réservées.</p></section><section class="carte liste"><h2>Maths, 4 h</h2>${f(['blancmatha', 'blancmathb'])}</section><section class="carte liste"><h2>Sciences de l’ingénieur, 3 h 30</h2><p style="padding-bottom:10px">Deux parties, notées chacune sur 20 et rédigées sur des copies séparées. L’ordre est libre.</p>${f(['blancsi', 'blancphysique'])}${a && b && a.note != null && b.note != null ? `<p style="padding-top:10px">Ta moyenne pour l’écrit, avec la partie SI qui compte double : <b>${nb((2 * a.best + b.best) / 3, 1)}/20</b>.</p>` : ''}<p class="petit gris" style="padding-top:8px">Au bac, la note finale compte l’écrit de SI pour 50 %, l’écrit de physique pour 25 % et la partie pratique pour 25 %. Source : ${ext(...si.src)}.</p></section><section class="carte liste"><h2>Philosophie, 4 h</h2>${f(['blancphilo'])}</section></div>
+    return tete('Examens blancs', 'Un sujet complet, dans les conditions de juin.', 'reviser') + `<main><div class="deux"><div class="pile"><section class="carte"><h2>Avant de commencer</h2><p>Choisis un matin sans interruption. Pose ton téléphone une fois le chronomètre lancé, et rédige sur des feuilles comme le jour J.</p><p>Garde ces sujets pour le printemps, quand presque tous les chapitres sont vus. Les deux dernières semaines du <a href="#planning">planning</a> leur sont réservées.</p></section><section class="carte liste"><h2>Maths, 4 h</h2>${f(['blancmatha', 'blancmathb'])}</section><section class="carte liste"><h2>Sciences de l’ingénieur, 3 h 30</h2><p style="padding-bottom:10px">Deux parties, notées chacune sur 20 et rédigées sur des copies séparées. L’ordre est libre.</p>${f(['blancsi', 'blancphysique'])}${a && b && a.note != null && b.note != null ? `<p style="padding-top:10px">Ta moyenne pour l’écrit, avec la partie SI qui compte double : <b>${nb((2 * a.best + b.best) / 3, 1)}/20</b>.</p>` : ''}<p class="petit gris" style="padding-top:8px">Au bac, la note finale compte l’écrit de SI pour 50 %, l’écrit de physique pour 25 % et la partie pratique pour 25 %. Source : ${ext(...si.src)}.</p></section><section class="carte liste"><h2>Philosophie, 4 h</h2>${f(['blancphilo'])}</section></div>
 <div class="pile"><section class="carte"><h2>Sujets officiels de 2026</h2><p>Pour un second entraînement, ou pour finir. L’appli n’a pas trouvé de corrigé officiel.</p><h3>Maths</h3><ul>${OFFICIELS.map(o => `<li>${ext(o[3].split('#')[0], 'Sujet ' + o[0])}</li>`).join('')}</ul><h3>Sciences de l’ingénieur</h3><ul>${Object.values(SUJ).map(o => `<li>${ext(o[2], 'Sujet ' + o[0])}, ${o[1]}</li>`).join('')}</ul></section><section class="carte"><h2>Après la copie</h2><p>Le lendemain, reprends seulement les questions perdues. Chaque critère non coché se range dans ton <a href="#carnet">carnet d’erreurs</a>.</p></section></div></div></main>`;
   },
   mescours() {
@@ -9087,13 +9402,13 @@ const A = {
   dom(v) { act.dom[v] = !act.dom[v]; maj('dominos'); }, pas() { act.sn++; maj('seuil'); }, pas0() { act.sn = 0; maj('seuil'); }, her() { act.hn++; maj('heron'); }, her0() { act.hn = 0; maj('heron'); },
   clas(v) { const [i, j] = v.split(',').map(Number), n = +location.hash.split('-')[1]; U.cl[i] = j; sonne(REPERES[n - 1][5][i][1] === j ? 'juste' : 'faux'); },
   srep(v) { const z = U.se, q = z.q[z.i]; if (q.r != null) return; q.r = q.or[v]; const x = S.rep[q.n] = S.rep[q.n] || [0, 0]; x[1]++; x[0] = q.r === 0 ? x[0] + 1 : 0; sonne(q.r === 0 ? 'juste' : 'faux'); sauver(); },
-  ssuiv() { U.se.i++; if (U.se.i >= U.se.q.length) sonne('fin'); scrollTo(0, 0); }, serie() { U.se = null; scrollTo(0, 0); },
+  ssuiv() { U.se.i++; if (U.se.i >= U.se.q.length) { sonne('fin'); effort('', 5); sauver(); } scrollTo(0, 0); }, serie() { U.se = null; scrollTo(0, 0); },
   hdeb(v) { const [r, m] = v.split(','); S.con.h = { r, f: Date.now() + m * 6e4 }; sauver(); }, hfin() { S.con.h = null; sauver(); },
   sdeb(id) { S.con.z = { id, rep: {}, fini: 0 }; const r = 'concours-serie-' + id; if (S.con.h && S.con.h.r === r) S.con.h = null; sauver(); scrollTo(0, 0); },
   srepc(v) { const [k, w] = v.split(','), z = S.con.z; if (!z || z.fini) return; z.rep[k] = +w; sauver(); },
-  sfin() { const z = S.con.z; if (!z || z.fini) return; const e = CON.SERIES.find(e => e.id === z.id), b = noteSerie(e, z.rep), x = S.con.s[z.id] || [0, 0]; z.fini = 1; S.con.s[z.id] = [Math.max(x[0], b.pts), x[1] + 1]; if (S.con.h && S.con.h.r === 'concours-serie-' + z.id) S.con.h = null; e.ex.forEach((q, i) => { if (q.a.some((a, j) => { const v = z.rep[i + '-' + j]; return v != null && v !== 2 && v !== a[1]; })) ajouteFaute('m', 'cou', '', 'Concours, vrai ou faux « ' + e.t + ' », exercice ' + (i + 1)); }); sonne('fin'); sauver(); scrollTo(0, 0); },
+  sfin() { const z = S.con.z; if (!z || z.fini) return; const e = CON.SERIES.find(e => e.id === z.id), b = noteSerie(e, z.rep), x = S.con.s[z.id] || [0, 0]; z.fini = 1; effort('ser-' + z.id, e.min); S.con.s[z.id] = [Math.max(x[0], b.pts), x[1] + 1]; if (S.con.h && S.con.h.r === 'concours-serie-' + z.id) S.con.h = null; e.ex.forEach((q, i) => { if (q.a.some((a, j) => { const v = z.rep[i + '-' + j]; return v != null && v !== 2 && v !== a[1]; })) ajouteFaute('m', 'cou', '', 'Concours, vrai ou faux « ' + e.t + ' », exercice ' + (i + 1)); }); sonne('fin'); sauver(); scrollTo(0, 0); },
   pvoir(v) { const [id, i] = v.split(','), E = S.con.p, x = E[id] = E[id] || { g: {}, vu: {}, note: null, best: 0, d: '' }; x.vu[i] = 1; sauver(); },
-  pnoter(id) { const e = pbs(id), x = S.con.p[id], prem = x.note == null; x.note = totalPb(e, x); x.best = Math.max(x.best || 0, x.note); x.d = jour(); sonne('fin'); if (S.con.h && S.con.h.r === adr(e)) S.con.h = null; if (prem && e.g !== 'challenge') { const m = {}; e.q.forEach((q, i) => q.g.forEach((g, j) => { if (!x.g[i + '-' + j]) m[g[2]] = m[g[2]] || g[1]; })); Object.entries(m).forEach(([t, c]) => ajouteFaute(e.m, t, '', ((e.g === 'blanc' ? 'Bac blanc' : 'Concours') + ', « ' + e.t + ' » : ' + c.replace(/[$`*\\]/g, '')).slice(0, 300))); } sauver(); },
+  pnoter(id) { const e = pbs(id), x = S.con.p[id], prem = x.note == null; x.note = totalPb(e, x); x.best = Math.max(x.best || 0, x.note); x.d = jour(); sonne('fin'); effort('pb-' + id, e.min); if (S.con.h && S.con.h.r === adr(e)) S.con.h = null; if (prem && e.g !== 'challenge') { const m = {}; e.q.forEach((q, i) => q.g.forEach((g, j) => { if (!x.g[i + '-' + j]) m[g[2]] = m[g[2]] || g[1]; })); Object.entries(m).forEach(([t, c]) => ajouteFaute(e.m, t, '', ((e.g === 'blanc' ? 'Bac blanc' : 'Concours') + ', « ' + e.t + ' » : ' + c.replace(/[$`*\\]/g, '')).slice(0, 300))); } sauver(); },
   prefaire(id) { const x = S.con.p[id]; x.g = {}; x.vu = {}; x.note = null; sauver(); scrollTo(0, 0); },
   anote(v) { const [an, i] = v.split(',').map(Number), a = CON.ANNALES.find(a => a.an === an), n = parseFloat($('an' + i).value.replace(',', '.')); if (n >= 0 && n <= (a.vieux ? 100 : 40)) { (S.con.a[an] = S.con.a[an] || [null, null, null])[i] = n; sauver(); } },
   mcm(v) { U.br = { c: '', t: $('mct').value, x: $('mcx').value }; U.mm = v; U.ok = 0; },
@@ -9114,7 +9429,7 @@ const A = {
       location.reload(); return true; } catch (e) { MAJ.etat = 'reseau'; } },
   pasact(v) { const [z, k, d] = v.split(','); act[k] = d[0] === '=' ? +d.slice(1) : act[k] + +d; maj(z); },
   lancer(v) { const T = act.tirs; if (v === '0') T.length = 0; else for (let i = 0; i < +v; i++) T.push(Math.random() < .5 ? 1 : 0); maj('pieces'); },
-  lu(v) { const [n, r] = v.split(','), K = ici(); etat(K).lec[n] = 1; S.der = K.id; sauver(); location.hash = r; return true; },
+  lu(v) { const [n, r] = v.split(','), K = ici(); etat(K).lec[n] = 1; effort('lu-' + K.id + '-' + n, K.LECONS[n - 1].min); S.der = K.id; sauver(); location.hash = r; return true; },
   qdeb() {
     const K = ici(), E = etat(K), P = E.posees, { QUESTIONS, COMP } = K, k = Object.keys(COMP), dej = new Set(), noy = K.noyau || k, reste = k.filter(x => !noy.includes(x));
     const prend = s => { const q = melange(QUESTIONS.filter(q => q.s === s && !dej.has(q.id))).sort((a, b) => (P[a.id] || 0) - (P[b.id] || 0))[0]; if (q && dej.size < 10) dej.add(q.id); };
@@ -9122,15 +9437,15 @@ const A = {
     const l = [...dej].map(i => QUESTIONS[i]).sort((a, b) => k.indexOf(a.s) - k.indexOf(b.s)); E.qz = { ids: l.map(q => q.id), or: l.map(q => melange(q.o.map((_, i) => i))), rep: [], i: 0 }; S.der = K.id; sauver(); scrollTo(0, 0);
   },
   qrep(v) { const K = ici(), z = etat(K).qz; if (z.rep[z.i] != null) return; z.rep[z.i] = +v; const q = K.QUESTIONS[z.ids[z.i]], ok = z.or[z.i][v] === 0; compte(K, q, ok); sonne(ok ? 'juste' : 'faux'); if (!ok) ajouteFaute(K.mat, q.t, q.s, '', K.id).u.push(q.id); sauver(); },
-  qsuiv() { const E = etat(ici()), z = E.qz; z.i++; if (z.i >= z.ids.length) { sonne('fin'); E.qcm.n++; E.qcm.best = Math.max(E.qcm.best, z.rep.filter((r, k) => z.or[k][r] === 0).length); } sauver(); scrollTo(0, 0); },
+  qsuiv() { const E = etat(ici()), z = E.qz; z.i++; if (z.i >= z.ids.length) { sonne('fin'); effort('', 10); E.qcm.n++; E.qcm.best = Math.max(E.qcm.best, z.rep.filter((r, k) => z.or[k][r] === 0).length); } sauver(); scrollTo(0, 0); },
   voir(v) { const [id, i] = v.split(','), K = ici(), E = etat(K).exo, x = E[id] = E[id] || { g: {}, vu: {}, note: null, best: 0, d: '' }; x.vu[i] = 1; S.der = K.id; sauver(); },
   noter(id) {
-    const K = ici(), e = exo(K, id), x = etat(K).exo[id], prem = x.note == null; x.note = e.q.reduce((s, q, i) => s + q.g.reduce((a, g, j) => a + (x.g[i + '-' + j] ? g[0] : 0), 0), 0); x.best = Math.max(x.best || 0, x.note); x.d = jour(); sonne('fin'); if (S.con.h && S.con.h.r === K.slug + '-exo-' + id) S.con.h = null;
+    const K = ici(), e = exo(K, id), x = etat(K).exo[id], prem = x.note == null; x.note = e.q.reduce((s, q, i) => s + q.g.reduce((a, g, j) => a + (x.g[i + '-' + j] ? g[0] : 0), 0), 0); x.best = Math.max(x.best || 0, x.note); x.d = jour(); sonne('fin'); effort('exo-' + K.id + '-' + id, e.min); if (S.con.h && S.con.h.r === K.slug + '-exo-' + id) S.con.h = null;
     if (prem) { const m = {}; e.q.forEach((q, i) => q.g.forEach((g, j) => { if (!x.g[i + '-' + j]) { const k = g[2] + '|' + (q.s || K.types[g[2]]); (m[k] = m[k] || []).push(g[1]); } })); Object.entries(m).forEach(([k, l]) => { const [t, s] = k.split('|'); ajouteFaute(K.mat, t, s, ('Non coché dans « ' + e.t + ' » : ' + l[0]).slice(0, 300), K.id); }); } sauver();
   },
   refaire(id) { const x = etat(ici()).exo[id]; x.g = {}; x.vu = {}; x.note = null; sauver(); scrollTo(0, 0); },
-  frep(v) { if (U.rep != null) return; U.rep = +v; const f = S.carnet[U.f], ok = U.or[v] === 0; f.u.push(U.q.id); compte(CH[f.c], U.q, ok); sonne(ok ? 'juste' : 'faux'); repondFaute(f, ok); U.fini = (U.fini || 0) + 1; sauver(); },
-  auto(v) { U.auto = +v; repondFaute(S.carnet[U.f], !!+v); U.fini = (U.fini || 0) + 1; sauver(); },
+  frep(v) { if (U.rep != null) return; U.rep = +v; const f = S.carnet[U.f], ok = U.or[v] === 0; f.u.push(U.q.id); compte(CH[f.c], U.q, ok); sonne(ok ? 'juste' : 'faux'); repondFaute(f, ok); U.fini = (U.fini || 0) + 1; effort('', 2); sauver(); },
+  auto(v) { U.auto = +v; repondFaute(S.carnet[U.f], !!+v); U.fini = (U.fini || 0) + 1; effort('', 2); sauver(); },
   fsuiv() { U.f = null; scrollTo(0, 0); },
   fm(v) { U.fm = v; U.ok = 0; },
   fajout() { const m = U.fm || 'm', t = $('ft').value, x = $('fx').value.trim().replace(/[$`*]/g, ''); ajouteFaute(m, t, m === 'm' ? TYPES[t][1] : '', x, m === 'm' ? 'm5' : ''); U.ok = 1; sauver(); },
@@ -9165,6 +9480,8 @@ const C = {
   async fic(v, on, el) { const f = el.files[0]; if (f) lire(await f.text()); }
 };
 
+Object.assign(V, VO); Object.assign(A, AO);
+
 // ---------- Navigation ----------
 const racine = $('app');
 function maj(n) { const z = racine.querySelector(`[data-act="${n}"]`); if (z) { const f = document.activeElement, a = f && f.dataset ? f.dataset.a : '', v = f && f.dataset ? f.dataset.v : ''; z.innerHTML = ACT[n](); if (a) { const b = [...z.querySelectorAll('[data-a]')].find(b => b.dataset.a === a && b.dataset.v === v) || z.querySelector('[data-a]'); if (b) b.focus({ preventScroll: true }); } } return true; }
@@ -9175,7 +9492,7 @@ function ecran() {
     const x = r.slice(K.slug.length + 1);
     if ((m = /^cours-(\d+)$/.exec(x)) && K.LECONS[m[1] - 1]) return ['reviser', () => V.lecon(K, +m[1])];
     if ((m = /^exo-([a-z0-9]+)$/.exec(x)) && exo(K, m[1])) return ['reviser', () => V.exo(K, m[1])];
-    return ['reviser', () => V[['qcm', 'exos', 'bilan'].includes(x) ? x : 'chapitre'](K)];
+    return ['reviser', () => V[x === 'fiches' ? 'fichesCh' : ['qcm', 'exos', 'bilan', 'resume', 'podcast', 'infographie'].includes(x) ? x : 'chapitre'](K)];
   }
   if ((m = /^repere-(\d+)$/.exec(r)) && REPERES[m[1] - 1]) return ['reviser', () => V.repere(+m[1])];
   if ((m = /^concours-serie-([a-z]+)$/.exec(r)) && CON.SERIES.some(e => e.id === m[1])) return ['reviser', () => V.serieCon(m[1])];
@@ -9183,7 +9500,7 @@ function ecran() {
   if ((m = /^moncours-(\d+)$/.exec(r)) && S.cours[m[1] - 1]) return ['reviser', () => V.moncours(+m[1])];
   if ((m = /^concours-fiche-([a-z]+)$/.exec(r)) && Object.hasOwn(CON.FICHES, m[1])) return ['reviser', () => V.ficheCon(m[1])];
   if ((m = /^concours-annale-(\d{4})$/.exec(r)) && CON.ANNALES.some(a => a.an === +m[1])) return ['reviser', () => V.annale(+m[1])];
-  const p = { concours: ['reviser', 'concours'], 'concours-cours': ['reviser', 'coursCon'], 'concours-annales': ['reviser', 'annalesCon'], challenges: ['reviser', 'challenges'], blancs: ['reviser', 'blancs'], 'mes-cours': ['reviser', 'mescours'], reperes: ['reviser', 'reperes'], 'reperes-serie': ['reviser', 'serie'], 'carnet-revoir': ['carnet', 'revoir'], chapitres: ['reviser', 'chapitres'], controle: ['accueil', 'controle'], planning: ['accueil', 'planning'], parametres: ['parametres', 'parametres'], transfert: ['progres', 'transfert'] }[r] || (NAV.some(n => n[0] === r) ? [r, r] : ['accueil', 'accueil']);
+  const p = { concours: ['reviser', 'concours'], 'concours-cours': ['reviser', 'coursCon'], 'concours-annales': ['reviser', 'annalesCon'], challenges: ['reviser', 'challenges'], blancs: ['reviser', 'blancs'], quiz: ['reviser', 'quiz'], fiches: ['reviser', 'fiches'], resumes: ['reviser', 'resumes'], podcasts: ['reviser', 'podcasts'], infographies: ['reviser', 'infographies'], objectif: ['accueil', 'objectif'], 'mes-cours': ['reviser', 'mescours'], reperes: ['reviser', 'reperes'], 'reperes-serie': ['reviser', 'serie'], 'carnet-revoir': ['carnet', 'revoir'], chapitres: ['reviser', 'chapitres'], controle: ['accueil', 'controle'], planning: ['accueil', 'planning'], parametres: ['parametres', 'parametres'], transfert: ['progres', 'transfert'] }[r] || (NAV.some(n => n[0] === r) ? [r, r] : ['accueil', 'accueil']);
   return [p[0], V[p[1]]];
 }
 function dessine(neuve) {
