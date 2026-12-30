@@ -86,3 +86,5 @@ nav a.pc{display:none}@media(min-width:900px){nav a.pc{display:flex}.nuit .sr{di
 .heure input{width:116px}
 .sem{display:flex;align-items:center;gap:8px}.sem p{flex:1;text-align:center;margin:0}
 .sem b span{white-space:nowrap}.edtc a b{display:-webkit-box;-webkit-box-orient:vertical;flex:none}
+.radar{display:block;width:100%;max-width:380px;margin:4px auto}.radar .toile{fill:none;stroke:var(--trait)}.radar .vise{fill:none;stroke:var(--vert);stroke-width:2;stroke-dasharray:5 4}.radar .aire{fill:var(--bleu);fill-opacity:.25;stroke:var(--bleu);stroke-width:2.5;stroke-linejoin:round}.radar circle{fill:var(--bleu)}.radar circle.ok{fill:var(--vert)}.radar text{font:600 14px var(--titre);text-anchor:middle;fill:var(--encre)}
+.ligne{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--fin)}.ligne small{display:block;color:var(--gris)}.ligne>b{white-space:nowrap}
