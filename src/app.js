@@ -99,6 +99,8 @@ const nuitSys = matchMedia('(prefers-color-scheme: dark)');
 function applique() {
   const h = document.documentElement; h.dataset.t = G.theme === 'auto' ? (nuitSys.matches ? 'sombre' : 'clair') : G.theme; h.dataset.con = G.con ? 'oui' : 'non'; h.dataset.anim = G.anim ? 'oui' : 'non';
   $('voile').style.opacity = (100 - G.lum) / 100; h.style.setProperty('--zoom', G.taille / 100);
+  document.querySelectorAll('meta[name=theme-color]').forEach(m => { m.content = h.dataset.t === 'sombre' ? '#08131A' : '#10242E'; }); // le thème choisi dans l’appli l’emporte sur celui du téléphone
+  longues();
 }
 function regle(k, v) { G[k] = v; try { localStorage.setItem(CLER, JSON.stringify(G)); } catch (e) { } applique(); if (k === 'eveil') eveille(); }
 let audio = null, verrou = null;
@@ -658,9 +660,15 @@ function ecran() {
   const p = { faibles: ['reviser', 'faibles'], calcul: ['reviser', 'calcul'], 'grand-oral': ['reviser', 'grandOral'], 'note-bac': ['progres', 'noteBac'], echeances: ['accueil', 'echeances'], concours: ['reviser', 'concours'], 'concours-cours': ['reviser', 'coursCon'], 'concours-annales': ['reviser', 'annalesCon'], challenges: ['reviser', 'challenges'], blancs: ['reviser', 'blancs'], quiz: ['reviser', 'quiz'], lycee: ['accueil', 'lycee'], modeles: ['reviser', 'modeles'], fiches: ['reviser', 'fiches'], resumes: ['reviser', 'resumes'], podcasts: ['reviser', 'podcasts'], infographies: ['reviser', 'infographies'], objectif: ['accueil', 'objectif'], 'mes-cours': ['reviser', 'mescours'], reperes: ['reviser', 'reperes'], 'reperes-serie': ['reviser', 'serie'], 'carnet-revoir': ['carnet', 'revoir'], chapitres: ['reviser', 'chapitres'], controle: ['accueil', 'controle'], planning: ['accueil', 'planning'], parametres: ['parametres', 'parametres'], transfert: ['progres', 'transfert'] }[r] || (NAV.some(n => n[0] === r) ? [r, r] : ['accueil', 'accueil']);
   return [p[0], V[p[1]]];
 }
+// Une formule plus large que son cadre défile seule. Les autres gardent leur retour à la ligne.
+function longues() {
+  const l = [...racine.querySelectorAll('.math')]; l.forEach(e => { if (e.classList.contains('long')) { e.classList.remove('long'); e.removeAttribute('tabindex'); } });
+  l.filter(e => { const c = e.closest('p,li,td,button,div,summary,h2,h3') || racine, b = e.getBoundingClientRect(), k = c.getBoundingClientRect(); return b.width && b.right > k.right + 1; }).forEach(e => { e.classList.add('long'); if (!e.closest('button,a')) e.tabIndex = 0; });
+}
 function dessine(neuve) {
   const [n, f] = ecran(), a = document.activeElement, cle = !neuve && a && racine.contains(a) ? [a.dataset.a || a.dataset.c, a.dataset.v, a.id] : null;
   racine.innerHTML = `<div class="app">${f()}${garde ? '' : '<p class="piege" role="alert" style="margin:0 16px"><b>Attention :</b> ce navigateur ne garde pas tes progrès. Enregistre un fichier avant de fermer.</p>'}</div>${nav(n)}`;
+  longues();
   const h = racine.querySelector('h1'); document.title = 'Révision Bac : ' + h.textContent;
   if (neuve) { scrollTo(0, 0); h.focus({ preventScroll: true }); }
   else if (cle) { const b = (cle[2] && $(cle[2])) || [...racine.querySelectorAll('[data-a],[data-c]')].find(e => (e.dataset.a || e.dataset.c) === cle[0] && e.dataset.v === cle[1] && !e.disabled) || racine.querySelector('.retourq') || h; if (!b.matches('button,input,a,select,textarea,h1')) b.tabIndex = -1; b.focus({ preventScroll: true }); }
@@ -669,6 +677,7 @@ racine.addEventListener('click', async e => { const b = e.target.closest('[data-
 racine.addEventListener('change', async e => { const b = e.target.closest('[data-c]'); if (!b) return; await C[b.dataset.c](b.dataset.v, b.checked, b); dessine(); });
 racine.addEventListener('input', e => { const r = e.target.dataset.r; if (r) { regle(r, +e.target.value); $('v' + r).textContent = e.target.value; return; } const k = e.target.dataset.i; if (!k) return; act[k] = Math.round(e.target.value * 100) / 100; const z = e.target.closest('[data-act]'), n = z.dataset.act, t = document.createElement('div'); t.innerHTML = ACT[n](); // on garde le curseur en place pendant le glissement
   z.querySelector('svg').replaceWith(t.querySelector('svg')); z.querySelector('label b').replaceWith(t.querySelector('label b')); const p = z.querySelectorAll('p'), q = t.querySelectorAll('p'); p.forEach((x, i) => x.replaceWith(q[i])); });
+racine.addEventListener('toggle', longues, true); addEventListener('resize', longues); if (document.fonts) document.fonts.ready.then(longues);
 racine.addEventListener('toggle', e => { const d = e.target.dataset && e.target.dataset.d; if (d != null) U['h' + d] = e.target.open; }, true);
 addEventListener('hashchange', () => { MO.joue = 0; MO.id = ''; Object.keys(U).forEach(k => delete U[k]); if (AEDITER != null) { if (S.cours[AEDITER]) U.edit = AEDITER; AEDITER = null; } dessine(true); eveille(); });
 applique(); dessine(true);
