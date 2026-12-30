@@ -110,3 +110,6 @@ nav a.pc{display:none}@media(min-width:900px){nav a.pc{display:flex}.nuit .sr{di
 .mtps{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center}.mtps .bt{padding:4px 12px}.mes{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin:0}.mes dt{color:var(--gris);font-size:15px}.mes dd{margin:0;font-weight:700}.mloi{display:grid;gap:10px;overflow-x:auto;overflow-y:hidden;padding:2px 0 6px}.mloi .katex{font-size:1.02em}.mod pre mark{background:#FFD9C2;color:#10242E;font-weight:700}
 .defi{display:grid;gap:8px;padding-top:12px;border-top:1px solid var(--fin)}.defi:first-child{border:0;padding-top:0}#mbra:empty{display:none}
 @media(max-width:899px) and (min-height:640px){.mfig{position:sticky;top:0;z-index:2}.mfig .carte{padding:8px 12px;gap:4px;box-shadow:0 4px 10px rgba(0,0,0,.12)}}
+
+.nin{width:84px;min-height:46px;flex:none;text-align:center;border:1px solid var(--vide);border-radius:6px;background:var(--carte);font-weight:700;font-size:17px}label.ligne{cursor:text}label.ligne small{font-weight:400}
+.ech{gap:8px}.ech.proch{border:2px solid var(--orange)}.ech h3 .petit{font-family:'IBM Plex Sans',Arial,sans-serif;white-space:nowrap}.choix .sel{border:2px solid var(--bleu);background:var(--pale);font-weight:600}#gom:empty{display:none}#gos,#cals{font:600 24px var(--titre);font-variant-numeric:tabular-nums}
