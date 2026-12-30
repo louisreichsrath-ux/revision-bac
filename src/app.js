@@ -39,7 +39,7 @@ const CLE = 'revision-bac.v1', SECOURS = 'revision-bac.secours'; let SEUIL_QCM =
 const MAXC = 60, MAXT = 40000; // cours personnels : nombre et longueur maximale
 const vide = () => ({ lec: {}, qcm: { best: 0, n: 0 }, posees: {}, stat: {}, qz: null, exo: {} }); // progrès d’un chapitre
 const videCon = () => ({ s: {}, p: {}, a: {}, z: null, h: null }); // concours : séries, problèmes, annales, série ouverte, chronomètre
-const neuf = () => ({ v: 1, maj: '', debut: jour(), sauv: '', vus: Object.fromEntries(CHAPITRES.filter(c => c.vu).map(c => [c.id, 1])), revu: {}, ...vide(), ch: {}, der: '', carnet: [], ctrl: [], rep: {}, cours: [], con: videCon(), plan: { jours: [1, 3, 6], duree: 45, geipi: 0, ok: 0, h: {} }, exi: 0, fi: {}, jrs: {}, but: 20, fjr: { d: '', k: [] }, ecole: videEcole() });
+const neuf = () => ({ v: 1, maj: '', debut: jour(), sauv: '', vus: Object.fromEntries(CHAPITRES.filter(c => c.vu).map(c => [c.id, 1])), revu: {}, ...vide(), ch: {}, der: '', carnet: [], ctrl: [], rep: {}, cours: [], con: videCon(), plan: { jours: [1, 3, 6], duree: 45, geipi: 0, ok: 0, h: {} }, exi: 0, fi: {}, jrs: {}, but: 20, fjr: { d: '', k: [] }, ecole: videEcole(), mod: {} });
 const estDate = s => typeof s === 'string' && /^\d{4}-\d\d-\d\d$/.test(s) && !isNaN(dat(s));
 const num = (x, a, b, def) => Number.isFinite(x) ? Math.min(b, Math.max(a, x)) : def;
 const obj = x => x && typeof x === 'object' ? x : {};
@@ -63,7 +63,7 @@ function propre(o) {
   if (Array.isArray(o.carnet)) n.carnet = o.carnet.slice(0, 500).filter(f => f && FAUTES[f.m] && FAUTES[f.m][f.t]).map(f => { const c = typeof f.c === 'string' && Object.hasOwn(CH, f.c) ? f.c : 'm5', K = CH[c], s = typeof f.s === 'string' && Object.hasOwn(K.COMP, f.s) ? f.s : ''; return { m: f.m, t: f.t, c: s ? c : '', s, x: txt(f.x, 300), et: num(f.et, 0, 3, 0), due: estDate(f.due) ? f.due : jour(), n: num(f.n, 1, 999, 1), u: (Array.isArray(f.u) ? f.u : []).filter(i => K.QUESTIONS[i]) }; });
   if (Array.isArray(o.ctrl)) n.ctrl = o.ctrl.slice(0, 100).filter(c => c && PROGRAMMES[c.m] && estDate(c.d) && Array.isArray(c.ch)).map(c => ({ m: c.m, d: c.d, ch: c.ch.filter(i => chap(i) && chap(i).mat === c.m), f: Object.fromEntries(Object.entries(obj(c.f)).filter(([k, v]) => /^[a-z0-9-]{1,30}$/.test(k) && estDate(v))), court: c.court ? 1 : 0, note: num(c.note, 0, 20, null) }));
   REPERES.forEach((_, i) => { const x = obj(o.rep)[i + 1]; if (Array.isArray(x)) n.rep[i + 1] = [num(x[0], 0, 9999, 0), num(x[1], 0, 9999, 0)]; }); // [réussites de suite, réponses]
-  n.exi = o.exi ? 1 : 0; propreOutils(o, n); propreEcole(o, n);
+  n.exi = o.exi ? 1 : 0; propreOutils(o, n); propreEcole(o, n); propreMod(o, n);
   if (Array.isArray(o.cours)) n.cours = o.cours.slice(0, MAXC).filter(c => c && chap(c.c) && typeof c.x === 'string').map(c => ({ c: c.c, t: txt(c.t, 100), x: txt(c.x, MAXT), d: estDate(c.d) ? c.d : jour() }));
   const k = obj(o.con), nn = num;
   CON.SERIES.forEach(e => { const x = obj(k.s)[e.id]; if (Array.isArray(x)) n.con.s[e.id] = [nn(x[0], 0, 16, 0), nn(x[1], 0, 9999, 0)]; });
@@ -374,7 +374,7 @@ ${MAJ.etat === 'dispo' ? `<section class="carte"><p><b>Une nouvelle version est 
   },
   chapitre(K) {
     const { LECONS } = K, gardeS = S_(), S = etat(K);
-    return tete(K.titre || K.nom, PROGRAMMES[K.mat].nom + ', terminale', 'reviser') + `<main><div class="lecture">${etapes(K, 0)}<section class="carte" style="gap:0">${LECONS.map((l, i) => lien(K.slug + '-cours-' + (i + 1), (i + 1) + '. ' + l.t, S.lec[i + 1] ? 'Lue ✓' : 'Environ ' + l.min + ' minutes')).join('')}</section><section class="carte liste">${lien(K.slug + '-qcm', 'QCM', S.qcm.n ? 'Meilleur score : ' + S.qcm.best + ' sur 10' : '10 questions corrigées')}${lien(K.slug + '-exos', 'Exercices', [...new Set(visibles(K).filter(e => e.id !== 'blanc').map(e => e.niv))].join(', '))}${lien(K.slug + '-bilan', 'Bilan', 'Ce que tu sais, ce qu’il faut revoir')}</section>${grilleCh(K)}${videos(K.id)}<section class="carte liste"><h2>Mon cours</h2>${gardeS.cours.map((c, i) => c.c === K.id ? lien('moncours-' + (i + 1), esc(c.t) || K.nom, 'Déposé le ' + jm(c.d)) : '').join('')}${lien('mes-cours', 'Déposer un cours', 'Pour le garder à côté de celui de l’appli')}</section>${sources(K.src, K.note)}</div></main>`;
+    return tete(K.titre || K.nom, PROGRAMMES[K.mat].nom + ', terminale', 'reviser') + `<main><div class="lecture">${etapes(K, 0)}<section class="carte" style="gap:0">${LECONS.map((l, i) => lien(K.slug + '-cours-' + (i + 1), (i + 1) + '. ' + l.t, S.lec[i + 1] ? 'Lue ✓' : 'Environ ' + l.min + ' minutes')).join('')}</section><section class="carte liste">${lien(K.slug + '-qcm', 'QCM', S.qcm.n ? 'Meilleur score : ' + S.qcm.best + ' sur 10' : '10 questions corrigées')}${lien(K.slug + '-exos', 'Exercices', [...new Set(visibles(K).filter(e => e.id !== 'blanc').map(e => e.niv))].join(', '))}${lien(K.slug + '-bilan', 'Bilan', 'Ce que tu sais, ce qu’il faut revoir')}</section>${lienMod(K)}${grilleCh(K)}${videos(K.id)}<section class="carte liste"><h2>Mon cours</h2>${gardeS.cours.map((c, i) => c.c === K.id ? lien('moncours-' + (i + 1), esc(c.t) || K.nom, 'Déposé le ' + jm(c.d)) : '').join('')}${lien('mes-cours', 'Déposer un cours', 'Pour le garder à côté de celui de l’appli')}</section>${sources(K.src, K.note)}</div></main>`;
   },
   lecon(K, n) {
     const { LECONS } = K, l = LECONS[n - 1], k = l.k; if (!U.or) U.or = melange(k.o.map((_, i) => i));
@@ -633,7 +633,7 @@ const C = {
   async fic(v, on, el) { const f = el.files[0]; if (f) lire(await f.text()); }
 };
 
-Object.assign(V, VO, VE); Object.assign(A, AO, AE); Object.assign(C, CE);
+Object.assign(V, VO, VE, VM); Object.assign(A, AO, AE, AM); Object.assign(C, CE);
 
 // ---------- Navigation ----------
 const racine = $('app');
@@ -645,6 +645,7 @@ function ecran() {
     const x = r.slice(K.slug.length + 1);
     if ((m = /^cours-(\d+)$/.exec(x)) && K.LECONS[m[1] - 1]) return ['reviser', () => V.lecon(K, +m[1])];
     if ((m = /^exo-([a-z0-9]+)$/.exec(x)) && exo(K, m[1])) return ['reviser', () => V.exo(K, m[1])];
+    if (x === 'modele' && MOD[K.id]) return ['reviser', () => V.modele(K)];
     return ['reviser', () => V[x === 'fiches' ? 'fichesCh' : ['qcm', 'exos', 'bilan', 'resume', 'podcast', 'infographie'].includes(x) ? x : 'chapitre'](K)];
   }
   if ((m = /^repere-(\d+)$/.exec(r)) && REPERES[m[1] - 1]) return ['reviser', () => V.repere(+m[1])];
@@ -653,7 +654,7 @@ function ecran() {
   if ((m = /^moncours-(\d+)$/.exec(r)) && S.cours[m[1] - 1]) return ['reviser', () => V.moncours(+m[1])];
   if ((m = /^concours-fiche-([a-z]+)$/.exec(r)) && Object.hasOwn(CON.FICHES, m[1])) return ['reviser', () => V.ficheCon(m[1])];
   if ((m = /^concours-annale-(\d{4})$/.exec(r)) && CON.ANNALES.some(a => a.an === +m[1])) return ['reviser', () => V.annale(+m[1])];
-  const p = { concours: ['reviser', 'concours'], 'concours-cours': ['reviser', 'coursCon'], 'concours-annales': ['reviser', 'annalesCon'], challenges: ['reviser', 'challenges'], blancs: ['reviser', 'blancs'], quiz: ['reviser', 'quiz'], lycee: ['accueil', 'lycee'], fiches: ['reviser', 'fiches'], resumes: ['reviser', 'resumes'], podcasts: ['reviser', 'podcasts'], infographies: ['reviser', 'infographies'], objectif: ['accueil', 'objectif'], 'mes-cours': ['reviser', 'mescours'], reperes: ['reviser', 'reperes'], 'reperes-serie': ['reviser', 'serie'], 'carnet-revoir': ['carnet', 'revoir'], chapitres: ['reviser', 'chapitres'], controle: ['accueil', 'controle'], planning: ['accueil', 'planning'], parametres: ['parametres', 'parametres'], transfert: ['progres', 'transfert'] }[r] || (NAV.some(n => n[0] === r) ? [r, r] : ['accueil', 'accueil']);
+  const p = { concours: ['reviser', 'concours'], 'concours-cours': ['reviser', 'coursCon'], 'concours-annales': ['reviser', 'annalesCon'], challenges: ['reviser', 'challenges'], blancs: ['reviser', 'blancs'], quiz: ['reviser', 'quiz'], lycee: ['accueil', 'lycee'], modeles: ['reviser', 'modeles'], fiches: ['reviser', 'fiches'], resumes: ['reviser', 'resumes'], podcasts: ['reviser', 'podcasts'], infographies: ['reviser', 'infographies'], objectif: ['accueil', 'objectif'], 'mes-cours': ['reviser', 'mescours'], reperes: ['reviser', 'reperes'], 'reperes-serie': ['reviser', 'serie'], 'carnet-revoir': ['carnet', 'revoir'], chapitres: ['reviser', 'chapitres'], controle: ['accueil', 'controle'], planning: ['accueil', 'planning'], parametres: ['parametres', 'parametres'], transfert: ['progres', 'transfert'] }[r] || (NAV.some(n => n[0] === r) ? [r, r] : ['accueil', 'accueil']);
   return [p[0], V[p[1]]];
 }
 function dessine(neuve) {
@@ -668,6 +669,6 @@ racine.addEventListener('change', async e => { const b = e.target.closest('[data
 racine.addEventListener('input', e => { const r = e.target.dataset.r; if (r) { regle(r, +e.target.value); $('v' + r).textContent = e.target.value; return; } const k = e.target.dataset.i; if (!k) return; act[k] = Math.round(e.target.value * 100) / 100; const z = e.target.closest('[data-act]'), n = z.dataset.act, t = document.createElement('div'); t.innerHTML = ACT[n](); // on garde le curseur en place pendant le glissement
   z.querySelector('svg').replaceWith(t.querySelector('svg')); z.querySelector('label b').replaceWith(t.querySelector('label b')); const p = z.querySelectorAll('p'), q = t.querySelectorAll('p'); p.forEach((x, i) => x.replaceWith(q[i])); });
 racine.addEventListener('toggle', e => { const d = e.target.dataset && e.target.dataset.d; if (d != null) U['h' + d] = e.target.open; }, true);
-addEventListener('hashchange', () => { Object.keys(U).forEach(k => delete U[k]); if (AEDITER != null) { if (S.cours[AEDITER]) U.edit = AEDITER; AEDITER = null; } dessine(true); eveille(); });
+addEventListener('hashchange', () => { MO.joue = 0; MO.id = ''; Object.keys(U).forEach(k => delete U[k]); if (AEDITER != null) { if (S.cours[AEDITER]) U.edit = AEDITER; AEDITER = null; } dessine(true); eveille(); });
 applique(); dessine(true);
 if (WEB) cherche(true).then(() => { if (MAJ.etat === 'dispo' && /^#?(accueil)?$/.test(location.hash)) dessine(); else if (MAJ.etat === 'ajour') MAJ.etat = ''; });
