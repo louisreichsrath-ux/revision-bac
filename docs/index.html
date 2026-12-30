@@ -139,6 +139,7 @@ nav a.pc{display:none}@media(min-width:900px){nav a.pc{display:flex}.nuit .sr{di
 // Versions de l’appli, la plus récente en premier : [numéro, date, nouveautés]
 // Ajouter une ligne à chaque mise en ligne : c’est ce numéro que compare le bouton « Mise à jour ».
 const VERSIONS = [
+  ['3.0.1', '2026-12-30', ['Sources corrigées : les chapitres Combinatoire et Continuité citent maintenant la bonne partie du programme']],
   ['3.0', '2026-12-30', ['Grand oral : 18 questions de maths et de SI, simulation chronométrée, enregistrement de ta voix et grille pour t’évaluer', 'Points faibles : une séance de 15 minutes faite à partir de tes erreurs', 'Calcul sans calculatrice : des séries de 5 minutes sur huit thèmes', 'Ma note du bac : les coefficients officiels et ce qu’il te faut pour ton objectif', 'Échéances : Parcoursup, concours et épreuves, avec un compte à rebours']],
   ['2.9.3', '2026-12-30', ['Vingt modèles à manipuler redessinés avec plus de détails : voiture, panier de basket, ambulance, bouilloire, maison, trottinette, ascenseur, bielle-manivelle…', 'Les roues tournent à la bonne vitesse et les flèches restent dans le cadre']],
   ['2.9.2', '2026-12-30', ['Dessins plus soignés pour le traîneau et le circuit électrique']],
@@ -1607,9 +1608,9 @@ Une seconde partie porte sur un panneau solaire. $1\ \text{eV}=1{,}60\times10^{-
 ]
 };
 
-SRC.progd = ['Programme officiel de terminale, partie « Combinatoire et dénombrement »', PROGRAMMES.m.src];
+SRC.progde = ['Programme officiel de terminale, partie « Combinatoire et dénombrement »', PROGRAMMES.m.src];
 CH.m1 = {
-slug: 'denombrement', court: 'le dénombrement', sur: 'sur le dénombrement', debut: 'Commence le dénombrement', src: ['progd'], ess: 2,
+slug: 'denombrement', court: 'le dénombrement', sur: 'sur le dénombrement', debut: 'Commence le dénombrement', src: ['progde'], ess: 2,
 note: 'Exemples et exercices rédigés pour l’appli.',
 act: { pn: 5, pcol: 2 },
 ACT: {
@@ -2367,11 +2368,11 @@ OFFICIELS: [
 
 // Chapitre « Continuité et valeurs intermédiaires »
 Object.assign(SRC, {
-  progc: ['Programme officiel de terminale, partie « Continuité des fonctions d’une variable réelle »', PROGRAMMES.m.src],
+  progct: ['Programme officiel de terminale, partie « Continuité des fonctions d’une variable réelle »', PROGRAMMES.m.src],
   cont: ['Yvan Monka, « Continuité des fonctions »', 'https://www.maths-et-tiques.fr/telech/20Cont.pdf']
 });
 CH.m8 = {
-slug: 'continuite', court: 'la continuité', sur: 'sur la continuité', debut: 'Commence la continuité', src: ['progc', 'cont'], ess: 3,
+slug: 'continuite', court: 'la continuité', sur: 'sur la continuité', debut: 'Commence la continuité', src: ['progct', 'cont'], ess: 3,
 note: 'D’après le programme, justifier la continuité ou la dérivabilité n’est pas un objectif, mais il faut l’écrire avant d’appliquer un théorème.',
 act: { dn: 0 },
 ACT: {

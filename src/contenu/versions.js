@@ -1,6 +1,7 @@
 // Versions de l’appli, la plus récente en premier : [numéro, date, nouveautés]
 // Ajouter une ligne à chaque mise en ligne : c’est ce numéro que compare le bouton « Mise à jour ».
 const VERSIONS = [
+  ['3.0.1', '2026-12-30', ['Sources corrigées : les chapitres Combinatoire et Continuité citent maintenant la bonne partie du programme']],
   ['3.0', '2026-12-30', ['Grand oral : 18 questions de maths et de SI, simulation chronométrée, enregistrement de ta voix et grille pour t’évaluer', 'Points faibles : une séance de 15 minutes faite à partir de tes erreurs', 'Calcul sans calculatrice : des séries de 5 minutes sur huit thèmes', 'Ma note du bac : les coefficients officiels et ce qu’il te faut pour ton objectif', 'Échéances : Parcoursup, concours et épreuves, avec un compte à rebours']],
   ['2.9.3', '2026-12-30', ['Vingt modèles à manipuler redessinés avec plus de détails : voiture, panier de basket, ambulance, bouilloire, maison, trottinette, ascenseur, bielle-manivelle…', 'Les roues tournent à la bonne vitesse et les flèches restent dans le cadre']],
   ['2.9.2', '2026-12-30', ['Dessins plus soignés pour le traîneau et le circuit électrique']],

@@ -1,10 +1,10 @@
 // Chapitre « Continuité et valeurs intermédiaires »
 Object.assign(SRC, {
-  progc: ['Programme officiel de terminale, partie « Continuité des fonctions d’une variable réelle »', PROGRAMMES.m.src],
+  progct: ['Programme officiel de terminale, partie « Continuité des fonctions d’une variable réelle »', PROGRAMMES.m.src],
   cont: ['Yvan Monka, « Continuité des fonctions »', 'https://www.maths-et-tiques.fr/telech/20Cont.pdf']
 });
 CH.m8 = {
-slug: 'continuite', court: 'la continuité', sur: 'sur la continuité', debut: 'Commence la continuité', src: ['progc', 'cont'], ess: 3,
+slug: 'continuite', court: 'la continuité', sur: 'sur la continuité', debut: 'Commence la continuité', src: ['progct', 'cont'], ess: 3,
 note: 'D’après le programme, justifier la continuité ou la dérivabilité n’est pas un objectif, mais il faut l’écrire avant d’appliquer un théorème.',
 act: { dn: 0 },
 ACT: {

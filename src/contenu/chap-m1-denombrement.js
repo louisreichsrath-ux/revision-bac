@@ -1,6 +1,6 @@
-SRC.progd = ['Programme officiel de terminale, partie « Combinatoire et dénombrement »', PROGRAMMES.m.src];
+SRC.progde = ['Programme officiel de terminale, partie « Combinatoire et dénombrement »', PROGRAMMES.m.src];
 CH.m1 = {
-slug: 'denombrement', court: 'le dénombrement', sur: 'sur le dénombrement', debut: 'Commence le dénombrement', src: ['progd'], ess: 2,
+slug: 'denombrement', court: 'le dénombrement', sur: 'sur le dénombrement', debut: 'Commence le dénombrement', src: ['progde'], ess: 2,
 note: 'Exemples et exercices rédigés pour l’appli.',
 act: { pn: 5, pcol: 2 },
 ACT: {
