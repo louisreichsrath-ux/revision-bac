@@ -76,3 +76,13 @@ main{padding:24px 28px 40px;gap:20px}.nuit>div,.tete>div{padding-inline:28px}.nu
 .sr{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .roue{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:#fff;text-decoration:none;font-weight:600}.roue:hover{color:#BFD0D9}.roue svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2}
 nav a.pc{display:none}@media(min-width:900px){nav a.pc{display:flex}.nuit .sr{display:none}}
+
+.edt .bt{min-width:48px;padding:4px 12px;font-size:22px}.edtg{overflow-x:auto;overscroll-behavior-x:contain}.edtj{display:grid;column-gap:4px}
+.edth{text-align:center;padding:6px 2px;border-bottom:2px solid var(--trait);font-size:14px}.edth b{display:block}.edth.auj{border-color:var(--bleu);color:var(--bleu)}.edth em{display:block;margin-top:4px;padding:3px 4px;border-radius:4px;background:var(--opale);color:var(--orange);font:600 12px/1.25 var(--titre)}
+.edta,.edtc{position:relative;margin:10px 0 4px}.edta{position:sticky;left:0;background:var(--carte);z-index:1}.edta span{position:absolute;left:0;font-size:13px;line-height:1;margin-top:-6px;color:var(--gris);white-space:nowrap}
+.edtc i{position:absolute;inset-inline:0;border-top:1px solid var(--fin)}.edtc i.saut{border-top:3px double var(--vide)}
+.edtc a{position:absolute;inset-inline:0;overflow:hidden;padding:4px 5px 2px 7px;border-radius:4px;border-left:4px solid;color:var(--encre);text-decoration:none;font:13px/1.2 var(--titre);hyphens:auto;overflow-wrap:break-word;display:flex;flex-direction:column}.edtc a b{overflow:hidden;font-weight:600}.edtc a small{flex:none;font-size:12px;color:var(--gris)}.edtc a.fait{opacity:.55}.edtc a:hover{outline:2px solid var(--bleu)}
+.edt .mm{background:var(--pale);border-color:var(--bleu)}.edt .mx{background:var(--fin);border-color:var(--clair)}.edt .mp{background:var(--opale);border-color:var(--orange)}.edt .ms{background:var(--vpale);border-color:var(--vert)}.edt .mh{background:var(--fin);border-color:var(--gris)}
+.heure input{width:116px}
+.sem{display:flex;align-items:center;gap:8px}.sem p{flex:1;text-align:center;margin:0}
+.sem b span{white-space:nowrap}.edtc a b{display:-webkit-box;-webkit-box-orient:vertical;flex:none}

@@ -1,6 +1,7 @@
 // Versions de l’appli, la plus récente en premier : [numéro, date, nouveautés]
 // Ajouter une ligne à chaque mise en ligne : c’est ce numéro que compare le bouton « Mise à jour ».
 const VERSIONS = [
+  ['2.3', '2026-12-30', ['Planning et contrôles : tes séances s’affichent dans un emploi du temps, semaine par semaine', 'Tu choisis l’heure de début de chaque jour']],
   ['2.2', '2026-12-30', ['Réviser : les chapitres pas encore vus en classe sont rangés par matière']],
   ['2.1', '2026-12-30', ['Progrès : les chapitres sont rangés par matière']],
   ['2.0', '2026-12-29', ['Challenges : 12 problèmes difficiles, avec des indices à ouvrir un par un', 'Bacs blancs : maths, SI, physique et philosophie, avec chronomètre, barème et correction', 'Mes cours : dépose ton cours et garde-le à côté de celui de l’appli']],
