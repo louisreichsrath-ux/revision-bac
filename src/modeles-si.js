@@ -42,7 +42,7 @@ MOD.s3 = {
     N.forEach((n, i) => { const h = P[i] * k; g += rc(X[i], 28, 72, 62, 'carte', 'stroke="var(--encre)" rx="4"') + tx(X[i] + 36, 20, n, 'middle') + rc(X[i], 59 - h / 2 * .8, 72, h * .8, 'pale') + tx(X[i] + 36, 64, nb(P[i], 0) + ' W', 'middle', 'encre', 'font-weight:700'); if (i) { const d = (P[i - 1] - P[i]) * k; g += rc(X[i] - 12, 59 - h * .4, 12, h * .8, 'bleu') + fl(X[i] - 6, 62 + h * .4, 0, 20 + d * .6, 'orange'); } });
     return g + tx(300, 112, 'pertes en orange', 'end', 'orange') + inc;
   },
-  lect: (p, t, c) => [['Puissance à la roue', nb(c.Pu, 0) + ' W'], ['Puissance batterie', nb(c.Pb, 0) + ' W'], ['Durée', hm(Math.round(c.h * 60))], ['Autonomie', nb(c.d, 0) + ' km']],
+  lect: (p, t, c) => [['Puissance à la roue', nb(c.Pu, 0) + ' W'], ['Puissance batterie', nb(c.Pb, 0) + ' W'], ['Durée', hd(Math.round(c.h * 60))], ['Autonomie', nb(c.d, 0) + ' km']],
   lois: (p, t, c) => [R`P_u=F\times v\approx${LX(c.F, 1)}\times${LX(c.v, 2)}\approx${LX(c.Pu, 0)}\ \text W`, R`\eta=0{,}95\times0{,}82\times0{,}95\approx0{,}74\;,\quad P_{bat}=\dfrac{P_u}{\eta}\approx${LX(c.Pb, 0)}\ \text W`, R`\Delta t=\dfrac{E}{P_{bat}}=\dfrac{${p.W}}{${LX(c.Pb, 0)}}\approx${LX(c.h, 2)}\ \text h`],
   dit: (p, t, c) => c.Fp > c.Fa + c.Fr ? 'Dans la montée, le poids domine : c’est lui qui vide la batterie.' : c.Fa > c.Fr ? 'À cette vitesse, l’air freine plus que le roulement. Ralentir augmente l’autonomie.' : 'À cette vitesse, le roulement freine plus que l’air.',
   defis: [['Sur le plat, avec 90 kg et 400 Wh au plus, dépasse 50 km d’autonomie.', (p, t, c) => !p.a && p.m === 90 && p.W <= 400 && c.d > 50, { v: 10, m: 90, a: 0, W: 360 }, 'La force de l’air varie comme v². À 10 km/h, il ne faut plus que 60 W à la batterie environ : l’autonomie dépasse 50 km.'],
@@ -189,7 +189,7 @@ const mdep = m => { const p = {}; (m.par || []).forEach(q => p[q[0]] = q[5]); (m
 const mdur = m => m.dur ? m.dur(MO.p) : 0, mfait = id => (S.mod[id] || []).length, mpas = m => m.dt || mdur(m) / 400;
 function mdebut(id, p, t) { const m = MOD[id]; Object.assign(MO, { id, p: { ...mdep(m), ...p }, joue: 0, sol: null, tou: 0 }); MO.t = borne(t ?? m.t0 ?? 0, 0, mdur(m)); }
 const mval = (q, v) => +borne(q[2] + Math.round((v - q[2]) / q[4]) * q[4], q[2], q[3]).toFixed(4), mtxt = (q, v) => nb(v, q[7] || 1) + (q[6] ? ' ' + q[6] : '');
-const mtemps = (m, t) => (m.ut === 'h' ? hm(Math.round(t * 60)) : nb(t, m.dt === 1 ? 0 : 2) + ' ' + (m.ut || 's')), mlois = (m, c) => m.lois(MO.p, MO.t, c).map(x => `<div>${T('$' + x + '$')}</div>`).join('');
+const mtemps = (m, t) => (m.ut === 'h' ? hd(Math.round(t * 60)) : nb(t, m.dt === 1 ? 0 : 2) + ' ' + (m.ut || 's')), mlois = (m, c) => m.lois(MO.p, MO.t, c).map(x => `<div>${T('$' + x + '$')}</div>`).join('');
 const mdefis = m => m.defis.map(([q, , , ex], i) => { const ok = (S.mod[MO.id] || []).includes(i); return `<div class="defi${ok ? ' ok' : ''}"><p><b>${ok ? '✓ Réussi. ' : ''}${q}</b></p>${MO.sol === i ? `<p>${ex}</p><p class="petit gris">Le modèle est réglé sur cette solution.</p>` : `<div>${bt('msol', ok ? 'Revoir l’explication' : 'Voir la solution', i, 'b2')}</div>`}</div>`; }).join('');
 // Met à jour le dessin et les valeurs sans toucher aux curseurs, pour ne pas interrompre un glissement
 function mpeint(vite) {

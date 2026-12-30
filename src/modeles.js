@@ -1,6 +1,7 @@
 // Modèles à manipuler : un exemple concret par chapitre de physique et de SI, avec curseurs, objets à déplacer, temps et défis
 const LX = (x, d = 1) => nb(x, d).replace('−', '-').replace(',', '{,}'), RAD = Math.PI / 180, borne = (x, a, b) => Math.max(a, Math.min(b, x));
 const sci = x => { if (!x) return '0'; const e = Math.floor(Math.log10(Math.abs(x))); return LX(x / 10 ** e, 2) + '\\times10^{' + e + '}'; };
+const hd = m => Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + String(m % 60).padStart(2, '0') : ''); // durée, sans repasser à zéro après 24 h
 const UNI = u => '\\ \\text{' + u + '}';
 // Dessin : flèche, texte, courbe
 function fl(x, y, dx, dy, col, nom = '', px = 6, py = -4) {
@@ -114,7 +115,7 @@ MOD.h5 = {
     const d = Math.hypot(fx - x, fy - y); return s + `<ellipse cx="170" cy="150" rx="${c.A * g.k}" ry="${g.b * g.k}" fill="none" stroke="var(--encre)" stroke-width="1.5"/>` + rond2(fx, fy, Math.max(4, RT * g.k), 'bleu') + rond2(x, y, 7, 'encre') + fl(x, y, (fx - x) / d * Math.min(d, 34), (fy - y) / d * Math.min(d, 34), 'orange', 'F', 4, 12);
   },
   prise: [{ n: 'Satellite', de(p, t, c) { return this.geo(c).P(c.E); }, vers(p, x, y, t, c) { const g = this.geo(c); let E = Math.atan2((y - 150) / (g.b * g.k), -(x - 170) / (c.A * g.k)); if (E < 0) E += 2 * Math.PI; return { t: (E - c.e * Math.sin(E)) / (2 * Math.PI) * c.T / 3600 }; } }],
-  lect: (p, t, c) => [['Période T', hm(Math.round(c.T / 60))], ['Demi-grand axe', nb(c.A / 1e3, 0) + ' km'], ['Distance au centre', nb(c.r / 1e3, 0) + ' km'], ['Vitesse', nb(c.v / 1e3, 2) + ' km/s']],
+  lect: (p, t, c) => [['Période T', hd(Math.round(c.T / 60))], ['Demi-grand axe', nb(c.A / 1e3, 0) + ' km'], ['Distance au centre', nb(c.r / 1e3, 0) + ' km'], ['Vitesse', nb(c.v / 1e3, 2) + ' km/s']],
   lois: (p, t, c) => [R`\dfrac{T^2}{a^3}=\dfrac{(${sci(c.T)})^2}{(${sci(c.A)})^3}\approx${sci(c.T ** 2 / c.A ** 3)}\ \text s^2/\text m^3`, R`\dfrac{T^2}{a^3}=\dfrac{4\pi^2}{GM}\quad\text{ne dépend que de la Terre}`],
   dit: (p, t, c) => c.e < .005 ? 'Orbite circulaire : la vitesse garde la même valeur.' : 'Le satellite va plus vite quand il est proche de la Terre : les secteurs, tous de même aire, y sont plus larges.',
   defis: [['Trouve l’orbite circulaire du satellite géostationnaire (T ≈ 23 h 56 min).', (p, t, c) => Math.abs(p.a - p.b) <= 200 && Math.abs(c.T - 86164) < 900, { a: 35800, b: 35800 }, 'De T² / a³ = 4π² / (GM), on tire a ≈ 42 200 km. On retire le rayon de la Terre : altitude proche de 35 800 km.'],

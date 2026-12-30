@@ -132,6 +132,7 @@ nav a.pc{display:none}@media(min-width:900px){nav a.pc{display:flex}.nuit .sr{di
 // Versions de l’appli, la plus récente en premier : [numéro, date, nouveautés]
 // Ajouter une ligne à chaque mise en ligne : c’est ce numéro que compare le bouton « Mise à jour ».
 const VERSIONS = [
+  ['2.9.1', '2026-12-30', ['Modèles à manipuler : les durées de plus de 24 heures s’affichent correctement']],
   ['2.9', '2026-12-30', ['Modèles à manipuler : un exemple concret pour chaque chapitre de physique et de SI', 'Les lois du cours se calculent avec tes réglages, et des défis corrigés t’attendent']],
   ['2.8', '2026-12-30', ['Emploi du temps du lycée : ajoute tes cours et tes activités, tes séances se placent dans tes moments libres', 'Jours de travail conseillés, vacances et semaines A et B prises en compte']],
   ['2.7', '2026-12-30', ['Réviser autrement : quiz, fiches, résumés, examens blancs, podcasts et infographies', 'Les fiches reviennent au bon moment pour ne rien oublier', 'Objectif du jour et série de jours réussis']],
@@ -8941,6 +8942,7 @@ function propreEcole(o, n) {
 // Modèles à manipuler : un exemple concret par chapitre de physique et de SI, avec curseurs, objets à déplacer, temps et défis
 const LX = (x, d = 1) => nb(x, d).replace('−', '-').replace(',', '{,}'), RAD = Math.PI / 180, borne = (x, a, b) => Math.max(a, Math.min(b, x));
 const sci = x => { if (!x) return '0'; const e = Math.floor(Math.log10(Math.abs(x))); return LX(x / 10 ** e, 2) + '\\times10^{' + e + '}'; };
+const hd = m => Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + String(m % 60).padStart(2, '0') : ''); // durée, sans repasser à zéro après 24 h
 const UNI = u => '\\ \\text{' + u + '}';
 // Dessin : flèche, texte, courbe
 function fl(x, y, dx, dy, col, nom = '', px = 6, py = -4) {
@@ -9054,7 +9056,7 @@ MOD.h5 = {
     const d = Math.hypot(fx - x, fy - y); return s + `<ellipse cx="170" cy="150" rx="${c.A * g.k}" ry="${g.b * g.k}" fill="none" stroke="var(--encre)" stroke-width="1.5"/>` + rond2(fx, fy, Math.max(4, RT * g.k), 'bleu') + rond2(x, y, 7, 'encre') + fl(x, y, (fx - x) / d * Math.min(d, 34), (fy - y) / d * Math.min(d, 34), 'orange', 'F', 4, 12);
   },
   prise: [{ n: 'Satellite', de(p, t, c) { return this.geo(c).P(c.E); }, vers(p, x, y, t, c) { const g = this.geo(c); let E = Math.atan2((y - 150) / (g.b * g.k), -(x - 170) / (c.A * g.k)); if (E < 0) E += 2 * Math.PI; return { t: (E - c.e * Math.sin(E)) / (2 * Math.PI) * c.T / 3600 }; } }],
-  lect: (p, t, c) => [['Période T', hm(Math.round(c.T / 60))], ['Demi-grand axe', nb(c.A / 1e3, 0) + ' km'], ['Distance au centre', nb(c.r / 1e3, 0) + ' km'], ['Vitesse', nb(c.v / 1e3, 2) + ' km/s']],
+  lect: (p, t, c) => [['Période T', hd(Math.round(c.T / 60))], ['Demi-grand axe', nb(c.A / 1e3, 0) + ' km'], ['Distance au centre', nb(c.r / 1e3, 0) + ' km'], ['Vitesse', nb(c.v / 1e3, 2) + ' km/s']],
   lois: (p, t, c) => [R`\dfrac{T^2}{a^3}=\dfrac{(${sci(c.T)})^2}{(${sci(c.A)})^3}\approx${sci(c.T ** 2 / c.A ** 3)}\ \text s^2/\text m^3`, R`\dfrac{T^2}{a^3}=\dfrac{4\pi^2}{GM}\quad\text{ne dépend que de la Terre}`],
   dit: (p, t, c) => c.e < .005 ? 'Orbite circulaire : la vitesse garde la même valeur.' : 'Le satellite va plus vite quand il est proche de la Terre : les secteurs, tous de même aire, y sont plus larges.',
   defis: [['Trouve l’orbite circulaire du satellite géostationnaire (T ≈ 23 h 56 min).', (p, t, c) => Math.abs(p.a - p.b) <= 200 && Math.abs(c.T - 86164) < 900, { a: 35800, b: 35800 }, 'De T² / a³ = 4π² / (GM), on tire a ≈ 42 200 km. On retire le rayon de la Terre : altitude proche de 35 800 km.'],
@@ -9201,7 +9203,7 @@ MOD.s3 = {
     N.forEach((n, i) => { const h = P[i] * k; g += rc(X[i], 28, 72, 62, 'carte', 'stroke="var(--encre)" rx="4"') + tx(X[i] + 36, 20, n, 'middle') + rc(X[i], 59 - h / 2 * .8, 72, h * .8, 'pale') + tx(X[i] + 36, 64, nb(P[i], 0) + ' W', 'middle', 'encre', 'font-weight:700'); if (i) { const d = (P[i - 1] - P[i]) * k; g += rc(X[i] - 12, 59 - h * .4, 12, h * .8, 'bleu') + fl(X[i] - 6, 62 + h * .4, 0, 20 + d * .6, 'orange'); } });
     return g + tx(300, 112, 'pertes en orange', 'end', 'orange') + inc;
   },
-  lect: (p, t, c) => [['Puissance à la roue', nb(c.Pu, 0) + ' W'], ['Puissance batterie', nb(c.Pb, 0) + ' W'], ['Durée', hm(Math.round(c.h * 60))], ['Autonomie', nb(c.d, 0) + ' km']],
+  lect: (p, t, c) => [['Puissance à la roue', nb(c.Pu, 0) + ' W'], ['Puissance batterie', nb(c.Pb, 0) + ' W'], ['Durée', hd(Math.round(c.h * 60))], ['Autonomie', nb(c.d, 0) + ' km']],
   lois: (p, t, c) => [R`P_u=F\times v\approx${LX(c.F, 1)}\times${LX(c.v, 2)}\approx${LX(c.Pu, 0)}\ \text W`, R`\eta=0{,}95\times0{,}82\times0{,}95\approx0{,}74\;,\quad P_{bat}=\dfrac{P_u}{\eta}\approx${LX(c.Pb, 0)}\ \text W`, R`\Delta t=\dfrac{E}{P_{bat}}=\dfrac{${p.W}}{${LX(c.Pb, 0)}}\approx${LX(c.h, 2)}\ \text h`],
   dit: (p, t, c) => c.Fp > c.Fa + c.Fr ? 'Dans la montée, le poids domine : c’est lui qui vide la batterie.' : c.Fa > c.Fr ? 'À cette vitesse, l’air freine plus que le roulement. Ralentir augmente l’autonomie.' : 'À cette vitesse, le roulement freine plus que l’air.',
   defis: [['Sur le plat, avec 90 kg et 400 Wh au plus, dépasse 50 km d’autonomie.', (p, t, c) => !p.a && p.m === 90 && p.W <= 400 && c.d > 50, { v: 10, m: 90, a: 0, W: 360 }, 'La force de l’air varie comme v². À 10 km/h, il ne faut plus que 60 W à la batterie environ : l’autonomie dépasse 50 km.'],
@@ -9348,7 +9350,7 @@ const mdep = m => { const p = {}; (m.par || []).forEach(q => p[q[0]] = q[5]); (m
 const mdur = m => m.dur ? m.dur(MO.p) : 0, mfait = id => (S.mod[id] || []).length, mpas = m => m.dt || mdur(m) / 400;
 function mdebut(id, p, t) { const m = MOD[id]; Object.assign(MO, { id, p: { ...mdep(m), ...p }, joue: 0, sol: null, tou: 0 }); MO.t = borne(t ?? m.t0 ?? 0, 0, mdur(m)); }
 const mval = (q, v) => +borne(q[2] + Math.round((v - q[2]) / q[4]) * q[4], q[2], q[3]).toFixed(4), mtxt = (q, v) => nb(v, q[7] || 1) + (q[6] ? ' ' + q[6] : '');
-const mtemps = (m, t) => (m.ut === 'h' ? hm(Math.round(t * 60)) : nb(t, m.dt === 1 ? 0 : 2) + ' ' + (m.ut || 's')), mlois = (m, c) => m.lois(MO.p, MO.t, c).map(x => `<div>${T('$' + x + '$')}</div>`).join('');
+const mtemps = (m, t) => (m.ut === 'h' ? hd(Math.round(t * 60)) : nb(t, m.dt === 1 ? 0 : 2) + ' ' + (m.ut || 's')), mlois = (m, c) => m.lois(MO.p, MO.t, c).map(x => `<div>${T('$' + x + '$')}</div>`).join('');
 const mdefis = m => m.defis.map(([q, , , ex], i) => { const ok = (S.mod[MO.id] || []).includes(i); return `<div class="defi${ok ? ' ok' : ''}"><p><b>${ok ? '✓ Réussi. ' : ''}${q}</b></p>${MO.sol === i ? `<p>${ex}</p><p class="petit gris">Le modèle est réglé sur cette solution.</p>` : `<div>${bt('msol', ok ? 'Revoir l’explication' : 'Voir la solution', i, 'b2')}</div>`}</div>`; }).join('');
 // Met à jour le dessin et les valeurs sans toucher aux curseurs, pour ne pas interrompre un glissement
 function mpeint(vite) {
