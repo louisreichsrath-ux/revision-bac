@@ -131,6 +131,12 @@ nav a.pc{display:none}@media(min-width:900px){nav a.pc{display:flex}.nuit .sr{di
 
 .nin{width:84px;min-height:46px;flex:none;text-align:center;border:1px solid var(--vide);border-radius:6px;background:var(--carte);font-weight:700;font-size:17px}label.ligne{cursor:text}label.ligne small{font-weight:400}
 .ech{gap:8px}.ech.proch{border:2px solid var(--orange)}.ech h3 .petit{font-family:'IBM Plex Sans',Arial,sans-serif;white-space:nowrap}.choix .sel{border:2px solid var(--bleu);background:var(--pale);font-weight:600}#gom:empty{display:none}#gos,#cals{font:600 24px var(--titre);font-variant-numeric:tabular-nums}
+.badge{font-size:14px;font-weight:600;padding:2px 10px;border-radius:12px;background:var(--fin);color:var(--encre)}.badge.ok{background:var(--vpale);color:var(--vert)}
+.tous{display:flex;flex-wrap:wrap;gap:6px}.tous button{min-width:44px;min-height:44px;padding:4px 10px;border:1px solid var(--bleu);border-radius:6px;background:var(--carte);color:var(--encre);font-size:17px}.tous button:hover{background:var(--pale)}
+.demap{background:var(--fond);border:1px solid var(--trait);border-radius:6px;padding:12px 14px;min-height:56px;line-height:2;overflow-x:auto;overflow-wrap:anywhere}.demap sup,.demap sub{line-height:0}
+.sur,.vct{display:inline-block;max-width:100%;border-top:1.5px solid;padding-top:2px;line-height:1.25;vertical-align:baseline}.sur:has(.fra){vertical-align:middle}.vct{position:relative}.vct::before{content:'';position:absolute;right:0;top:-4.5px;width:5px;height:5px;border:solid;border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}
+.fra{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.35;margin:2px 3px}.fra>span:first-child{border-bottom:1.5px solid;padding:0 3px}.pil{display:inline-flex;align-items:center;font-size:1.05em;vertical-align:middle}.pil>span{display:inline-flex;flex-direction:column;text-align:center;line-height:1.15;font-size:.85em}
+.som{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 3px}.som small{font-size:12px}.som span{font-size:1.4em}.mtr{display:inline-grid;gap:0 12px;vertical-align:middle;line-height:1.35;border:1.5px solid;border-block-color:transparent;border-radius:9px;padding:0 8px;text-align:center;margin:2px}
 </style>
 </head>
 <body>
@@ -141,6 +147,7 @@ nav a.pc{display:none}@media(min-width:900px){nav a.pc{display:flex}.nuit .sr{di
 // Versions de l’appli, la plus récente en premier : [numéro, date, nouveautés]
 // Ajouter une ligne à chaque mise en ligne : c’est ce numéro que compare le bouton « Mise à jour ».
 const VERSIONS = [
+  ['3.1', '2026-12-31', ['Maths expertes : une rubrique Démonstrations dans chaque chapitre, avec celles du programme officiel', 'Un test pour les rédiger, avec des touches de symboles (dont la barre du conjugué), des indices et une grille de correction', 'Une démonstration réussie revient plus tard, jusqu’à ce qu’elle soit sue']],
   ['3.0.2', '2026-12-31', ['Les longues formules défilent dans leur cadre au lieu d’être coupées', 'Séances terminées et jours à venir plus lisibles', 'Bords des iPhone récents et couleur de la barre du téléphone mieux gérés']],
   ['3.0.1', '2026-12-30', ['Sources corrigées : les chapitres Combinatoire et Continuité citent maintenant la bonne partie du programme']],
   ['3.0', '2026-12-30', ['Grand oral : 18 questions de maths et de SI, simulation chronométrée, enregistrement de ta voix et grille pour t’évaluer', 'Points faibles : une séance de 15 minutes faite à partir de tes erreurs', 'Calcul sans calculatrice : des séries de 5 minutes sur huit thèmes', 'Ma note du bac : les coefficients officiels et ce qu’il te faut pour ton objectif', 'Échéances : Parcoursup, concours et épreuves, avec un compte à rebours']],
@@ -216,6 +223,7 @@ const EPREUVES = {
 // Blocs : p (paragraphe), def, th (théorème), dem (démonstration), ex (exemple rédigé), piege, meth, act (activité), tab, av (avant/après), code
 const R = String.raw;
 const SRC = {
+  demo: ['Programme officiel de maths expertes, listes « Démonstrations »', PROGRAMMES.x.src],
   prog: ['Programme officiel de terminale, partie « Suites »', PROGRAMMES.m.src],
   met1: ['Yvan Monka, « Les suites », partie 1', 'https://www.maths-et-tiques.fr/telech/20SuitesTS1.pdf'],
   met2: ['Yvan Monka, « Les suites », partie 2', 'https://www.maths-et-tiques.fr/telech/20SuitesTS2.pdf']
@@ -8689,6 +8697,148 @@ const ECHS = [
   { id: 'finc', g: 'p', d: '2027-09-09', t: 'Fin de la phase complémentaire', x: 'Dernier jour de la procédure.', s: ['cal'], c: '' }
 ];
 
+// Démonstrations de maths expertes. o : 1 = écrite dans la liste « Démonstrations » du programme officiel, 0 = pour aller plus loin
+// s : étapes, soit écrites ici, soit [leçon, rang de la démonstration dans la leçon, première étape, dernière étape exclue]
+// g : ce que la copie doit contenir ; a : indices, du plus vague au plus précis ; y : groupes de touches (voir TOUCHES dans src/demos.js)
+const DEMOS = [
+  { id: 'conjproduit', c: 'x1', o: 1, t: 'Conjugué d’un produit', y: 'conj',
+    e: R`Démontrer que, pour tous nombres complexes $z$ et $z'$, $\overline{zz'}=\overline z\times\overline{z'}$.`, s: [2, 0],
+    a: [R`Écris $z$ et $z'$ sous forme algébrique.`, R`Calcule $\overline{zz'}$ d’un côté et $\overline z\times\overline{z'}$ de l’autre, puis compare.`],
+    g: [R`Je présente $z=a+\mathrm ib$ et $z'=a'+\mathrm ib'$, et je précise que $a$, $b$, $a'$ et $b'$ sont **réels**.`, R`Je développe $zz'$ en séparant partie réelle et partie imaginaire, puis je prends le conjugué.`, R`Je développe $\overline z\times\overline{z'}$ à part.`, R`Je conclus par l’égalité demandée.`] },
+  { id: 'conjinverse', c: 'x1', o: 1, t: 'Conjugué d’un inverse', y: 'conj',
+    e: R`Démontrer que, pour tout nombre complexe $z$ non nul, $\overline{\left(\dfrac1z\right)}=\dfrac1{\overline z}$. On pourra utiliser le conjugué d’un produit.`,
+    s: [R`Soit $z$ un nombre complexe non nul. Alors $\overline z\neq0$, et $z\times\dfrac1z=1$.`, R`On prend le conjugué de chaque membre : $\overline{z\times\dfrac1z}=\overline1=1$.`, R`D’après la propriété du conjugué d’un produit, $\overline z\times\overline{\left(\dfrac1z\right)}=1$.`, R`**Conclusion.** Comme $\overline z\neq0$, on divise par $\overline z$ : $\overline{\left(\dfrac1z\right)}=\dfrac1{\overline z}$.`],
+    a: [R`Pars de $z\times\dfrac1z=1$.`, R`Prends le conjugué des deux membres.`],
+    g: [R`J’écris que $z$ est **non nul**.`, R`Je pars de $z\times\dfrac1z=1$ et je prends le conjugué des deux membres.`, R`Je cite la propriété du conjugué d’un produit.`, R`Je justifie la division : $\overline z\neq0$.`] },
+  { id: 'conjpuissance', c: 'x1', o: 1, t: 'Conjugué d’une puissance', y: 'conj rec',
+    e: R`Démontrer que, pour tout nombre complexe $z$ et tout entier naturel $n$, $\overline{z^n}=\left(\overline z\right)^n$. On pourra utiliser le conjugué d’un produit.`,
+    s: [R`Soit $z$ un nombre complexe. Pour tout entier naturel $n$, on note $P(n)$ : « $\overline{z^n}=\left(\overline z\right)^n$ ».`, R`**Initialisation.** $\overline{z^0}=\overline1=1$ et $\left(\overline z\right)^0=1$, donc $P(0)$ est vraie.`, R`**Hérédité.** Soit $n$ un entier naturel tel que $P(n)$ soit vraie. $\overline{z^{n+1}}=\overline{z^n\times z}=\overline{z^n}\times\overline z$, d’après le conjugué d’un produit.`, R`Par hypothèse de récurrence, $\overline{z^{n+1}}=\left(\overline z\right)^n\times\overline z=\left(\overline z\right)^{n+1}$. Donc $P(n+1)$ est vraie.`, R`**Conclusion.** Par récurrence, pour tout entier naturel $n$, $\overline{z^n}=\left(\overline z\right)^n$.`],
+    a: [R`Le résultat dépend d’un entier naturel $n$ : quel raisonnement s’impose ?`, R`Dans l’hérédité, écris $z^{n+1}=z^n\times z$.`],
+    g: [R`Je présente $z$ et j’écris la propriété $P(n)$.`, R`J’initialise à $n=0$, avec le calcul des deux membres.`, R`Hérédité : j’écris « Soit $n$ un entier naturel tel que $P(n)$ soit vraie ».`, R`Je dis où sert le conjugué d’un produit et où sert l’hypothèse de récurrence.`, R`Je conclus « pour tout entier naturel $n$ ».`] },
+  { id: 'binome', c: 'x1', o: 1, t: 'Formule du binôme', y: 'binome rec',
+    e: R`Démontrer que, pour tous nombres complexes $a$ et $b$ et tout entier naturel $n$, $(a+b)^n=\displaystyle\sum_{k=0}^n\binom nk a^{n-k}\,b^k$.`, s: [5, 0],
+    a: [R`Raisonne par récurrence sur $n$.`, R`Écris $(a+b)^{n+1}=a\,(a+b)^n+b\,(a+b)^n$.`, R`Regroupe les termes en $a^{n+1-k}b^k$ et utilise la relation de Pascal : $\dbinom nk+\dbinom n{k-1}=\dbinom{n+1}k$.`],
+    g: [R`J’écris la propriété $P(n)$, avec $a$ et $b$ présentés.`, R`J’initialise à $n=0$ : les deux membres valent $1$.`, R`Hérédité : je développe $(a+b)^{n+1}$ avec l’hypothèse de récurrence.`, R`Je regroupe les termes en $a^{n+1-k}b^k$, pour $1\leqslant k\leqslant n$, avec la relation de Pascal.`, R`Je traite à part les termes $a^{n+1}$ et $b^{n+1}$.`, R`Je conclus « pour tout entier naturel $n$ ».`] },
+
+  { id: 'modulecarre', c: 'x2', o: 1, t: 'Module au carré', y: 'conj module',
+    e: R`Démontrer que, pour tout nombre complexe $z$, $|z|^2=z\,\overline z$.`,
+    s: [R`Soit $z=a+\mathrm ib$, avec $a$ et $b$ réels. Alors $\overline z=a-\mathrm ib$ et $|z|=\sqrt{a^2+b^2}$.`, R`$z\,\overline z=(a+\mathrm ib)(a-\mathrm ib)=a^2-(\mathrm ib)^2=a^2-\mathrm i^2b^2=a^2+b^2$.`, R`Or $a^2+b^2\geqslant0$, donc $|z|^2=\left(\sqrt{a^2+b^2}\right)^2=a^2+b^2$.`, R`**Conclusion.** $|z|^2=z\,\overline z$.`],
+    a: [R`Écris $z$ sous forme algébrique.`, R`Développe $(a+\mathrm ib)(a-\mathrm ib)$ : c’est une identité remarquable.`],
+    g: [R`J’écris $z=a+\mathrm ib$, avec $a$ et $b$ **réels**.`, R`Je calcule $z\,\overline z$ en utilisant $\mathrm i^2=-1$.`, R`Je rappelle la définition $|z|=\sqrt{a^2+b^2}$ et je conclus.`] },
+  { id: 'moduleproduit', c: 'x2', o: 1, t: 'Module d’un produit', y: 'conj module',
+    e: R`Démontrer que, pour tous nombres complexes $z$ et $z'$, $|zz'|=|z|\,|z'|$. On pourra utiliser $|z|^2=z\,\overline z$.`, s: [2, 0, 1],
+    a: [R`Compare les carrés : calcule $|zz'|^2$.`, R`Utilise $|zz'|^2=zz'\,\overline{zz'}$, puis le conjugué d’un produit.`],
+    g: [R`Je présente $z$ et $z'$, et je calcule $|zz'|^2=zz'\,\overline{zz'}$.`, R`J’utilise le conjugué d’un produit pour obtenir $\left(|z|\,|z'|\right)^2$.`, R`Je justifie le passage aux modules : deux réels **positifs** de même carré sont égaux.`] },
+  { id: 'modulepuissance', c: 'x2', o: 1, t: 'Module d’une puissance', y: 'module rec',
+    e: R`Démontrer que, pour tout nombre complexe $z$ et tout entier naturel $n$, $|z^n|=|z|^n$. On pourra utiliser le module d’un produit.`,
+    s: [R`Soit $z$ un nombre complexe. Pour tout entier naturel $n$, on note $P(n)$ : « $|z^n|=|z|^n$ ».`, R`**Initialisation.** $|z^0|=|1|=1$ et $|z|^0=1$, donc $P(0)$ est vraie.`, R`**Hérédité.** Soit $n$ un entier naturel tel que $P(n)$ soit vraie. D’après le module d’un produit, $|z^{n+1}|=|z^n\times z|=|z^n|\times|z|$.`, R`Par hypothèse de récurrence, $|z^{n+1}|=|z|^n\times|z|=|z|^{n+1}$. Donc $P(n+1)$ est vraie.`, R`**Conclusion.** Par récurrence, pour tout entier naturel $n$, $|z^n|=|z|^n$.`],
+    a: [R`Raisonne par récurrence sur $n$.`, R`Écris $z^{n+1}=z^n\times z$ et utilise le module d’un produit.`],
+    g: [R`Je présente $z$ et j’écris la propriété $P(n)$.`, R`J’initialise à $n=0$, avec le calcul des deux membres.`, R`Hérédité : j’écris « Soit $n$ un entier naturel tel que $P(n)$ soit vraie ».`, R`Je dis où sert le module d’un produit et où sert l’hypothèse de récurrence.`, R`Je conclus « pour tout entier naturel $n$ ».`] },
+  { id: 'stabilite', c: 'x2', o: 0, t: R`Le produit et l’inverse restent dans $\mathbb U$`, y: 'conj module',
+    e: R`On note $\mathbb U$ l’ensemble des nombres complexes de module $1$. Démontrer que, si $z$ et $z'$ appartiennent à $\mathbb U$, alors $zz'$ et $\dfrac1z$ appartiennent à $\mathbb U$, et que $\dfrac1z=\overline z$.`, s: [4, 0],
+    a: [R`Appartenir à $\mathbb U$, c’est avoir pour module $1$ : calcule des modules.`, R`Pour la dernière égalité, utilise $z\,\overline z=|z|^2$.`],
+    g: [R`Je calcule $|zz'|=|z|\,|z'|=1$.`, R`Je justifie que $z\neq0$ avant d’écrire $\dfrac1z$, puis je calcule son module.`, R`J’utilise $z\,\overline z=|z|^2=1$ pour conclure $\dfrac1z=\overline z$.`] },
+
+  { id: 'addition', c: 'x3', o: 1, t: 'Une formule d’addition', y: 'trigo vecteur',
+    e: R`Démontrer que, pour tous réels $a$ et $b$, $\cos(a-b)=\cos a\cos b+\sin a\sin b$.`, s: [1, 0],
+    a: [R`Place deux points $A$ et $B$ sur le cercle trigonométrique, repérés par $a$ et $b$.`, R`Calcule $\overrightarrow{OA}\cdot\overrightarrow{OB}$ de deux façons.`],
+    g: [R`Je présente le repère orthonormé et les points $A(\cos a\,;\sin a)$ et $B(\cos b\,;\sin b)$.`, R`Je calcule $\overrightarrow{OA}\cdot\overrightarrow{OB}$ avec les coordonnées.`, R`Je le calcule avec les normes et l’angle, en précisant que $OA=OB=1$.`, R`J’égalise les deux expressions et je conclus « pour tous réels $a$ et $b$ ».`] },
+  { id: 'expproduit', c: 'x3', o: 0, t: 'Produit de deux exponentielles', y: 'trigo expo',
+    e: R`Démontrer que, pour tous réels $\theta$ et $\theta'$, $\mathrm e^{\mathrm i\theta}\times\mathrm e^{\mathrm i\theta'}=\mathrm e^{\mathrm i(\theta+\theta')}$. On pourra utiliser les formules d’addition.`, s: [2, 0],
+    a: [R`Remplace $\mathrm e^{\mathrm i\theta}$ par $\cos\theta+\mathrm i\sin\theta$.`, R`Développe, puis sépare partie réelle et partie imaginaire.`],
+    g: [R`Je présente $\theta$ et $\theta'$ réels, et j’écris la définition $\mathrm e^{\mathrm i\theta}=\cos\theta+\mathrm i\sin\theta$.`, R`Je développe et je sépare les deux parties.`, R`Je cite les formules d’addition pour le cosinus et le sinus.`, R`Je conclus par l’égalité demandée.`] },
+
+  { id: 'zna', c: 'x4', o: 1, t: R`Factorisation de $z^n-a^n$ par $z-a$`, y: 'puissance',
+    e: R`Démontrer que, pour tous complexes $z$ et $a$ et tout entier $n\geqslant1$, $z^n-a^n=(z-a)\left(z^{n-1}+az^{n-2}+\dots+a^{n-2}z+a^{n-1}\right)$.`, s: [2, 0],
+    a: [R`Pars du membre de droite et développe.`, R`Écris les deux produits l’un sous l’autre : par $z$, puis par $-a$.`],
+    g: [R`Je présente $z$, $a$ et $n\geqslant1$.`, R`Je développe le produit par $z$.`, R`Je développe le produit par $-a$.`, R`Je dis quels termes s’annulent et je conclus.`] },
+  { id: 'factorisation', c: 'x4', o: 1, t: R`Factorisation de $P(z)$ par $z-a$`, y: 'puissance indice',
+    e: R`Soit $P$ un polynôme de degré $n\geqslant1$ et $a$ un complexe tel que $P(a)=0$. Démontrer qu’il existe un polynôme $Q$ de degré $n-1$ tel que, pour tout complexe $z$, $P(z)=(z-a)\,Q(z)$.`, s: [2, 1],
+    a: [R`Écris $P(z)=P(z)-P(a)$.`, R`Regroupe les termes de même degré : des $z^k-a^k$ apparaissent.`],
+    g: [R`J’écris $P(z)=c_nz^n+\dots+c_1z+c_0$, avec $c_n\neq0$.`, R`J’utilise l’hypothèse $P(a)=0$ pour écrire $P(z)=P(z)-P(a)$.`, R`Je cite la factorisation de $z^k-a^k$ par $z-a$, pour $1\leqslant k\leqslant n$.`, R`Je mets $z-a$ en facteur et je justifie le degré de $Q$.`] },
+  { id: 'racines', c: 'x4', o: 1, t: 'Nombre de solutions et degré', y: 'puissance rec',
+    e: R`Démontrer qu’un polynôme non nul de degré $n$ admet au plus $n$ racines dans $\mathbb C$. On pourra utiliser la factorisation de $P(z)$ par $z-a$ lorsque $P(a)=0$.`, s: [4, 0],
+    a: [R`Raisonne par récurrence sur le degré.`, R`Dans l’hérédité, distingue deux cas : le polynôme a une racine, ou il n’en a pas.`, R`Un produit est nul si et seulement si l’un de ses facteurs est nul.`],
+    g: [R`J’écris la propriété : « tout polynôme de degré $n$ a au plus $n$ racines ».`, R`J’initialise au degré $0$ : une constante **non nulle** n’a pas de racine.`, R`Hérédité : je traite le cas où $P$, de degré $n+1$, n’a pas de racine.`, R`Sinon, je factorise $P(z)=(z-a)\,Q(z)$, avec $Q$ de degré $n$.`, R`Je justifie qu’une racine de $P$ est $a$ ou une racine de $Q$, et je conclus.`] },
+
+  { id: 'un', c: 'x5', o: 1, t: R`L’ensemble $\mathbb U_n$ des racines $n$-ièmes de l’unité`, y: 'expo module',
+    e: R`Soit $n$ un entier naturel non nul. Démontrer que l’équation $z^n=1$ a exactement $n$ solutions dans $\mathbb C$ : les nombres $\mathrm e^{\frac{2\mathrm ik\pi}n}$, pour $k$ entier allant de $0$ à $n-1$.`, s: [3, 0],
+    a: [R`Commence par trouver le module de $z$.`, R`Écris $z=\mathrm e^{\mathrm i\theta}$ avec $\theta\in[0\,;2\pi[$, et cherche $\theta$.`, R`Encadre $k$ avec la condition $0\leqslant\theta<2\pi$.`],
+    g: [R`Je démontre que $|z|=1$, en disant que $|z|$ est un réel positif.`, R`J’écris $z=\mathrm e^{\mathrm i\theta}$, avec $\theta\in[0\,;2\pi[$.`, R`Je raisonne par équivalences : $z^n=1\iff n\theta=2k\pi$, avec $k$ entier relatif.`, R`Je trouve les $n$ valeurs de $k$ avec $0\leqslant\theta<2\pi$.`, R`Je justifie que ces $n$ nombres sont **distincts**.`] },
+  { id: 'sommeun', c: 'x5', o: 0, t: R`Somme des racines $n$-ièmes de l’unité`, y: 'expo puissance grec',
+    e: R`Démontrer que, pour tout entier $n\geqslant2$, la somme des racines $n$-ièmes de l’unité est nulle.`, s: [4, 0],
+    a: [R`Toutes les racines sont des puissances de $\omega=\mathrm e^{2\mathrm i\pi/n}$.`, R`C’est la somme des termes d’une suite géométrique.`],
+    g: [R`Je pose $\omega=\mathrm e^{2\mathrm i\pi/n}$ et j’écris les racines $1$, $\omega$, …, $\omega^{n-1}$.`, R`Je justifie que $\omega\neq1$, car $n\geqslant2$, avant de diviser par $1-\omega$.`, R`J’utilise la somme géométrique et $\omega^n=1$ pour conclure.`] },
+  { id: 'angle', c: 'x5', o: 0, t: 'Argument d’un quotient et angle', y: 'vecteur trigo',
+    e: R`Soit $A$, $B$ et $C$ trois points d’affixes $a$, $b$ et $c$, avec $A\neq B$ et $A\neq C$. Démontrer que $\arg\left(\dfrac{c-a}{b-a}\right)=\left(\overrightarrow{AB}\,;\overrightarrow{AC}\right)\ [2\pi]$.`, s: [1, 0],
+    a: [R`Quelle est l’affixe de $\overrightarrow{AB}$ ? Et son argument ?`, R`Utilise l’argument d’un quotient, puis la relation de Chasles pour les angles.`],
+    g: [R`J’écris que $\overrightarrow{AB}$ et $\overrightarrow{AC}$ ont pour affixes $b-a$ et $c-a$, **non nulles**.`, R`J’interprète $\arg(b-a)$ et $\arg(c-a)$ comme des angles avec $\vec u$.`, R`J’utilise l’argument d’un quotient, modulo $2\pi$.`, R`Je cite la relation de Chasles et je conclus.`] },
+
+  { id: 'combinaison', c: 'x6', o: 0, t: 'Diviser une combinaison linéaire', y: 'arith',
+    e: R`Soit $a$, $b$ et $c$ trois entiers relatifs. Démontrer que, si $a$ divise $b$ et si $a$ divise $c$, alors, pour tous entiers relatifs $u$ et $v$, $a$ divise $ub+vc$.`, s: [1, 0],
+    a: [R`Traduis « $a$ divise $b$ » par une égalité.`, R`Mets $a$ en facteur dans $ub+vc$.`],
+    g: [R`Je traduis les hypothèses : $b=ka$ et $c=k'a$, avec $k$ et $k'$ entiers relatifs.`, R`Je présente $u$ et $v$, puis je mets $a$ en facteur.`, R`Je précise que $uk+vk'$ est un **entier relatif**, puis je conclus.`] },
+  { id: 'congproduit', c: 'x6', o: 0, t: 'Produit de deux congruences', y: 'arith',
+    e: R`Soit $n$ un entier naturel non nul et $a$, $b$, $c$ et $d$ quatre entiers relatifs. Démontrer que, si $a\equiv b\ [n]$ et $c\equiv d\ [n]$, alors $ac\equiv bd\ [n]$.`, s: [3, 0],
+    a: [R`$a\equiv b\ [n]$ signifie que $n$ divise $a-b$.`, R`Ajoute et enlève $bc$ dans $ac-bd$.`],
+    g: [R`Je traduis les hypothèses : $n$ divise $a-b$ et $n$ divise $c-d$.`, R`J’écris $ac-bd=c(a-b)+b(c-d)$.`, R`Je cite la propriété des combinaisons linéaires et je conclus.`] },
+
+  { id: 'bezout', c: 'x7', o: 1, t: R`Le PGCD s’écrit $ax+by$`, y: 'arith',
+    e: R`Soit $a$ et $b$ deux entiers non tous nuls et $d$ leur PGCD. Démontrer qu’il existe deux entiers relatifs $u$ et $v$ tels que $au+bv=d$.`, s: [2, 0],
+    a: [R`Considère l’ensemble des entiers strictement positifs de la forme $ax+by$.`, R`Prends son plus petit élément $m$, et divise $a$ par $m$.`, R`Montre ensuite que $m\leqslant d$ et que $d\leqslant m$.`],
+    g: [R`Je présente l’ensemble $E$ et je justifie qu’il n’est **pas vide**.`, R`Je nomme son plus petit élément $m=au+bv$.`, R`J’écris la division euclidienne de $a$ par $m$, avec $0\leqslant r<m$.`, R`Je montre que $r=0$, car sinon $r$ serait dans $E$ et plus petit que $m$. Je conclus que $m$ divise $a$, et de même $b$.`, R`Je montre que $m\leqslant d$ et $d\leqslant m$, donc $m=d$.`] },
+  { id: 'gauss', c: 'x7', o: 1, t: 'Théorème de Gauss', y: 'arith',
+    e: R`Soit $a$, $b$ et $c$ trois entiers non nuls. Démontrer que, si $a$ divise $bc$ et si $a$ et $b$ sont premiers entre eux, alors $a$ divise $c$.`, s: [3, 0],
+    a: [R`Quel théorème utilise l’hypothèse « premiers entre eux » ?`, R`Multiplie l’égalité de Bézout par $c$.`],
+    g: [R`Je cite le théorème de Bézout, avec l’hypothèse « $a$ et $b$ premiers entre eux ».`, R`Je présente $u$ et $v$ entiers relatifs tels que $au+bv=1$.`, R`Je multiplie par $c$ : $acu+bcv=c$.`, R`Je justifie que $a$ divise chacun des deux termes, donc leur somme $c$.`] },
+  { id: 'euclide', c: 'x7', o: 0, t: 'Le principe de l’algorithme d’Euclide', y: 'arith',
+    e: R`Soit $a$ et $b$ deux entiers naturels non nuls, et $r$ le reste de la division euclidienne de $a$ par $b$. Démontrer que $\mathrm{PGCD}(a\,;b)=\mathrm{PGCD}(b\,;r)$.`, s: [1, 0],
+    a: [R`Montre que les deux couples ont les mêmes diviseurs communs.`, R`Il y a deux sens à démontrer.`],
+    g: [R`J’écris la division euclidienne $a=bq+r$.`, R`Je montre qu’un diviseur commun à $a$ et $b$ divise $r$.`, R`Je montre la réciproque : un diviseur commun à $b$ et $r$ divise $a$.`, R`Je conclus : mêmes diviseurs communs, donc même PGCD.`] },
+  { id: 'inversemod', c: 'x7', o: 0, t: R`Existence d’un inverse modulo $n$`, y: 'arith',
+    e: R`Soit $a$ un entier relatif et $n$ un entier, $n\geqslant2$. Démontrer que $a$ admet un inverse modulo $n$ si et seulement si $a$ et $n$ sont premiers entre eux.`, s: [4, 0],
+    a: [R`Traduis $au\equiv1\ [n]$ par une égalité entre entiers.`, R`Reconnais une relation de Bézout.`],
+    g: [R`Je traduis : $a$ a un inverse modulo $n$ si et seulement s’il existe un entier $u$ tel que $au\equiv1\ [n]$.`, R`J’écris l’égalité $au+n(-k)=1$, avec $k$ entier.`, R`Je cite le théorème de Bézout, qui donne les **deux sens**.`] },
+
+  { id: 'infinite', c: 'x8', o: 1, t: 'Il y a une infinité de nombres premiers', y: 'arith indice',
+    e: R`Démontrer que l’ensemble des nombres premiers est infini.`, s: [1, 0],
+    a: [R`Raisonne par l’absurde.`, R`Considère le produit de tous les nombres premiers, plus $1$.`],
+    g: [R`J’annonce un raisonnement par l’absurde et je nomme les nombres premiers $p_1$, …, $p_n$.`, R`Je pose $N=p_1\times\dots\times p_n+1$ et je dis que $N\geqslant2$ a un diviseur premier.`, R`Je montre que ce diviseur diviserait $1$.`, R`J’écris la contradiction et je conclus.`] },
+  { id: 'fermat', c: 'x8', o: 0, t: 'Petit théorème de Fermat', y: 'arith puissance',
+    e: R`Soit $p$ un nombre premier et $a$ un entier que $p$ ne divise pas. Démontrer que $a^{p-1}\equiv1\ [p]$. On pourra étudier les restes de $a$, $2a$, …, $(p-1)a$ dans la division par $p$.`,
+    s: [R`Pour $k$ entier allant de $1$ à $p-1$, on note $r_k$ le reste de la division euclidienne de $ka$ par $p$.`, R`**Aucun reste n’est nul.** Si $p$ divisait $ka$, comme $p$ est premier et ne divise pas $a$, $p$ et $a$ seraient premiers entre eux, et $p$ diviserait $k$ d’après le théorème de Gauss. C’est impossible, car $1\leqslant k\leqslant p-1$.`, R`**Les restes sont distincts.** Si $r_k=r_j$ avec $1\leqslant j<k\leqslant p-1$, alors $p$ divise $(k-j)a$. Or $1\leqslant k-j\leqslant p-1$ : c’est impossible, d’après le point précédent.`, R`Les $p-1$ restes sont donc, dans un certain ordre, les entiers $1$, $2$, …, $p-1$. On multiplie les congruences $ka\equiv r_k\ [p]$ : $(p-1)!\;a^{p-1}\equiv(p-1)!\ [p]$.`, R`Donc $p$ divise $(p-1)!\left(a^{p-1}-1\right)$. Comme $p$ est premier, il est premier avec chacun des entiers $1$, $2$, …, $p-1$, donc avec leur produit $(p-1)!$.`, R`**Conclusion.** D’après le théorème de Gauss, $p$ divise $a^{p-1}-1$, c’est-à-dire $a^{p-1}\equiv1\ [p]$.`],
+    a: [R`Montre qu’aucun de ces restes n’est nul, puis qu’ils sont tous différents.`, R`Multiplie toutes les congruences entre elles : $(p-1)!$ apparaît des deux côtés.`, R`Pour simplifier par $(p-1)!$, utilise le théorème de Gauss.`],
+    g: [R`Je montre qu’aucun reste n’est nul, avec le théorème de Gauss.`, R`Je montre que les restes sont deux à deux distincts.`, R`J’en déduis que ce sont les entiers de $1$ à $p-1$, dans un certain ordre.`, R`Je multiplie les congruences pour obtenir $(p-1)!\;a^{p-1}\equiv(p-1)!\ [p]$.`, R`Je justifie que $p$ et $(p-1)!$ sont premiers entre eux avant de simplifier.`] },
+
+  { id: 'chaines', c: 'x9', o: 1, t: R`Nombre de chaînes de longueur $n$`, y: 'matrice rec indice',
+    e: R`Soit $M$ la matrice d’adjacence d’un graphe et $n\geqslant1$ un entier. Démontrer que le coefficient ligne $i$, colonne $j$ de $M^n$ est le nombre de chaînes de longueur $n$ qui vont du sommet $i$ au sommet $j$.`, s: [4, 0],
+    a: [R`Raisonne par récurrence sur $n$, à partir de $n=1$.`, R`Coupe une chaîne de longueur $n+1$ juste avant sa dernière arête.`, R`Reconnais le calcul d’un coefficient du produit $M^n\times M$.`],
+    g: [R`J’écris la propriété $P(n)$ « pour tous sommets $i$ et $j$ ».`, R`J’initialise à $n=1$ avec la définition de la matrice d’adjacence.`, R`Hérédité : je décompose une chaîne de longueur $n+1$ en une chaîne de longueur $n$, puis une arête.`, R`Pour chaque sommet $k$, je compte les chaînes, puis j’additionne sur tous les sommets $k$.`, R`Je reconnais le coefficient de $M^n\times M=M^{n+1}$ et je conclus.`] },
+  { id: 'degres', c: 'x9', o: 0, t: 'Somme des degrés', y: 'indice',
+    e: R`Démontrer que la somme des degrés des sommets d’un graphe est égale au double du nombre d’arêtes.`, s: [1, 0],
+    a: [R`Combien d’extrémités a une arête ?`, R`Compte combien de fois chaque arête apparaît dans la somme.`],
+    g: [R`Je rappelle que le degré d’un sommet compte les arêtes dont il est une extrémité.`, R`Je dis que chaque arête est comptée **exactement deux fois**.`, R`Je conclus par l’égalité demandée.`] },
+
+  { id: 'inversible', c: 'x10', o: 0, t: 'Matrice inversible d’ordre 2', y: 'matrice',
+    e: R`Soit $A=\begin{pmatrix}a&b\\c&d\end{pmatrix}$. Démontrer que $A$ est inversible si et seulement si $ad-bc\neq0$.`, s: [2, 0],
+    a: [R`Calcule le produit de $A$ par $\begin{pmatrix}d&-b\\-c&a\end{pmatrix}$.`, R`Pour l’autre sens, suppose $ad-bc=0$ et $A$ inversible, et cherche une contradiction.`],
+    g: [R`Je calcule le produit et je trouve $(ad-bc)\,I_2$, dans les **deux ordres**.`, R`Si $ad-bc\neq0$, je divise et je donne $A^{-1}$.`, R`Si $ad-bc=0$, je raisonne par l’absurde : $A$ serait la matrice nulle, qui n’est pas inversible.`, R`Je conclus par l’équivalence.`] },
+  { id: 'puissancemat', c: 'x10', o: 0, t: 'Puissances avec une matrice diagonale', y: 'matrice rec',
+    e: R`Soit $A$, $P$ et $D$ trois matrices carrées de même ordre, avec $P$ inversible et $A=PDP^{-1}$. Démontrer que, pour tout entier naturel $n$, $A^n=PD^nP^{-1}$.`, s: [3, 0],
+    a: [R`Raisonne par récurrence sur $n$.`, R`Dans l’hérédité, $P^{-1}P$ apparaît au milieu du produit.`],
+    g: [R`J’écris la propriété, avec un nom différent de la matrice $P$.`, R`J’initialise à $n=0$ : $PD^0P^{-1}=I=A^0$.`, R`Hérédité : j’écris $A^{n+1}=A^n\times A$ et j’utilise l’hypothèse de récurrence.`, R`Je justifie la simplification par $P^{-1}P=I$, sans changer l’**ordre** des matrices.`, R`Je conclus « pour tout entier naturel $n$ ».`] },
+  { id: 'suitemat', c: 'x10', o: 0, t: 'Se ramener à une relation plus simple', y: 'matrice indice',
+    e: R`On considère une suite de matrices colonnes $(U_n)$ telle que, pour tout entier naturel $n$, $U_{n+1}=AU_n+C$. Soit $X$ une matrice colonne telle que $X=AX+C$. On pose, pour tout entier naturel $n$, $V_n=U_n-X$. Démontrer que, pour tout entier naturel $n$, $V_{n+1}=AV_n$.`, s: [4, 0],
+    a: [R`Pars de $V_{n+1}=U_{n+1}-X$.`, R`Remplace $U_{n+1}$ et $X$ par leurs expressions : $C$ disparaît.`],
+    g: [R`Je présente $n$ entier naturel et j’écris $V_{n+1}=U_{n+1}-X$.`, R`Je remplace $U_{n+1}$ par $AU_n+C$ et $X$ par $AX+C$.`, R`Je mets $A$ en facteur **à gauche** et je conclus.`] },
+
+  { id: 'markov', c: 'x11', o: 1, t: R`Passer de l’état $i$ à l’état $j$ en $n$ transitions`, y: 'matrice rec indice proba',
+    e: R`Soit $P=(p_{ij})$ la matrice de transition d’une chaîne de Markov $(X_n)$ et $\pi_n$ la matrice ligne de la distribution après $n$ transitions. Démontrer que, pour tout entier naturel $n$, $\pi_n=\pi_0P^n$. En déduire que la probabilité de passer de l’état $i$ à l’état $j$ en $n$ transitions est le coefficient ligne $i$, colonne $j$ de $P^n$.`,
+    s: [R`Soit $n$ un entier naturel. Les événements $\{X_n=i\}$, pour tous les états $i$, forment une partition de l’univers.`, R`D’après la formule des probabilités totales, pour tout état $j$, la probabilité de $\{X_{n+1}=j\}$ est la somme, pour tous les états $i$, de $P(X_n=i)\times p_{ij}$. C’est le coefficient de la colonne $j$ du produit $\pi_nP$. Donc $\pi_{n+1}=\pi_nP$.`, R`**Récurrence.** On note $H(n)$ : « $\pi_n=\pi_0P^n$ ». $\pi_0P^0=\pi_0I=\pi_0$, donc $H(0)$ est vraie. Soit $n$ un entier naturel tel que $H(n)$ soit vraie : $\pi_{n+1}=\pi_nP=\pi_0P^n\times P=\pi_0P^{n+1}$, donc $H(n+1)$ est vraie. Par récurrence, pour tout entier naturel $n$, $\pi_n=\pi_0P^n$.`, R`**De $i$ à $j$.** On part de l’état $i$ : $\pi_0$ est la matrice ligne dont le coefficient de la colonne $i$ vaut $1$ et dont les autres sont nuls. Alors $\pi_0P^n$ est la ligne $i$ de $P^n$.`, R`**Conclusion.** Le coefficient de la colonne $j$ de $\pi_n$ est la probabilité d’être dans l’état $j$ après $n$ transitions. C’est donc le coefficient ligne $i$, colonne $j$ de $P^n$.`],
+    a: [R`Commence par démontrer $\pi_{n+1}=\pi_nP$ avec la formule des probabilités totales.`, R`Démontre ensuite $\pi_n=\pi_0P^n$ par récurrence.`, R`Pour la dernière question, choisis la distribution initiale où l’on est dans l’état $i$ de façon certaine.`],
+    g: [R`Je cite la formule des probabilités totales, avec la partition $\{X_n=i\}$.`, R`J’en déduis $\pi_{n+1}=\pi_nP$.`, R`Je démontre $\pi_n=\pi_0P^n$ par récurrence : initialisation, hérédité, conclusion.`, R`Je choisis $\pi_0$ avec $1$ dans la colonne $i$ et $0$ ailleurs.`, R`Je reconnais la ligne $i$ de $P^n$ et je conclus pour la colonne $j$.`] }
+];
+
 // Écoute : traduit le texte et les formules d’une leçon en phrases à lire à voix haute
 const parle = (() => {
   const GREC = { alpha: 'alpha', beta: 'bêta', gamma: 'gamma', delta: 'delta', Delta: 'delta', varepsilon: 'epsilon', epsilon: 'epsilon', eta: 'êta', theta: 'thêta', lambda: 'lambda', mu: 'mu', nu: 'nu', pi: 'pi', sigma: 'sigma', tau: 'tau', varphi: 'phi', phi: 'phi', Phi: 'phi', omega: 'oméga', Omega: 'oméga', ell: 'l', infty: 'l’infini', langle: 'moyenne de', rangle: '', emptyset: 'ensemble vide', hbar: 'h barre' };
@@ -8890,8 +9040,8 @@ function lisSuite() {
 }
 
 // ---------- Écrans ----------
-const ICOT = { faibles: 'M12 3a9 9 0 1 0 9 9M12 8a4 4 0 1 0 4 4M12 12l8-8M16 4h4v4', calcul: 'M6 3h12v18H6zM9 7h6M9 12h.1M12 12h.1M15 12h.1M9 16h.1M12 16h.1M15 16h.1', 'grand-oral': 'M9 4a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0zM6 11a6 6 0 0 0 12 0M12 17v4M9 21h6', quiz: 'M9 9a3 3 0 1 1 4 2.8c-.7.3-1 .8-1 1.7M12 17v.1M4 4h16v16H4z', fiches: 'M7 7h13v13H7zM4 16V4h12', resumes: 'M6 3h9l4 4v14H6zM9 11h7M9 15h7M9 7h3', blancs: 'M5 4h14v17H5zM9 2h6v4H9zM8 11l2 2 4-4M8 17h8', podcasts: 'M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v6H4zM17 14h3v6h-3z', infographies: 'M4 20h16M7 20v-6M12 20V6M17 20v-9', modeles: 'M4 7h16M4 17h16M9 4v6M15 14v6' };
-const OUTILS = [['faibles', 'Points faibles', '15 minutes ciblées'], ['calcul', 'Calcul', '5 minutes sans calculatrice'], ['grand-oral', 'Grand oral', 'Questions et simulation'], ['quiz', 'Quiz', '10 questions mêlées'], ['fiches', 'Fiches', 'À retourner, au bon moment'], ['resumes', 'Résumés', 'L’essentiel à relire'], ['blancs', 'Examens blancs', 'Maths, SI, philo'], ['podcasts', 'Podcasts', 'Les leçons à écouter'], ['infographies', 'Infographies', 'Un chapitre d’un coup d’œil'], ['modeles', 'Modèles', 'Physique et SI à manipuler']];
+const ICOT = { 'demos-test': 'M5 4h14M5 9h9M5 14h6M13 19l1-4 6-6 3 3-6 6z', faibles: 'M12 3a9 9 0 1 0 9 9M12 8a4 4 0 1 0 4 4M12 12l8-8M16 4h4v4', calcul: 'M6 3h12v18H6zM9 7h6M9 12h.1M12 12h.1M15 12h.1M9 16h.1M12 16h.1M15 16h.1', 'grand-oral': 'M9 4a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0zM6 11a6 6 0 0 0 12 0M12 17v4M9 21h6', quiz: 'M9 9a3 3 0 1 1 4 2.8c-.7.3-1 .8-1 1.7M12 17v.1M4 4h16v16H4z', fiches: 'M7 7h13v13H7zM4 16V4h12', resumes: 'M6 3h9l4 4v14H6zM9 11h7M9 15h7M9 7h3', blancs: 'M5 4h14v17H5zM9 2h6v4H9zM8 11l2 2 4-4M8 17h8', podcasts: 'M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v6H4zM17 14h3v6h-3z', infographies: 'M4 20h16M7 20v-6M12 20V6M17 20v-9', modeles: 'M4 7h16M4 17h16M9 4v6M15 14v6' };
+const OUTILS = [['faibles', 'Points faibles', '15 minutes ciblées'], ['calcul', 'Calcul', '5 minutes sans calculatrice'], ['demos-test', 'Démonstrations', 'À rédiger, maths expertes'], ['grand-oral', 'Grand oral', 'Questions et simulation'], ['quiz', 'Quiz', '10 questions mêlées'], ['fiches', 'Fiches', 'À retourner, au bon moment'], ['resumes', 'Résumés', 'L’essentiel à relire'], ['blancs', 'Examens blancs', 'Maths, SI, philo'], ['podcasts', 'Podcasts', 'Les leçons à écouter'], ['infographies', 'Infographies', 'Un chapitre d’un coup d’œil'], ['modeles', 'Modèles', 'Physique et SI à manipuler']];
 const tuile = (r, n, d, i) => `<a class="tuile" href="#${r}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICOT[i]}"/></svg><b>${n}</b><small>${d}</small></a>`;
 const grille = () => { const d = duesF().length + neuvesF().length; return `<section class="carte"><h2>Réviser autrement</h2><div class="grille">${OUTILS.map(([r, n, t]) => tuile(r, n, r === 'fiches' && d ? pl(d, 'fiche') + ' aujourd’hui' : t, r)).join('')}</div></section>`; };
 const grilleCh = K => `<section class="carte"><h2>Réviser ce chapitre</h2><div class="grille">${tuile(K.slug + '-resume', 'Résumé', 'L’essentiel', 'resumes')}${tuile(K.slug + '-fiches', 'Fiches', suesF(K) + ' sues sur ' + fiches(K.id).length, 'fiches')}${tuile(K.slug + '-podcast', 'Podcast', 'À écouter', 'podcasts')}${tuile(K.slug + '-infographie', 'Infographie', 'D’un coup d’œil', 'infographies')}</div></section>`;
@@ -9811,6 +9961,106 @@ function propreBac(o, n) {
   if (Array.isArray(g.h)) B.go.h = g.h.slice(-60).filter(x => Array.isArray(x) && (x[0] === 'moi1' || x[0] === 'moi2' || GO_Q.some(q => q.id === x[0])) && estDate(x[1]) && Array.isArray(x[2]) && x[2].length === 5 && x[2].every(v => [1, 2, 3, 4].includes(v))).map(x => [x[0], x[1], x[2]]);
 }
 
+// ---------- Démonstrations de maths expertes : lecture, puis rédaction corrigée avec une grille ----------
+const DEM = Object.fromEntries(DEMOS.map(d => [d.id, d])), MAXD = 6000;
+DEMOS.forEach(d => { const s = d.s; if (typeof s[0] === 'number') d.s = CH[d.c].LECONS[s[0] - 1].b.filter(b => b[0] === 'dem')[s[1]][2].slice(s[2] || 0, s[3]); });
+const demosDe = c => DEMOS.filter(d => d.c === c), etatD = id => S.dem[id] || (S.dem[id] = { x: '', v: 0, et: 0, due: '', n: 0, m: 0 });
+const duesD = () => DEMOS.filter(d => { const x = S.dem[d.id]; return x && x.n && x.et < 3 && x.due <= jour(); });
+const badgeD = d => `<span class="badge${d.o ? ' ok' : ''}">${d.o ? 'Au programme' : 'Pour aller plus loin'}</span>`;
+const dejaD = d => { const x = S.dem[d.id]; return !x || !x.n ? (x && x.x.trim() ? 'Brouillon commencé' : d.o ? 'Au programme' : 'Pour aller plus loin') : x.et >= 3 ? 'Sue ✓' : x.m + ' points sur ' + d.g.length + ', à refaire ' + (x.due <= jour() ? 'aujourd’hui' : quand(x.due)); };
+
+// Touches : [texte de la touche, ce qu’elle écrit, nom lu à voix haute] ; ‸ marque la place du curseur. « barre » a sa propre action.
+const TOUCHES = {
+  base: ['=', '≠', '×', '≤', '≥', '⇒', '⇔', '∈', ['a/b', '(‸)/()', 'fraction'], ['xⁿ', '^(‸)', 'exposant'], ['√', '√(‸)', 'racine carrée'], '…'],
+  conj: [['z̄', 'z̄', 'z barre'], ['z̄′', 'z̄\'', 'z prime barre'], ['barre', '', 'mettre une barre au-dessus'], ['i²', 'i²'], 'ℂ', 'ℝ'],
+  module: [['|z|', '|z|'], ['|z′|', '|z\'|'], ['| |', '|‸|', 'module'], '²', '𝕌'],
+  rec: ['P(n)', 'P(n+1)', 'ℕ', ['zⁿ', 'zⁿ'], ['ⁿ⁺¹', 'ⁿ⁺¹', 'exposant n plus 1']],
+  binome: [['Σ', 'Σ(k=0 ; n) ‸', 'somme de k égale 0 à n'], ['(n k)', 'binom(n ; k)', 'coefficient binomial k parmi n'], ['aⁿ⁻ᵏ', 'aⁿ⁻ᵏ'], ['bᵏ', 'bᵏ'], ['(a+b)ⁿ', '(a+b)ⁿ']],
+  puissance: ['ⁿ', ['ⁿ⁻¹', 'ⁿ⁻¹', 'exposant n moins 1'], ['ᵏ', 'ᵏ', 'exposant k'], ['zⁿ', 'zⁿ'], ['aⁿ', 'aⁿ'], 'ℂ'],
+  indice: [['xₙ', '_(‸)', 'indice'], ['ₙ', 'ₙ', 'indice n'], ['ₙ₊₁', 'ₙ₊₁', 'indice n plus 1'], ['₀', '₀', 'indice 0'], ['ₖ', 'ₖ', 'indice k']],
+  trigo: ['θ', 'π', ['cos', 'cos(‸)'], ['sin', 'sin(‸)'], ['θ′', 'θ\'', 'theta prime'], '[2π]'],
+  expo: [['e^iθ', 'e^(iθ)', 'exponentielle de i thêta'], ['e^', 'e^(‸)', 'exponentielle'], ['2ikπ/n', 'e^((2ikπ)/(n))', 'exponentielle de 2 i k pi sur n'], 'θ', 'π', '𝕌ₙ'],
+  grec: ['ω', ['ωⁿ', 'ωⁿ']],
+  vecteur: [['OA→', 'vec(OA)', 'vecteur O A'], ['vec', 'vec(‸)', 'vecteur'], ['·', ' · ', 'produit scalaire'], ['u→', 'vec(u)', 'vecteur u'], ['( ; )', '(‸ ; )', 'couple']],
+  arith: ['≡', ['[n]', ' [n]'], ['| divise', ' divise ', 'divise'], 'ℤ', 'PGCD(a ; b)', '<', '!'],
+  matrice: [['matrice', '[a ; b | c ; d]', 'matrice deux lignes, deux colonnes'], ['⁻¹', '⁻¹', 'exposant moins 1'], ['Mⁿ', 'Mⁿ'], ['I₂', 'I₂', 'matrice identité']],
+  proba: ['π', ['πₙ', 'πₙ'], ['πₙ₊₁', 'πₙ₊₁'], ['π₀', 'π₀'], ['{Xₙ = i}', '{Xₙ = i}'], ['Pⁿ', 'Pⁿ']]
+};
+const touchesDe = d => { const vu = new Set(); return ['base', ...d.y.split(' ')].reverse().flatMap(g => TOUCHES[g]).filter(Boolean).map(t => Array.isArray(t) ? t : [t, t]).filter(t => !vu.has(t[1] || t[0]) && vu.add(t[1] || t[0])); };
+
+// Aperçu : écrit proprement barre(…), vec(…), √(…), (…)/(…), ^(…), _(…), binom(…), Σ(…) et les matrices [a ; b | c ; d]
+function apercu(s) {
+  const fin = i => { const o = s[i], f = o === '(' ? ')' : ']'; let n = 0; for (let j = i; j < s.length; j++) { if (s[j] === '\n') return -1; if (s[j] === o) n++; else if (s[j] === f && !--n) return j; } return -1; }, coupe = t => { const l = ['']; let n = 0; for (const c of t) { if (c === '(') n++; if (c === ')') n--; if (c === ';' && !n) l.push(''); else l[l.length - 1] += c; } return l.map(x => x.trim()); };
+  let r = '';
+  for (let i = 0; i < s.length;) {
+    let m = /^(barre|vec|binom|√|Σ)\(/.exec(s.slice(i, i + 7)), j;
+    if (m && (j = fin(i + m[0].length - 1)) > 0) {
+      const t = s.slice(i + m[0].length, j), a = coupe(t); i = j + 1;
+      r += m[1] === 'barre' ? `<span class="sur">${apercu(t)}</span>` : m[1] === 'vec' ? `<span class="vct">${apercu(t)}</span>` : m[1] === '√' ? `√<span class="sur">${apercu(t)}</span>` : m[1] === 'binom' ? `<span class="pil">(<span><span>${apercu(a[0])}</span><span>${apercu(a[1] || '')}</span></span>)</span>` : `<span class="som"><small>${apercu(a[1] || '')}</small><span>Σ</span><small>${apercu(a[0])}</small></span>`; continue;
+    }
+    if (s[i] === '(' && (j = fin(i)) > 0 && s.startsWith('/(', j + 1)) { const k = fin(j + 2); if (k > 0) { r += `<span class="fra"><span>${apercu(s.slice(i + 1, j))}</span><span>${apercu(s.slice(j + 3, k))}</span></span>`; i = k + 1; continue; } }
+    if (s[i] === '[' && (j = fin(i)) > 0 && s.slice(i, j).includes('|') && s.slice(i, j).includes(';')) { const l = s.slice(i + 1, j).split('|').map(coupe); r += `<span class="mtr" style="grid-template-columns:repeat(${Math.max(...l.map(x => x.length))},auto)">${l.map(x => x.map(c => `<span>${apercu(c)}</span>`).join('')).join('')}</span>`; i = j + 1; continue; }
+    if ((s[i] === '^' || s[i] === '_') && i) { const b = s[i] === '^' ? 'sup' : 'sub'; if (s[i + 1] === '(' && (j = fin(i + 1)) > 0) { r += `<${b}>${apercu(s.slice(i + 2, j))}</${b}>`; i = j + 1; continue; } if ((m = /^[+−-]?(\d+|\p{L})/u.exec(s.slice(i + 1, i + 12)))) { r += `<${b}>${esc(m[0])}</${b}>`; i += 1 + m[0].length; continue; } }
+    if ((m = /^(\p{L})[\u0304\u0305]/u.exec(s.slice(i, i + 3)))) { r += `<span class="sur">${esc(m[1])}</span>`; i += m[0].length; continue; }
+    const c = String.fromCodePoint(s.codePointAt(i)); r += c === '\n' ? '<br>' : esc(c); i += c.length;
+  }
+  return r;
+}
+// Barre au-dessus de la sélection, sinon de la lettre ou de la parenthèse qui précède le curseur. Rend [texte, curseur].
+function poseBarre(x, a, b) {
+  if (a === b) {
+    const p = /(\p{L})('*)$/u.exec(x.slice(0, a));
+    if (p) { const i = a - p[0].length; return [x.slice(0, i) + p[1] + '\u0304' + p[2] + x.slice(a), a + 1]; }
+    if (x[a - 1] === ')') { let n = 0; for (let i = a - 1; i >= 0; i--) { if (x[i] === ')') n++; if (x[i] === '(' && !--n) return [x.slice(0, i) + 'barre' + x.slice(i), a + 5]; } }
+    return [x.slice(0, a) + 'barre()' + x.slice(a), a + 6];
+  }
+  const t = x.slice(a, b); return /^\p{L}$/u.test(t) ? [x.slice(0, b) + '\u0304' + x.slice(b), b + 1] : [x.slice(0, a) + 'barre(' + t + ')' + x.slice(b), b + 7];
+}
+let demT = 0; const demGarde = () => { if (demT) { clearTimeout(demT); demT = 0; sauver(); } };
+function demEcrit(x) { const id = location.hash.slice(6); if (!DEM[id]) return; etatD(id).x = x.slice(0, MAXD); $('demap').innerHTML = apercu(x) || '<span class="gris">Ta copie s’affiche ici, avec les barres, les fractions et les exposants.</span>'; clearTimeout(demT); demT = setTimeout(demGarde, 500); }
+document.getElementById('app').addEventListener('input', e => { if (e.target.id === 'demx') demEcrit(e.target.value); });
+document.getElementById('app').addEventListener('mousedown', e => { if (e.target.closest('[data-a=dtou]')) e.preventDefault(); }); // le clavier du téléphone reste ouvert
+addEventListener('pagehide', demGarde); addEventListener('hashchange', demGarde);
+
+const etapesD = d => `<div class="copie">${d.s.map(l => `<p>${T(l)}</p>`).join('')}</div>`;
+const VD = {
+  demos(K) {
+    const l = demosDe(K.id), p = l.filter(d => d.o).length;
+    return tete('Démonstrations', K.nom, K.slug) + `<main><div class="lecture"><p>${p ? pl(p, 'démonstration est', 'démonstrations sont') + ' au programme dans ce chapitre.' : 'Le programme n’en impose aucune dans ce chapitre. Celles-ci t’aident à comprendre le cours.'} Lis-les un crayon à la main, puis rédige-les sans regarder.</p>${l.map(d => `<section class="carte"><div class="rang" style="justify-content:space-between"><h2>${T(d.t)}</h2>${badgeD(d)}</div><div class="th"><p>${T(d.e)}</p></div><h3>Démonstration</h3>${etapesD(d)}<div><a class="bt" href="#demo-${d.id}">La rédiger de mémoire</a></div></section>`).join('')}<section class="carte liste">${lien('demonstrations', 'Toutes les démonstrations', 'Les 11 chapitres de maths expertes')}</section>${sources(['demo'], 'Démonstrations rédigées pour l’appli.')}</div></main>`;
+  },
+  demosTout() {
+    return tete('Démonstrations', 'Maths expertes, chapitre par chapitre', 'cours') + `<main><div class="lecture"><p>${DEMOS.filter(d => d.o).length} démonstrations couvrent toute la liste du programme officiel. Les autres viennent des leçons et vont plus loin.</p><section class="carte liste">${PRETS.filter(K => K.mat === 'x').map(K => { const l = demosDe(K.id), p = l.filter(d => d.o).length; return lien(K.slug + '-demos', K.nom, pl(l.length, 'démonstration') + (p ? ', dont ' + p + ' au programme' : ', pour aller plus loin')); }).join('')}</section><div><a class="bt" href="#demos-test">M’entraîner à les rédiger</a></div>${sources(['demo'])}</div></main>`;
+  },
+  demosTest() {
+    const due = duesD(), su = DEMOS.filter(d => S.dem[d.id] && S.dem[d.id].et >= 3).length, vus = PRETS.filter(K => K.mat === 'x' && S.vus[K.id]), neuve = d => !(S.dem[d.id] && S.dem[d.id].n), p = due[0] || DEMOS.find(d => d.o && neuve(d) && S.vus[d.c]) || DEMOS.find(d => d.o && neuve(d)) || DEMOS.find(neuve) || DEMOS[0];
+    const grp = K => `<details class="grp"${vus.includes(K) || !vus.length && K === PRETS.find(x => x.mat === 'x') ? ' open' : ''}><summary>${K.nom}</summary><div>${demosDe(K.id).map(d => lien('demo-' + d.id, T(d.t), dejaD(d))).join('')}</div></details>`;
+    return tete('Rédiger une démonstration', 'Maths expertes, sans regarder le cours', 'reviser') + `<main><div class="deux"><div class="pile"><section class="carte"><p class="note">${su} / ${DEMOS.length}</p><p>${su ? pl(su, 'démonstration sue', 'démonstrations sues') + '. Continue.' : 'Une démonstration est sue quand tu la réussis trois fois, à plusieurs jours d’écart.'}</p><h2>${due.length ? 'À refaire aujourd’hui' : 'Prochaine démonstration'}</h2><p>${T(p.t)} <span class="gris">(${chap(p.c).nom})</span></p><div><a class="bt" href="#demo-${p.id}">Commencer</a></div></section><section class="carte"><h2>Comment ça marche</h2><p>1. Lis l’énoncé et rédige, ici ou sur papier.</p><p>2. Demande un indice si tu bloques.</p><p>3. Compare avec la correction et coche seulement ce que tu as écrit.</p></section></div><section class="carte liste"><h2>Choisir une démonstration</h2>${PRETS.filter(K => K.mat === 'x').map(grp).join('')}</section></div></main>`;
+  },
+  demo(d) {
+    const x = etatD(d.id), K = CH[d.c]; if (!U.dg) U.dg = {}; const n = Object.values(U.dg).filter(Boolean).length, h = U.dh || 0;
+    const haut = tete(T(d.t), K.nom, 'demos-test') + `<main><div class="lecture"><section class="carte"><div class="rang" style="justify-content:space-between"><h2>Énoncé</h2>${badgeD(d)}</div><p>${T(d.e)}</p></section>`;
+    if (!x.v) return haut + `<section class="carte"><h2>Ta rédaction</h2><p class="petit gris">Écris ici, ou rédige sur papier puis passe à la correction. Ton brouillon est gardé.</p><div class="tous" role="group" aria-label="Symboles à insérer">${touchesDe(d).map((t, i) => `<button type="button" data-a="dtou" data-v="${i}"${t[2] ? ` aria-label="${t[2]}"` : ''}>${esc(t[0])}</button>`).join('')}</div>${d.y.includes('conj') ? '<p class="petit gris"><b>Pour une barre :</b> écris la lettre, puis touche « barre ». Pour en mettre une sur tout un calcul, sélectionne-le d’abord.</p>' : ''}<label class="champ">Ta copie<textarea id="demx" rows="10" maxlength="${MAXD}" autocomplete="off" autocapitalize="sentences" spellcheck="false">${esc(x.x)}</textarea></label><h3>Aperçu</h3><div id="demap" class="demap" aria-label="Aperçu de ta copie">${apercu(x.x) || '<span class="gris">Ta copie s’affiche ici, avec les barres, les fractions et les exposants.</span>'}</div></section>
+<section class="carte"><h2>Un coup de pouce ?</h2>${d.a.slice(0, h).map((a, i) => `<p class="def"><span><b>Indice ${i + 1}.</b> ${T(a)}</span></p>`).join('')}${h < d.a.length ? `<div>${bt('dind', h ? 'Un autre indice' : 'Voir un indice', '', 'b2')}</div>` : '<p class="petit gris">Tu as vu tous les indices.</p>'}</section><div>${bt('dcor', 'J’ai fini, voir la correction', d.id)}</div></div></main>`;
+    const ok = n === d.g.length, r = U.df;
+    return haut + `${x.x.trim() ? `<section class="carte"><h2>Ta copie</h2><div class="demap">${apercu(x.x)}</div></section>` : ''}<section class="carte"><h2>Correction</h2>${etapesD(d)}<p class="petit gris">Une autre méthode peut être juste. Dans ce cas, montre-la à ton professeur.</p></section>${r ? `<section class="retourq ${ok ? 'oui' : 'non'}" aria-live="polite"><h2>${ok ? 'Tout y est, bravo.' : n + ' points sur ' + d.g.length + ' : tu progresses.'}</h2><p>${ok ? (x.et >= 3 ? 'Cette démonstration est sue.' : 'Elle reviendra ' + quand(x.due) + ', pour la fixer.') : 'Elle reviendra demain.'}</p>${ok ? '' : `<p><b>À travailler :</b></p><ul>${d.g.filter((_, i) => !U.dg[i]).map(g => `<li>${T(g)}</li>`).join('')}</ul>`}</section><div class="rang">${bt('dref', 'La refaire', d.id, 'b2')}<a class="bt b2" href="#${K.slug}-demos">Relire le cours</a><a class="bt" href="#demos-test">Une autre démonstration</a></div>` : `<section class="carte"><h2>Ce que ta copie doit contenir</h2><p>Coche seulement ce qui est écrit, mot pour mot ou avec la même idée.</p><div>${d.g.map((g, i) => `<label class="coche"><input type="checkbox" data-c="dco" data-v="${i}"${U.dg[i] ? ' checked' : ''}><span>${T(g)}</span></label>`).join('')}</div><div class="rang">${bt('dfin', 'Enregistrer : ' + n + ' sur ' + d.g.length, d.id)}${bt('dret', 'Revenir à ma copie', d.id, 'b2')}</div></section>`}</div></main>`;
+  }
+};
+const AD = {
+  dtou(v) {
+    const z = $('demx'), t = touchesDe(DEM[location.hash.slice(6)])[v], a = z.selectionStart, b = z.selectionEnd; let c;
+    if (!t[1]) { const r = poseBarre(z.value, a, b); z.value = r[0]; c = r[1]; }
+    else { const [g, d] = t[1].includes('‸') ? t[1].split('‸') : [t[1], ''], s = t[1].includes('‸') ? z.value.slice(a, b) : ''; z.value = z.value.slice(0, a) + g + s + d + z.value.slice(b); c = a + g.length + s.length; }
+    z.focus({ preventScroll: true }); z.setSelectionRange(c, c); demEcrit(z.value); return true;
+  },
+  dind() { U.dh = (U.dh || 0) + 1; }, dcor(id) { etatD(id).v = 1; U.dg = {}; sauver(); scrollTo(0, 0); }, dret(id) { etatD(id).v = 0; sauver(); },
+  dfin(id) { if (U.df) return; const x = etatD(id), d = DEM[id], n = Object.values(U.dg).filter(Boolean).length, ok = n === d.g.length; if (!ok) x.et = 0; else if (!x.n || x.due <= jour()) x.et = Math.min(3, x.et + 1); x.n++; x.m = n; x.due = plus(jour(), ok ? DELAIS[Math.min(x.et, 2)] : 1); U.df = 1; effort('dem-' + id, 12); sonne(ok ? 'juste' : 'fin'); sauver(); },
+  dref(id) { const x = etatD(id); x.x = ''; x.v = 0; U.dg = {}; U.df = 0; U.dh = 0; sauver(); scrollTo(0, 0); }
+};
+const CD = { dco(v, on) { U.dg[v] = on; } };
+function propreDem(o, n) {
+  DEMOS.forEach(d => { const x = obj(o.dem)[d.id]; if (x && typeof x === 'object') n.dem[d.id] = { x: typeof x.x === 'string' ? x.x.slice(0, MAXD) : '', v: x.v ? 1 : 0, et: num(x.et, 0, 3, 0), due: estDate(x.due) ? x.due : '', n: num(x.n, 0, 9999, 0), m: num(x.m, 0, d.g.length, 0) }; });
+}
+
 'use strict';
 // ---------- Outils ----------
 const $ = i => document.getElementById(i);
@@ -9852,7 +10102,7 @@ const CLE = 'revision-bac.v1', SECOURS = 'revision-bac.secours'; let SEUIL_QCM =
 const MAXC = 60, MAXT = 40000; // cours personnels : nombre et longueur maximale
 const vide = () => ({ lec: {}, qcm: { best: 0, n: 0 }, posees: {}, stat: {}, qz: null, exo: {} }); // progrès d’un chapitre
 const videCon = () => ({ s: {}, p: {}, a: {}, z: null, h: null }); // concours : séries, problèmes, annales, série ouverte, chronomètre
-const neuf = () => ({ v: 1, maj: '', debut: jour(), sauv: '', vus: Object.fromEntries(CHAPITRES.filter(c => c.vu).map(c => [c.id, 1])), revu: {}, ...vide(), ch: {}, der: '', carnet: [], ctrl: [], rep: {}, cours: [], con: videCon(), plan: { jours: [1, 3, 6], duree: 45, geipi: 0, ok: 0, h: {} }, exi: 0, fi: {}, jrs: {}, but: 20, fjr: { d: '', k: [] }, ecole: videEcole(), mod: {}, bac: videBac() });
+const neuf = () => ({ v: 1, maj: '', debut: jour(), sauv: '', vus: Object.fromEntries(CHAPITRES.filter(c => c.vu).map(c => [c.id, 1])), revu: {}, ...vide(), ch: {}, der: '', carnet: [], ctrl: [], rep: {}, cours: [], con: videCon(), plan: { jours: [1, 3, 6], duree: 45, geipi: 0, ok: 0, h: {} }, exi: 0, fi: {}, jrs: {}, but: 20, fjr: { d: '', k: [] }, ecole: videEcole(), mod: {}, bac: videBac(), dem: {} });
 const estDate = s => typeof s === 'string' && /^\d{4}-\d\d-\d\d$/.test(s) && !isNaN(dat(s));
 const num = (x, a, b, def) => Number.isFinite(x) ? Math.min(b, Math.max(a, x)) : def;
 const obj = x => x && typeof x === 'object' ? x : {};
@@ -9876,7 +10126,7 @@ function propre(o) {
   if (Array.isArray(o.carnet)) n.carnet = o.carnet.slice(0, 500).filter(f => f && FAUTES[f.m] && FAUTES[f.m][f.t]).map(f => { const c = typeof f.c === 'string' && Object.hasOwn(CH, f.c) ? f.c : 'm5', K = CH[c], s = typeof f.s === 'string' && Object.hasOwn(K.COMP, f.s) ? f.s : ''; return { m: f.m, t: f.t, c: s ? c : '', s, x: txt(f.x, 300), et: num(f.et, 0, 3, 0), due: estDate(f.due) ? f.due : jour(), n: num(f.n, 1, 999, 1), u: (Array.isArray(f.u) ? f.u : []).filter(i => K.QUESTIONS[i]) }; });
   if (Array.isArray(o.ctrl)) n.ctrl = o.ctrl.slice(0, 100).filter(c => c && PROGRAMMES[c.m] && estDate(c.d) && Array.isArray(c.ch)).map(c => ({ m: c.m, d: c.d, ch: c.ch.filter(i => chap(i) && chap(i).mat === c.m), f: Object.fromEntries(Object.entries(obj(c.f)).filter(([k, v]) => /^[a-z0-9-]{1,30}$/.test(k) && estDate(v))), court: c.court ? 1 : 0, note: num(c.note, 0, 20, null) }));
   REPERES.forEach((_, i) => { const x = obj(o.rep)[i + 1]; if (Array.isArray(x)) n.rep[i + 1] = [num(x[0], 0, 9999, 0), num(x[1], 0, 9999, 0)]; }); // [réussites de suite, réponses]
-  n.exi = o.exi ? 1 : 0; propreOutils(o, n); propreEcole(o, n); propreMod(o, n); propreBac(o, n);
+  n.exi = o.exi ? 1 : 0; propreOutils(o, n); propreEcole(o, n); propreMod(o, n); propreBac(o, n); propreDem(o, n);
   if (Array.isArray(o.cours)) n.cours = o.cours.slice(0, MAXC).filter(c => c && chap(c.c) && typeof c.x === 'string').map(c => ({ c: c.c, t: txt(c.t, 100), x: txt(c.x, MAXT), d: estDate(c.d) ? c.d : jour() }));
   const k = obj(o.con), nn = num;
   CON.SERIES.forEach(e => { const x = obj(k.s)[e.id]; if (Array.isArray(x)) n.con.s[e.id] = [nn(x[0], 0, 16, 0), nn(x[1], 0, 9999, 0)]; });
@@ -10052,6 +10302,7 @@ function aujourdhui() { // ordre : contrôle proche, puis fautes, puis planning
   const l = [];
   ctrlAVenir().forEach(c => repartit(c).filter(t => !t.fait && t.d === jour()).forEach(t => l.push({ t: t.nom, d: 'Contrôle de ' + PROGRAMMES[c.m].nom.toLowerCase() + ', ' + quand(c.d) + '. ' + t.min + ' min', r: 'controle' })));
   const n = dues().length; if (n) l.push({ t: pl(n, 'faute') + ' à reprendre', d: 'Carnet d’erreurs, environ ' + 2 * n + ' min', r: 'carnet-revoir' });
+  const dd = duesD(); if (dd.length) l.push({ t: pl(dd.length, 'démonstration') + ' à refaire', d: 'Maths expertes, environ ' + 12 * dd.length + ' min', r: 'demos-test' });
   if (S.plan.ok) { const c = ctrlAVenir().flatMap(c => repartit(c).filter(t => !t.fait && t.d === jour()).map(t => ({ n: t.min }))), s = placeJour(jour(), [...c, ...(seancesPlan()[jour()] || [])]).find(x => x.t); if (s) l.push({ t: s.t, d: 'Planning, ' + S.plan.duree + ' min à partir de ' + hm(s.a), r: s.r }); }
   return l;
 }
@@ -10170,7 +10421,7 @@ ${MAJ.etat === 'dispo' ? `<section class="carte"><p><b>Une nouvelle version est 
   },
   cours() {
     const o = U.mat || 'm';
-    return tete('Cours', 'À lire quand tu veux, sans lancer de séance.') + `<main><div class="rang">${Object.entries(PROGRAMMES).map(([k, p]) => puce('mat', k, p.nom, k === o)).join('')}</div><section class="carte" style="gap:0">${CHAPITRES.filter(c => c.mat === o).map(c => CH[c.id] ? lien(CH[c.id].slug, c.nom, CH[c.id].LECONS.length + ' leçons, avec exemples' + (S.vus[c.id] ? ', vu en classe' : '')) : `<div class="semaine"><span>${c.nom}</span><span class="petit gris">À venir${S.vus[c.id] ? ', vu en classe' : ''}</span></div>`).join('')}</section><section class="carte liste"><h2>Mes cours</h2>${lien('mes-cours', 'Déposer ou relire un cours', S.cours.length ? pl(S.cours.length, 'cours déposé', 'cours déposés') : 'Aucun pour l’instant')}</section>${o === 'p' ? `<section class="carte liste"><h2>Le vocabulaire</h2>${lien('reperes', 'Repères', 'Les 31 distinctions du programme')}</section>` : ''}<p class="petit gris">Chapitres tirés de : ${ext(PROGRAMMES[o].src, PROGRAMMES[o].titre)}. Le découpage peut différer de celui du professeur.</p></main>`;
+    return tete('Cours', 'À lire quand tu veux, sans lancer de séance.') + `<main><div class="rang">${Object.entries(PROGRAMMES).map(([k, p]) => puce('mat', k, p.nom, k === o)).join('')}</div><section class="carte" style="gap:0">${CHAPITRES.filter(c => c.mat === o).map(c => CH[c.id] ? lien(CH[c.id].slug, c.nom, CH[c.id].LECONS.length + ' leçons, avec exemples' + (S.vus[c.id] ? ', vu en classe' : '')) : `<div class="semaine"><span>${c.nom}</span><span class="petit gris">À venir${S.vus[c.id] ? ', vu en classe' : ''}</span></div>`).join('')}</section><section class="carte liste"><h2>Mes cours</h2>${lien('mes-cours', 'Déposer ou relire un cours', S.cours.length ? pl(S.cours.length, 'cours déposé', 'cours déposés') : 'Aucun pour l’instant')}</section>${o === 'x' ? `<section class="carte liste"><h2>À savoir démontrer</h2>${lien('demonstrations', 'Démonstrations', 'Toutes les démonstrations, chapitre par chapitre')}</section>` : ''}${o === 'p' ? `<section class="carte liste"><h2>Le vocabulaire</h2>${lien('reperes', 'Repères', 'Les 31 distinctions du programme')}</section>` : ''}<p class="petit gris">Chapitres tirés de : ${ext(PROGRAMMES[o].src, PROGRAMMES[o].titre)}. Le découpage peut différer de celui du professeur.</p></main>`;
   },
   reperes() {
     const su = REPERES.filter((_, i) => repSu(i + 1)).length, l = serieRep();
@@ -10189,7 +10440,7 @@ ${MAJ.etat === 'dispo' ? `<section class="carte"><p><b>Une nouvelle version est 
   },
   chapitre(K) {
     const { LECONS } = K, gardeS = S_(), S = etat(K);
-    return tete(K.titre || K.nom, PROGRAMMES[K.mat].nom + ', terminale', 'reviser') + `<main><div class="lecture">${etapes(K, 0)}<section class="carte" style="gap:0">${LECONS.map((l, i) => lien(K.slug + '-cours-' + (i + 1), (i + 1) + '. ' + l.t, S.lec[i + 1] ? 'Lue ✓' : 'Environ ' + l.min + ' minutes')).join('')}</section><section class="carte liste">${lien(K.slug + '-qcm', 'QCM', S.qcm.n ? 'Meilleur score : ' + S.qcm.best + ' sur 10' : '10 questions corrigées')}${lien(K.slug + '-exos', 'Exercices', [...new Set(visibles(K).filter(e => e.id !== 'blanc').map(e => e.niv))].join(', '))}${lien(K.slug + '-bilan', 'Bilan', 'Ce que tu sais, ce qu’il faut revoir')}</section>${lienMod(K)}${grilleCh(K)}${videos(K.id)}<section class="carte liste"><h2>Mon cours</h2>${gardeS.cours.map((c, i) => c.c === K.id ? lien('moncours-' + (i + 1), esc(c.t) || K.nom, 'Déposé le ' + jm(c.d)) : '').join('')}${lien('mes-cours', 'Déposer un cours', 'Pour le garder à côté de celui de l’appli')}</section>${sources(K.src, K.note)}</div></main>`;
+    return tete(K.titre || K.nom, PROGRAMMES[K.mat].nom + ', terminale', 'reviser') + `<main><div class="lecture">${etapes(K, 0)}<section class="carte" style="gap:0">${LECONS.map((l, i) => lien(K.slug + '-cours-' + (i + 1), (i + 1) + '. ' + l.t, S.lec[i + 1] ? 'Lue ✓' : 'Environ ' + l.min + ' minutes')).join('')}</section><section class="carte liste">${lien(K.slug + '-qcm', 'QCM', S.qcm.n ? 'Meilleur score : ' + S.qcm.best + ' sur 10' : '10 questions corrigées')}${lien(K.slug + '-exos', 'Exercices', [...new Set(visibles(K).filter(e => e.id !== 'blanc').map(e => e.niv))].join(', '))}${K.mat === 'x' ? lien(K.slug + '-demos', 'Démonstrations', pl(demosDe(K.id).length, 'démonstration') + ' à lire, puis à rédiger') : ''}${lien(K.slug + '-bilan', 'Bilan', 'Ce que tu sais, ce qu’il faut revoir')}</section>${lienMod(K)}${grilleCh(K)}${videos(K.id)}<section class="carte liste"><h2>Mon cours</h2>${gardeS.cours.map((c, i) => c.c === K.id ? lien('moncours-' + (i + 1), esc(c.t) || K.nom, 'Déposé le ' + jm(c.d)) : '').join('')}${lien('mes-cours', 'Déposer un cours', 'Pour le garder à côté de celui de l’appli')}</section>${sources(K.src, K.note)}</div></main>`;
   },
   lecon(K, n) {
     const { LECONS } = K, l = LECONS[n - 1], k = l.k; if (!U.or) U.or = melange(k.o.map((_, i) => i));
@@ -10448,7 +10699,7 @@ const C = {
   async fic(v, on, el) { const f = el.files[0]; if (f) lire(await f.text()); }
 };
 
-Object.assign(V, VO, VE, VM, VB); Object.assign(A, AO, AE, AM, AB); Object.assign(C, CE, CB);
+Object.assign(V, VO, VE, VM, VB, VD); Object.assign(A, AO, AE, AM, AB, AD); Object.assign(C, CE, CB, CD);
 
 // ---------- Navigation ----------
 const racine = $('app');
@@ -10460,6 +10711,7 @@ function ecran() {
     const x = r.slice(K.slug.length + 1);
     if ((m = /^cours-(\d+)$/.exec(x)) && K.LECONS[m[1] - 1]) return ['reviser', () => V.lecon(K, +m[1])];
     if ((m = /^exo-([a-z0-9]+)$/.exec(x)) && exo(K, m[1])) return ['reviser', () => V.exo(K, m[1])];
+    if (x === 'demos' && demosDe(K.id).length) return ['cours', () => V.demos(K)];
     if (x === 'modele' && MOD[K.id]) return ['reviser', () => V.modele(K)];
     return ['reviser', () => V[x === 'fiches' ? 'fichesCh' : ['qcm', 'exos', 'bilan', 'resume', 'podcast', 'infographie'].includes(x) ? x : 'chapitre'](K)];
   }
@@ -10469,8 +10721,9 @@ function ecran() {
   if ((m = /^moncours-(\d+)$/.exec(r)) && S.cours[m[1] - 1]) return ['reviser', () => V.moncours(+m[1])];
   if ((m = /^concours-fiche-([a-z]+)$/.exec(r)) && Object.hasOwn(CON.FICHES, m[1])) return ['reviser', () => V.ficheCon(m[1])];
   if ((m = /^concours-annale-(\d{4})$/.exec(r)) && CON.ANNALES.some(a => a.an === +m[1])) return ['reviser', () => V.annale(+m[1])];
+  if ((m = /^demo-([a-z]+)$/.exec(r)) && Object.hasOwn(DEM, m[1])) return ['reviser', () => V.demo(DEM[m[1]])];
   if ((m = /^grand-oral-([a-z0-9]+)$/.exec(r)) && goQ(m[1]) && goQ(m[1]).t.trim()) return ['reviser', () => V.simuGo(m[1])];
-  const p = { faibles: ['reviser', 'faibles'], calcul: ['reviser', 'calcul'], 'grand-oral': ['reviser', 'grandOral'], 'note-bac': ['progres', 'noteBac'], echeances: ['accueil', 'echeances'], concours: ['reviser', 'concours'], 'concours-cours': ['reviser', 'coursCon'], 'concours-annales': ['reviser', 'annalesCon'], challenges: ['reviser', 'challenges'], blancs: ['reviser', 'blancs'], quiz: ['reviser', 'quiz'], lycee: ['accueil', 'lycee'], modeles: ['reviser', 'modeles'], fiches: ['reviser', 'fiches'], resumes: ['reviser', 'resumes'], podcasts: ['reviser', 'podcasts'], infographies: ['reviser', 'infographies'], objectif: ['accueil', 'objectif'], 'mes-cours': ['reviser', 'mescours'], reperes: ['reviser', 'reperes'], 'reperes-serie': ['reviser', 'serie'], 'carnet-revoir': ['carnet', 'revoir'], chapitres: ['reviser', 'chapitres'], controle: ['accueil', 'controle'], planning: ['accueil', 'planning'], parametres: ['parametres', 'parametres'], transfert: ['progres', 'transfert'] }[r] || (NAV.some(n => n[0] === r) ? [r, r] : ['accueil', 'accueil']);
+  const p = { demonstrations: ['cours', 'demosTout'], 'demos-test': ['reviser', 'demosTest'], faibles: ['reviser', 'faibles'], calcul: ['reviser', 'calcul'], 'grand-oral': ['reviser', 'grandOral'], 'note-bac': ['progres', 'noteBac'], echeances: ['accueil', 'echeances'], concours: ['reviser', 'concours'], 'concours-cours': ['reviser', 'coursCon'], 'concours-annales': ['reviser', 'annalesCon'], challenges: ['reviser', 'challenges'], blancs: ['reviser', 'blancs'], quiz: ['reviser', 'quiz'], lycee: ['accueil', 'lycee'], modeles: ['reviser', 'modeles'], fiches: ['reviser', 'fiches'], resumes: ['reviser', 'resumes'], podcasts: ['reviser', 'podcasts'], infographies: ['reviser', 'infographies'], objectif: ['accueil', 'objectif'], 'mes-cours': ['reviser', 'mescours'], reperes: ['reviser', 'reperes'], 'reperes-serie': ['reviser', 'serie'], 'carnet-revoir': ['carnet', 'revoir'], chapitres: ['reviser', 'chapitres'], controle: ['accueil', 'controle'], planning: ['accueil', 'planning'], parametres: ['parametres', 'parametres'], transfert: ['progres', 'transfert'] }[r] || (NAV.some(n => n[0] === r) ? [r, r] : ['accueil', 'accueil']);
   return [p[0], V[p[1]]];
 }
 // Une formule plus large que son cadre défile seule. Les autres gardent leur retour à la ligne.

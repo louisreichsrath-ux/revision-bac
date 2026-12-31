@@ -2,6 +2,7 @@
 // Blocs : p (paragraphe), def, th (théorème), dem (démonstration), ex (exemple rédigé), piege, meth, act (activité), tab, av (avant/après), code
 const R = String.raw;
 const SRC = {
+  demo: ['Programme officiel de maths expertes, listes « Démonstrations »', PROGRAMMES.x.src],
   prog: ['Programme officiel de terminale, partie « Suites »', PROGRAMMES.m.src],
   met1: ['Yvan Monka, « Les suites », partie 1', 'https://www.maths-et-tiques.fr/telech/20SuitesTS1.pdf'],
   met2: ['Yvan Monka, « Les suites », partie 2', 'https://www.maths-et-tiques.fr/telech/20SuitesTS2.pdf']

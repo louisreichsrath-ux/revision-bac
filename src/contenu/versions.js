@@ -1,6 +1,7 @@
 // Versions de l’appli, la plus récente en premier : [numéro, date, nouveautés]
 // Ajouter une ligne à chaque mise en ligne : c’est ce numéro que compare le bouton « Mise à jour ».
 const VERSIONS = [
+  ['3.1', '2026-12-31', ['Maths expertes : une rubrique Démonstrations dans chaque chapitre, avec celles du programme officiel', 'Un test pour les rédiger, avec des touches de symboles (dont la barre du conjugué), des indices et une grille de correction', 'Une démonstration réussie revient plus tard, jusqu’à ce qu’elle soit sue']],
   ['3.0.2', '2026-12-31', ['Les longues formules défilent dans leur cadre au lieu d’être coupées', 'Séances terminées et jours à venir plus lisibles', 'Bords des iPhone récents et couleur de la barre du téléphone mieux gérés']],
   ['3.0.1', '2026-12-30', ['Sources corrigées : les chapitres Combinatoire et Continuité citent maintenant la bonne partie du programme']],
   ['3.0', '2026-12-30', ['Grand oral : 18 questions de maths et de SI, simulation chronométrée, enregistrement de ta voix et grille pour t’évaluer', 'Points faibles : une séance de 15 minutes faite à partir de tes erreurs', 'Calcul sans calculatrice : des séries de 5 minutes sur huit thèmes', 'Ma note du bac : les coefficients officiels et ce qu’il te faut pour ton objectif', 'Échéances : Parcoursup, concours et épreuves, avec un compte à rebours']],
