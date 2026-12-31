@@ -13,7 +13,7 @@ Appli de révision du bac 2027 (terminale générale, spécialités maths et SI)
 - `src/contenu/demos.js`, `src/demos.js` : les démonstrations de maths expertes et leur test de rédaction
 - `construire.js` : assemble les deux (`npm install`, puis `node construire.js`)
 - `exporter-dossier.js` : fabrique un dossier texte et captures pour une relecture extérieure (`node exporter-dossier.js dossier`)
-- `formules.js`, `essai.js`, `essai-carnet.js`, `essai-param.js`, `essai-chapitres.js`, `essai-concours.js`, `essai-defis.js`, `essai-outils.js`, `essai-emploi.js`, `essai-modeles.js`, `essai-bac.js`, `essai-demos.js` : vérifications (Chrome nécessaire)
+- `formules.js`, `essai.js`, `essai-carnet.js`, `essai-param.js`, `essai-chapitres.js`, `essai-concours.js`, `essai-defis.js`, `essai-outils.js`, `essai-emploi.js`, `essai-modeles.js`, `essai-bac.js`, `essai-demos.js`, `essai-recherche.js` (accueil, recherche, fiches de la veille), `essai-web.js` (version en ligne, hors connexion) : vérifications (Chrome nécessaire)
 
 ## Mettre en ligne une nouvelle version
 

@@ -1,0 +1,25 @@
+// Version web : ouverture depuis la copie locale, sans réseau, puis passage à une nouvelle version, tout seul ou avec le bouton
+const { chromium } = require('playwright-core'), path = require('path'), fs = require('fs'), http = require('http'), zlib = require('zlib');
+let ko = 0; const ok = (c, m) => { if (!c) { ko++; console.log('ÉCHEC', m); } }, D = path.join(__dirname, 'docs'), V = JSON.parse(fs.readFileSync(D + '/version.json')).v, T = { html: 'text/html', js: 'text/javascript', json: 'application/json', svg: 'image/svg+xml', png: 'image/png', woff2: 'font/woff2', webmanifest: 'application/manifest+json' };
+let ver = V, vieille = false, coupe = false, demandes = []; // vieille : le site sert encore l’ancienne page
+const srv = http.createServer((q, r) => {
+  const f = q.url.split('?')[0].slice(1) || 'index.html'; demandes.push(f); if (coupe) return q.socket.destroy();
+  let b; try { b = fs.readFileSync(path.join(D, f)); } catch (e) { r.writeHead(404); return r.end(); }
+  if (ver !== V && !(vieille && f === 'index.html') && /^(index.html|sw.js|version.json)$/.test(f)) b = Buffer.from(b.toString().replace(f === 'index.html' ? "VERSIONS = [\n  ['" + V + "'" : f === 'sw.js' ? "V = '" + V + "'" : '"v":"' + V + '"', f === 'index.html' ? "VERSIONS = [\n  ['" + ver + "'" : f === 'sw.js' ? "V = '" + ver + "'" : '"v":"' + ver + '"'));
+  r.writeHead(200, { 'content-type': T[f.split('.').pop()], 'content-encoding': 'gzip', 'cache-control': f === 'index.html' ? 'max-age=600' : 'no-cache' }); r.end(zlib.gzipSync(b));
+});
+(async () => {
+  await new Promise(k => srv.listen(8123, k)); const U = 'http://localhost:8123/', b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] }), c = await b.newContext({ viewport: { width: 390, height: 844 } }), err = []; let p = await c.newPage(); p.on('pageerror', e => err.push(e.message));
+  const rangee = async v => { for (let i = 0; i < 80; i++) { if (await p.evaluate(async v => { const k = await caches.keys(); return k.length === 1 && k[0] === 'revision-bac-' + v && !!await caches.match('./'); }, v).catch(() => 0)) return 1; await p.waitForTimeout(250); } return 0; }, version = async () => { await p.goto(U + '#parametres'); return /Version ([\d.]+)/.exec(await p.innerText('main'))[1]; }, neuf = async () => { await p.close(); p = await c.newPage(); p.on('pageerror', e => err.push(e.message)); };
+  await p.goto(U); await p.waitForSelector('h1'); ok(await rangee(V), 'copie rangée'); ok(demandes.filter(f => f === 'index.html').length === 1, 'page téléchargée une seule fois : ' + demandes.filter(f => f === 'index.html').length);
+  const n = fs.readdirSync(D + '/polices').length; const nb = await p.evaluate(async () => (await (await caches.open((await caches.keys())[0])).keys()).length); ok(nb === n + 5, 'tout est rangé ' + nb + ' / ' + (n + 5));
+  // sans réseau
+  coupe = true; await neuf(); demandes = []; await p.goto(U); ok(!!await p.waitForSelector('h1', { timeout: 5000 }).catch(() => 0), 'ouverture sans réseau'); ok(!demandes.includes('index.html'), 'la page ne vient pas du réseau'); await p.goto(U + '#suites-cours-2'); await p.waitForTimeout(600); const po = await p.evaluate(() => [...document.fonts].filter(f => f.status !== 'unloaded').map(f => f.family + ' ' + f.status)); ok(po.length > 3 && po.every(x => / loaded$/.test(x)), 'polices sans réseau ' + po); await p.goto(U + '#parametres'); await p.click('[data-a=cherche]'); await p.waitForTimeout(400); ok(/Prête hors connexion/.test(await p.innerText('main')), 'indication hors connexion'); ok(/Impossible de vérifier/.test(await p.innerText('main')), 'recherche sans réseau'); coupe = false;
+  // le site sert encore l’ancienne page : on garde la version complète d’avant
+  ver = '90.1'; vieille = true; await neuf(); await p.goto(U); await p.waitForSelector('h1'); await p.waitForTimeout(1500); ok(await version() === V && await rangee(V), 'ancienne version gardée tant que la nouvelle n’est pas complète');
+  // nouvelle version installée toute seule, à l’ouverture suivante, sans toucher aux progrès
+  await p.evaluate(() => localStorage.setItem('temoin', '1')); vieille = false; await neuf(); await p.goto(U); await p.evaluate(async () => { const w = await navigator.serviceWorker.getRegistration(); await w.update().catch(() => { }); }); ok(await rangee('90.1'), 'nouvelle version rangée'); await neuf(); ok(await version() === '90.1', 'nouvelle version à l’ouverture suivante'); ok(await p.evaluate(() => localStorage.getItem('temoin') === '1'), 'progrès gardés');
+  // avec le bouton
+  ver = '90.2'; await p.goto(U + '#parametres'); await p.click('[data-a=cherche]'); await p.waitForSelector('[data-a=installe]'); await p.click('[data-a=installe]'); await p.waitForFunction(() => /Version 90\.2/.test(document.body.innerText), null, { timeout: 15000 }).catch(() => ok(0, 'bouton Mise à jour')); ok(await rangee('90.2'), 'copie de la version installée');
+  ok(!err.length, err.join(' | ')); await b.close(); srv.close(); console.log(ko ? ko + ' échec(s)' : 'Version web et hors connexion : tout passe'); process.exit(ko ? 1 : 0);
+})();

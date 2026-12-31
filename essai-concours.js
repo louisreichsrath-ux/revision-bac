@@ -21,5 +21,5 @@ let ko = 0; const ok = (c, m) => { if (!c) { ko++; console.log('ÉCHEC', m); } }
   // note d’annale, chronomètre écoulé, export puis relecture
   await go('concours-annale-2026'); await p.fill('#an0', '27,5'); await p.click('[data-a=anote][data-v="2026,0"]'); ok((await etat()).a[2026][0] === 27.5, 'note d’annale'); await p.click('[data-a=hdeb]'); await p.evaluate(() => { S.con.h.f = Date.now() - 1; }); await p.waitForTimeout(1300); ok(/Temps écoulé/.test(await txt()), 'fin du chronomètre');
   const e1 = await etat(), e2 = await p.evaluate(() => propre(JSON.parse(JSON.stringify(S))).con); ok(JSON.stringify(e1) === JSON.stringify(e2), 'relecture'); ok(await p.evaluate(() => { const o = JSON.parse(JSON.stringify(S)); delete o.con; return JSON.stringify(propre(o).con) === JSON.stringify(videCon()); }), 'progrès d’avant la 1.5');
-  await go('planning'); await p.click('[data-c=geipi]'); await go('accueil'); ok(/Geipi/.test(await txt()), 'lien sur l’accueil');
+  await go('planning'); await p.click('[data-c=geipi]'); await go('organiser'); ok(/Geipi/.test(await txt()), 'lien sur l’accueil');
   ok(!err.length, err.join()); await b.close(); console.log(ko ? ko + ' échec(s)' : 'Concours : tout passe'); process.exit(ko ? 1 : 0); })();
