@@ -9,6 +9,7 @@ function indexR() {
     const m = PROGRAMMES[K.mat].nom; met('Chapitre', K.nom, m, K.slug, K.titre || '', 6);
     K.LECONS.forEach((L, i) => { const r = K.slug + '-cours-' + (i + 1); met('Leçon', L.t, K.nom, r, m, 3);
       L.b.forEach(b => { const [k, x, y] = b; if (k === 'def') met('Définition', x, K.nom, r, y, 4); if (k === 'th') met('Propriété', x, K.nom, r, y, 3); if (k === 'meth') met('Méthode', x, K.nom, r, y, 2); if (k === 'tab') met('Tableau', x, K.nom, r, y.flat().join(' '), 1); if (k === 'aut') met('Auteur', b[2], K.nom, r, b[4] + ' ' + b[5], 3); }); });
+    (PREM[K.id] || []).forEach(([id]) => met('Rappel', PREMN[id].t, K.nom, K.slug + '-premiere', '', 0));
     met('Fiche', 'Fiche de la veille : ' + K.nom, m, K.slug + '-veille', '', 0); met('Exercice', 'DS type : ' + K.nom, m, K.slug + '-exo-ds', '', 0); if (MOD[K.id]) met('Modèle', MOD[K.id].t, K.nom, K.slug + '-modele', MOD[K.id].d, 2);
   });
   REPERES.forEach((r, i) => met('Repère', r[0], 'Philosophie', 'repere-' + (i + 1), r[1].flat().join(' '), 4)); DEMOS.forEach(d => met('Démonstration', d.t, chap(d.c).nom, 'demo-' + d.id, d.e, 2));

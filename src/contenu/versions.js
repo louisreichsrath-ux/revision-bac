@@ -1,6 +1,7 @@
 // Versions de l’appli, la plus récente en premier : [numéro, date, nouveautés]
 // Ajouter une ligne à chaque mise en ligne : c’est ce numéro que compare le bouton « Mise à jour ».
 const VERSIONS = [
+  ['3.3', '2026-12-31', ['Rappel de première dans chaque chapitre de maths, de physique et de SI : les notions utiles, un exemple, et à quoi elles servent', 'Rien n’y est noté : c’est un soutien, à ouvrir seulement si tu en as besoin']],
   ['3.2', '2026-12-31', ['L’appli s’ouvre tout de suite, même avec un réseau lent ou absent', 'Accueil plus simple : trois actions pour aujourd’hui, le reste dans « M’organiser »', 'Réviser est rangé par intention : Apprendre, S’entraîner, Se tester', 'Recherche dans tous les cours et toutes les rubriques, avec la loupe ou Ctrl+K', 'Fiche de la veille : l’essentiel d’un chapitre sur une page A4 à imprimer']],
   ['3.1', '2026-12-31', ['Maths expertes : une rubrique Démonstrations dans chaque chapitre, avec celles du programme officiel', 'Un test pour les rédiger, avec des touches de symboles (dont la barre du conjugué), des indices et une grille de correction', 'Une démonstration réussie revient plus tard, jusqu’à ce qu’elle soit sue']],
   ['3.0.2', '2026-12-31', ['Les longues formules défilent dans leur cadre au lieu d’être coupées', 'Séances terminées et jours à venir plus lisibles', 'Bords des iPhone récents et couleur de la barre du téléphone mieux gérés']],

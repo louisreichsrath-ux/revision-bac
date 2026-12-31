@@ -393,7 +393,7 @@ ${MAJ.etat === 'dispo' ? `<section class="carte"><p><b>Une nouvelle version est 
   },
   chapitre(K) {
     const { LECONS } = K, gardeS = S_(), S = etat(K);
-    return tete(K.titre || K.nom, PROGRAMMES[K.mat].nom + ', terminale', 'reviser') + `<main><div class="lecture">${etapes(K, 0)}<section class="carte" style="gap:0">${LECONS.map((l, i) => lien(K.slug + '-cours-' + (i + 1), (i + 1) + '. ' + l.t, S.lec[i + 1] ? 'Lue ✓' : 'Environ ' + l.min + ' minutes')).join('')}</section><section class="carte liste">${lien(K.slug + '-qcm', 'QCM', S.qcm.n ? 'Meilleur score : ' + S.qcm.best + ' sur 10' : '10 questions corrigées')}${lien(K.slug + '-exos', 'Exercices', [...new Set(visibles(K).filter(e => e.id !== 'blanc').map(e => e.niv))].join(', '))}${K.mat === 'x' ? lien(K.slug + '-demos', 'Démonstrations', pl(demosDe(K.id).length, 'démonstration') + ' à lire, puis à rédiger') : ''}${lien(K.slug + '-bilan', 'Bilan', 'Ce que tu sais, ce qu’il faut revoir')}</section>${lienMod(K)}${grilleCh(K)}${videos(K.id)}<section class="carte liste"><h2>Mon cours</h2>${gardeS.cours.map((c, i) => c.c === K.id ? lien('moncours-' + (i + 1), esc(c.t) || K.nom, 'Déposé le ' + jm(c.d)) : '').join('')}${lien('mes-cours', 'Déposer un cours', 'Pour le garder à côté de celui de l’appli')}</section>${sources(K.src, K.note)}</div></main>`;
+    return tete(K.titre || K.nom, PROGRAMMES[K.mat].nom + ', terminale', 'reviser') + `<main><div class="lecture">${etapes(K, 0)}${lienPrem(K)}<section class="carte" style="gap:0">${LECONS.map((l, i) => lien(K.slug + '-cours-' + (i + 1), (i + 1) + '. ' + l.t, S.lec[i + 1] ? 'Lue ✓' : 'Environ ' + l.min + ' minutes')).join('')}</section><section class="carte liste">${lien(K.slug + '-qcm', 'QCM', S.qcm.n ? 'Meilleur score : ' + S.qcm.best + ' sur 10' : '10 questions corrigées')}${lien(K.slug + '-exos', 'Exercices', [...new Set(visibles(K).filter(e => e.id !== 'blanc').map(e => e.niv))].join(', '))}${K.mat === 'x' ? lien(K.slug + '-demos', 'Démonstrations', pl(demosDe(K.id).length, 'démonstration') + ' à lire, puis à rédiger') : ''}${lien(K.slug + '-bilan', 'Bilan', 'Ce que tu sais, ce qu’il faut revoir')}</section>${lienMod(K)}${grilleCh(K)}${videos(K.id)}<section class="carte liste"><h2>Mon cours</h2>${gardeS.cours.map((c, i) => c.c === K.id ? lien('moncours-' + (i + 1), esc(c.t) || K.nom, 'Déposé le ' + jm(c.d)) : '').join('')}${lien('mes-cours', 'Déposer un cours', 'Pour le garder à côté de celui de l’appli')}</section>${sources(K.src, K.note)}</div></main>`;
   },
   lecon(K, n) {
     const { LECONS } = K, l = LECONS[n - 1], k = l.k; if (!U.or) U.or = melange(k.o.map((_, i) => i));
@@ -652,7 +652,7 @@ const C = {
   async fic(v, on, el) { const f = el.files[0]; if (f) lire(await f.text()); }
 };
 
-Object.assign(V, VO, VE, VM, VB, VD, VR, VQ); Object.assign(A, AO, AE, AM, AB, AD, AR); Object.assign(C, CE, CB, CD, CQ);
+Object.assign(V, VO, VE, VM, VB, VD, VR, VQ, VP); Object.assign(A, AO, AE, AM, AB, AD, AR, AP); Object.assign(C, CE, CB, CD, CQ);
 
 // ---------- Navigation ----------
 const racine = $('app');
@@ -666,7 +666,7 @@ function ecran() {
     if ((m = /^exo-([a-z0-9]+)$/.exec(x)) && exo(K, m[1])) return ['reviser', () => V.exo(K, m[1])];
     if (x === 'demos' && demosDe(K.id).length) return ['cours', () => V.demos(K)];
     if (x === 'modele' && MOD[K.id]) return ['reviser', () => V.modele(K)];
-    return ['reviser', () => V[x === 'fiches' ? 'fichesCh' : ['qcm', 'exos', 'bilan', 'resume', 'podcast', 'infographie', 'veille'].includes(x) ? x : 'chapitre'](K)];
+    return ['reviser', () => V[x === 'fiches' ? 'fichesCh' : ['qcm', 'exos', 'bilan', 'resume', 'podcast', 'infographie', 'veille', 'premiere'].includes(x) ? x : 'chapitre'](K)];
   }
   if ((m = /^repere-(\d+)$/.exec(r)) && REPERES[m[1] - 1]) return ['reviser', () => V.repere(+m[1])];
   if ((m = /^concours-serie-([a-z]+)$/.exec(r)) && CON.SERIES.some(e => e.id === m[1])) return ['reviser', () => V.serieCon(m[1])];
@@ -676,7 +676,7 @@ function ecran() {
   if ((m = /^concours-annale-(\d{4})$/.exec(r)) && CON.ANNALES.some(a => a.an === +m[1])) return ['reviser', () => V.annale(+m[1])];
   if ((m = /^demo-([a-z]+)$/.exec(r)) && Object.hasOwn(DEM, m[1])) return ['reviser', () => V.demo(DEM[m[1]])];
   if ((m = /^grand-oral-([a-z0-9]+)$/.exec(r)) && goQ(m[1]) && goQ(m[1]).t.trim()) return ['reviser', () => V.simuGo(m[1])];
-  const p = { recherche: ['reviser', 'recherche'], veilles: ['reviser', 'veilles'], organiser: ['accueil', 'organiser'], demonstrations: ['cours', 'demosTout'], 'demos-test': ['reviser', 'demosTest'], faibles: ['reviser', 'faibles'], calcul: ['reviser', 'calcul'], 'grand-oral': ['reviser', 'grandOral'], 'note-bac': ['progres', 'noteBac'], echeances: ['accueil', 'echeances'], concours: ['reviser', 'concours'], 'concours-cours': ['reviser', 'coursCon'], 'concours-annales': ['reviser', 'annalesCon'], challenges: ['reviser', 'challenges'], blancs: ['reviser', 'blancs'], quiz: ['reviser', 'quiz'], lycee: ['accueil', 'lycee'], modeles: ['reviser', 'modeles'], fiches: ['reviser', 'fiches'], resumes: ['reviser', 'resumes'], podcasts: ['reviser', 'podcasts'], infographies: ['reviser', 'infographies'], objectif: ['accueil', 'objectif'], 'mes-cours': ['reviser', 'mescours'], reperes: ['reviser', 'reperes'], 'reperes-serie': ['reviser', 'serie'], 'carnet-revoir': ['carnet', 'revoir'], chapitres: ['reviser', 'chapitres'], controle: ['accueil', 'controle'], planning: ['accueil', 'planning'], parametres: ['parametres', 'parametres'], transfert: ['progres', 'transfert'] }[r] || (NAV.some(n => n[0] === r) ? [r, r] : ['accueil', 'accueil']);
+  const p = { premieres: ['reviser', 'premieres'], recherche: ['reviser', 'recherche'], veilles: ['reviser', 'veilles'], organiser: ['accueil', 'organiser'], demonstrations: ['cours', 'demosTout'], 'demos-test': ['reviser', 'demosTest'], faibles: ['reviser', 'faibles'], calcul: ['reviser', 'calcul'], 'grand-oral': ['reviser', 'grandOral'], 'note-bac': ['progres', 'noteBac'], echeances: ['accueil', 'echeances'], concours: ['reviser', 'concours'], 'concours-cours': ['reviser', 'coursCon'], 'concours-annales': ['reviser', 'annalesCon'], challenges: ['reviser', 'challenges'], blancs: ['reviser', 'blancs'], quiz: ['reviser', 'quiz'], lycee: ['accueil', 'lycee'], modeles: ['reviser', 'modeles'], fiches: ['reviser', 'fiches'], resumes: ['reviser', 'resumes'], podcasts: ['reviser', 'podcasts'], infographies: ['reviser', 'infographies'], objectif: ['accueil', 'objectif'], 'mes-cours': ['reviser', 'mescours'], reperes: ['reviser', 'reperes'], 'reperes-serie': ['reviser', 'serie'], 'carnet-revoir': ['carnet', 'revoir'], chapitres: ['reviser', 'chapitres'], controle: ['accueil', 'controle'], planning: ['accueil', 'planning'], parametres: ['parametres', 'parametres'], transfert: ['progres', 'transfert'] }[r] || (NAV.some(n => n[0] === r) ? [r, r] : ['accueil', 'accueil']);
   return [p[0], V[p[1]]];
 }
 // Une formule plus large que son cadre défile seule. Les autres gardent leur retour à la ligne.
