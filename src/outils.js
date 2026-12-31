@@ -54,7 +54,7 @@ function tireQuiz(m, tous) {
 }
 
 // ---------- Écoute ----------
-const LEC = { k: '', l: [], i: 0, on: false, j: 0 };
+const LEC = { k: '', l: [], i: 0, on: false, j: 0, a: null, f: '', panne: 0 };
 const voixOk = () => typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined';
 const voixFr = () => { const l = speechSynthesis.getVoices().filter(v => /^fr/i.test(v.lang)); return l.find(v => v.name === G.voix) || l.find(v => /fr[-_]FR/i.test(v.lang) && /natural|google|premium|enhanced|amélie|thomas|audrey/i.test(v.name)) || l.find(v => /fr[-_]FR/i.test(v.lang)) || l[0]; };
 // Une étape : [leçon, bloc à afficher, texte à lire]
@@ -71,12 +71,35 @@ function script(K) {
   l.push([K.LECONS.length, ['p', '**C’est terminé.** Teste-toi maintenant avec les fiches ou le QCM.'], 'C’est terminé. Teste-toi maintenant avec les fiches ou le Q C M.']);
   return l;
 }
-const dureeL = l => Math.max(1, Math.round(l.reduce((n, x) => n + x[2].length, 0) / 14 / 60 / G.vit));
+const dureeL = (l, K) => Math.max(1, Math.round((K && enreg(K) ? PODS[K.id].n : l.reduce((n, x) => n + x[2].length, 0) / 14) / 60 / G.vit));
+// Voix enregistrée : un fichier par chapitre, valable seulement si le texte n’a pas changé depuis
+const cleT = l => { let h = 5381; for (const c of l.map(x => x[2]).join('\n')) h = (h * 33 + c.codePointAt(0)) >>> 0; return h.toString(36); };
+const enreg = K => /^http/.test(location.protocol) && !LEC.panne && G.voix !== 'appareil' && !!PODS[K.id] && PODS[K.id].h === cleT(script(K));
+const voixE = () => LEC.a && LEC.k && LEC.f === LEC.k;
+function rangEt() { const d = PODS[LEC.k].d, t = LEC.a.currentTime + .05; let i = 0; while (i + 1 < d.length && d[i + 1] <= t) i++; return i; }
+function lisFichier() {
+  const K = CH[LEC.k], P = PODS[K.id]; LEC.on = true; LEC.j++;
+  if (!LEC.a) {
+    const a = LEC.a = new Audio(); a.preload = 'auto';
+    a.addEventListener('timeupdate', () => { if (!LEC.on || !voixE() || a.seeking) return; const i = rangEt(); if (i === LEC.i) return;
+      if (i === LEC.i + 1) { effort('pod-' + LEC.k + '-' + LEC.i, (PODS[LEC.k].d[i] - PODS[LEC.k].d[i - 1]) / 60); sauver(); } LEC.i = i; if (location.hash === '#' + CH[LEC.k].slug + '-podcast') dessine(); });
+    a.addEventListener('ended', () => { if (!voixE()) return; effort('pod-' + LEC.k + '-' + LEC.i, .1); sauver(); tais(); LEC.i = 0; LEC.f = ''; sonne('fin'); dessine(); });
+    a.addEventListener('pause', () => { if (a.paused && LEC.on && voixE() && !a.ended) { LEC.on = false; dessine(); } }); // appel ou écouteurs retirés
+    a.addEventListener('error', () => { if (LEC.f) enPanne(); });
+  }
+  const a = LEC.a, neuf = LEC.f !== K.id; if (neuf) { LEC.f = K.id; a.src = 'podcasts/' + K.id + '-' + P.h + '.mp3'; }
+  a.playbackRate = a.defaultPlaybackRate = G.vit; if (neuf || rangEt() !== LEC.i) a.currentTime = P.d[LEC.i];
+  const jet = LEC.j, q = a.play(); if (q) q.catch(e => { if (jet !== LEC.j || !LEC.on) return; if (e.name === 'NotAllowedError') { LEC.on = false; dessine(); } else enPanne(); });
+  try { const s = navigator.mediaSession; s.metadata = new MediaMetadata({ title: K.nom, artist: 'Révision Bac' }); s.setActionHandler('play', () => { if (voixE() && !LEC.on) { lisFichier(); dessine(); } }); s.setActionHandler('pause', () => { tais(); dessine(); }); } catch (e) { }
+}
+// Fichier absent ou réseau coupé : la voix de l’appareil prend le relais au même endroit
+function enPanne() { if (LEC.panne) return; const on = LEC.on; LEC.panne = 1; LEC.f = ''; tais(); if (on && voixOk()) lisSuite(); if (/-podcast$/.test(location.hash)) dessine(); }
 // Phrases courtes : certains navigateurs coupent les longues lectures
 const phrases = t => t.split(/\n|(?<=[.!?;:])\s+/).flatMap(s => { const r = []; while (s.length > 180) { let k = s.lastIndexOf(',', 180); if (k < 40) k = s.lastIndexOf(' ', 180); if (k < 1) k = 180; r.push(s.slice(0, k + 1)); s = s.slice(k + 1); } r.push(s); return r; }).map(s => s.trim()).filter(s => /[\p{L}\d]/u.test(s));
-function tais() { LEC.on = false; LEC.j++; try { speechSynthesis.cancel(); } catch (e) { } }
+function tais() { LEC.on = false; LEC.j++; if (LEC.a) LEC.a.pause(); try { speechSynthesis.cancel(); } catch (e) { } }
 function lisSuite() {
   const x = LEC.l[LEC.i]; if (!x) { tais(); LEC.i = 0; sonne('fin'); dessine(); return; }
+  if (enreg(CH[LEC.k])) return lisFichier();
   const jet = ++LEC.j, l = phrases(x[2]), v = voixFr(); LEC.on = true; let p = 0; try { speechSynthesis.cancel(); } catch (e) { }
   const suiv = () => {
     if (jet !== LEC.j) return;
@@ -135,12 +158,13 @@ const VO = {
   resume(K) {
     return tete('Résumé', K.nom, K.slug) + `<main><div class="lecture resume">${K.LECONS.map((L, i) => { const l = L.b.filter(b => ['def', 'th', 'tab', 'meth', 'piege', 'aut'].includes(b[0])); return l.length ? `<section class="carte"><h2>${i + 1}. ${L.t}</h2>${l.map(b => b[0] === 'aut' ? `<p><b>${b[2]}.</b> ${T(b[4])}${b[6] ? ` <span class="gris">« ${T(b[6])} »</span>` : ''}</p>` : b[0] === 'def' ? `<p><b>${b[1]} :</b> ${T(b[2])}</p>` : bloc(b)).join('')}</section>` : ''; }).join('')}<div class="rang"><a class="bt" href="#${K.slug}-fiches">Me tester avec les fiches</a>${bt('impr', 'Imprimer', '', 'b2')}</div>${sources(K.src, K.note)}</div></main>`;
   },
-  podcasts() { return choixCh('podcast', 'Podcasts', 'Les leçons lues à voix haute par ton appareil', K => 'Environ ' + dureeL(script(K)) + ' minutes'); },
+  podcasts() { return choixCh('podcast', 'Podcasts', 'Les leçons lues à voix haute', K => 'Environ ' + dureeL(script(K), K) + ' minutes'); },
   podcast(K) {
-    if (LEC.k !== K.id) { tais(); LEC.k = K.id; LEC.l = script(K); LEC.i = 0; }
+    if (LEC.k !== K.id) { tais(); LEC.k = K.id; LEC.l = script(K); LEC.i = 0; LEC.panne = 0; LEC.f = ''; }
+    const E = enreg(K), dispo = !!PODS[K.id] && /^http/.test(location.protocol);
     const x = LEC.l[LEC.i] || LEC.l[0], n = x[0], b = x[1];
-    if (!voixOk()) return tete('Podcast', K.nom, K.slug) + `<main><div class="lecture"><section class="carte"><p><b>Cet appareil ne sait pas lire à voix haute dans ce navigateur.</b> Essaie avec Chrome, Edge ou Safari, ou lis le résumé.</p><div><a class="bt" href="#${K.slug}-resume">Ouvrir le résumé</a></div></section></div></main>`;
-    return tete('Podcast', K.nom + ', environ ' + dureeL(LEC.l) + ' minutes', K.slug) + `<main><div class="lecture"><section class="carte"><div class="jauge" role="img" aria-label="Avancement : ${LEC.i + 1} sur ${LEC.l.length}"><i style="width:${Math.round(100 * (LEC.i + 1) / LEC.l.length)}%"></i></div><div class="lecteur">${bt('podm', '<span aria-hidden="true">‹</span>', '-1', 'b2')}${bt('podj', LEC.on ? 'Pause' : LEC.i ? 'Reprendre' : 'Écouter')}${bt('podm', '<span aria-hidden="true">›</span>', '1', 'b2')}</div><div class="rang" style="justify-content:center">${[.8, 1, 1.2, 1.5].map(v => puce('podv', v, '×' + nb(v, 1), G.vit === v, 'Vitesse ' + nb(v, 1))).join('')}</div>${U.muet ? '<p class="orange" role="alert"><b>La lecture s’est arrêtée.</b> Vérifie qu’une voix française est installée sur ton appareil, puis réessaie.</p>' : ''}</section>${n ? `<h2>Leçon ${n}. ${K.LECONS[n - 1].t}</h2>` : ''}${b ? bloc(b) : ''}<section class="carte liste"><h2>Aller à une leçon</h2>${K.LECONS.map((L, i) => `<button type="button" class="lien" data-a="podl" data-v="${i + 1}"${n === i + 1 ? ' aria-current="true"' : ''}><span><b>${i + 1}. ${L.t}</b></span></button>`).join('')}</section><p class="petit gris">La voix est celle de ton appareil : elle peut mal prononcer un mot ou une formule. Garde l’écran allumé, car certains téléphones coupent la lecture en veille. Les exemples corrigés restent dans les leçons.</p></div></main>`;
+    if (!E && !voixOk()) return tete('Podcast', K.nom, K.slug) + `<main><div class="lecture"><section class="carte"><p><b>Cet appareil ne sait pas lire à voix haute dans ce navigateur.</b> Essaie avec Chrome, Edge ou Safari, ou lis le résumé.</p><div><a class="bt" href="#${K.slug}-resume">Ouvrir le résumé</a></div></section></div></main>`;
+    return tete('Podcast', K.nom + ', environ ' + dureeL(LEC.l, K) + ' minutes', K.slug) + `<main><div class="lecture"><section class="carte"><div class="jauge" role="img" aria-label="Avancement : ${LEC.i + 1} sur ${LEC.l.length}"><i style="width:${Math.round(100 * (LEC.i + 1) / LEC.l.length)}%"></i></div><div class="lecteur">${bt('podm', '<span aria-hidden="true">‹</span>', '-1', 'b2')}${bt('podj', LEC.on ? 'Pause' : LEC.i ? 'Reprendre' : 'Écouter')}${bt('podm', '<span aria-hidden="true">›</span>', '1', 'b2')}</div><div class="rang" style="justify-content:center">${[.8, 1, 1.2, 1.5].map(v => puce('podv', v, '×' + nb(v, 1), G.vit === v, 'Vitesse ' + nb(v, 1))).join('')}</div>${dispo ? `<div class="rang" style="justify-content:center">${puce('podw', '', 'Voix Estelle', G.voix !== 'appareil')}${puce('podw', 'appareil', 'Voix de l’appareil', G.voix === 'appareil')}</div>` : ''}${LEC.panne ? '<p class="orange" role="status"><b>L’enregistrement n’a pas pu être chargé.</b> La voix de ton appareil prend le relais.</p>' : ''}${U.muet ? '<p class="orange" role="alert"><b>La lecture s’est arrêtée.</b> Vérifie qu’une voix française est installée sur ton appareil, puis réessaie.</p>' : ''}</section>${n ? `<h2>Leçon ${n}. ${K.LECONS[n - 1].t}</h2>` : ''}${b ? bloc(b) : ''}<section class="carte liste"><h2>Aller à une leçon</h2>${K.LECONS.map((L, i) => `<button type="button" class="lien" data-a="podl" data-v="${i + 1}"${n === i + 1 ? ' aria-current="true"' : ''}><span><b>${i + 1}. ${L.t}</b></span></button>`).join('')}</section><p class="petit gris">${E ? 'Estelle est une voix de synthèse, faite avec <a href="https://huggingface.co/kyutai/pocket-tts-without-voice-cloning" target="_blank" rel="noopener">Pocket TTS de Kyutai</a> (licence CC BY 4.0). Elle peut mal prononcer un mot : le texte affiché fait foi. Un podcast déjà lancé avec internet se réécoute ensuite hors connexion.' : 'La voix est celle de ton appareil : elle peut mal prononcer un mot ou une formule. Garde l’écran allumé, car certains téléphones coupent la lecture en veille.'} Les exemples corrigés restent dans les leçons.</p></div></main>`;
   },
   infographies() { return choixCh('infographie', 'Infographies', 'Un chapitre d’un coup d’œil', K => K.mat === 'p' ? 'Notion, auteurs et problèmes' : 'Une idée clé par leçon'); },
   infographie(K) {
@@ -177,6 +201,7 @@ const AO = {
   podm(v) { const on = LEC.on; tais(); LEC.i = Math.min(LEC.l.length - 1, Math.max(0, LEC.i + +v)); if (on) lisSuite(); },
   podl(v) { const i = LEC.l.findIndex(x => x[0] === +v); tais(); LEC.i = Math.max(0, i); lisSuite(); scrollTo(0, 0); },
   podv(v) { regle('vit', +v); if (LEC.on) { tais(); lisSuite(); } },
+  podw(v) { const on = LEC.on; tais(); LEC.panne = 0; LEC.f = ''; regle('voix', v); if (on) lisSuite(); },
   impr() { try { print(); } catch (e) { } return true; },
   but(v) { S.but = +v; const x = S.jrs[jour()]; if (x && x[0] >= S.but) x[1] = 1; sauver(); }
 };
