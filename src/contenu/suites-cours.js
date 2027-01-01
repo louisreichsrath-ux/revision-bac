@@ -44,7 +44,10 @@ Elle tend vers $-\infty$ si tout intervalle de la forme $]-\infty\,;A]$ contient
   ['tab', 'Opérations sur les limites', [
     [R`$\lim u_n=\ell$ et $\lim v_n=\ell'$`, R`somme : $\ell+\ell'$ ; produit : $\ell\ell'$ ; quotient : $\dfrac{\ell}{\ell'}$ si $\ell'\neq0$`],
     [R`$\lim u_n=\ell$ et $\lim v_n=\pm\infty$`, R`somme : $\pm\infty$ ; quotient $\dfrac{u_n}{v_n}$ : $0$ ; produit : $\pm\infty$ si $\ell\neq0$, avec la règle des signes`],
-    [R`$\lim u_n=+\infty$ et $\lim v_n=+\infty$`, R`somme : $+\infty$ ; produit : $+\infty$`]]],
+    [R`$\lim u_n=+\infty$ et $\lim v_n=+\infty$`, R`somme : $+\infty$ ; produit : $+\infty$`],
+    [R`$\lim u_n=+\infty$ et $\lim v_n=-\infty$`, R`produit : $-\infty$ ; somme : forme indéterminée`],
+    [R`$\lim u_n=\pm\infty$ et $\lim v_n=\ell'\neq0$`, R`quotient $\dfrac{u_n}{v_n}$ : $\pm\infty$, avec la règle des signes`],
+    [R`$\lim u_n=\ell\neq0$ ou $\pm\infty$, et $\lim v_n=0$ avec $(v_n)$ de signe constant`, R`quotient $\dfrac{u_n}{v_n}$ : $\pm\infty$, avec la règle des signes`]]],
   ['piege', R`**Quatre formes indéterminées** : « $\infty-\infty$ », « $0\times\infty$ », « $\dfrac{\infty}{\infty}$ » et « $\dfrac00$ ». On ne peut pas conclure directement : il faut transformer l’expression.`],
   ['meth', 'Lever une forme indéterminée', R`Factorise par le **terme dominant** (la plus grande puissance de $n$, ou le plus grand $q^n$), au numérateur et au dénominateur. Précise bien $n\geqslant1$ avant de diviser par $n$.`],
   ['ex', R`Déterminer la limite de la suite $(u_n)$ définie pour tout entier naturel $n$ par $u_n=\dfrac{3n^2-n+1}{n^2+2}$.`, [
@@ -99,7 +102,10 @@ Elle tend vers $-\infty$ si tout intervalle de la forme $]-\infty\,;A]$ contient
 • Si **tous les termes sont strictement positifs**, tu peux comparer $\dfrac{u_{n+1}}{u_n}$ à $1$.`],
   ['th', 'Théorème de convergence des suites monotones (admis)', R`Toute suite croissante et majorée converge. Toute suite décroissante et minorée converge.`],
   ['piege', R`Ce théorème dit que la limite **existe**, mais ne donne pas sa valeur. Une suite croissante et majorée par $4$ converge vers un réel $\ell\leqslant4$, pas forcément vers $4$.`],
-  ['th', 'Suite croissante non majorée', R`Toute suite croissante non majorée tend vers $+\infty$.`],
+  ['th', 'Passage à la limite dans une inégalité', R`Soit $(u_n)$ une suite qui converge vers $\ell$ et $M$ un réel. Si, à partir d’un certain rang, $u_n\leqslant M$, alors $\ell\leqslant M$. De même, si $u_n\geqslant m$ à partir d’un certain rang, alors $\ell\geqslant m$.
+En particulier, si $(u_n)$ est croissante et converge vers $\ell$, alors, pour tout entier naturel $n$, $u_n\leqslant\ell$.`],
+  ['piege', R`Une inégalité stricte devient **large** à la limite. Pour tout entier $n\geqslant1$, $1-\dfrac1n<1$, et pourtant la limite est égale à $1$.`],
+  ['th', 'Suite croissante non majorée, suite décroissante non minorée', R`Toute suite croissante non majorée tend vers $+\infty$. Toute suite décroissante non minorée tend vers $-\infty$.`],
   ['dem', 'Démonstration au programme', [
     R`Soit $(u_n)$ une suite croissante et non majorée. Soit $A$ un réel.`,
     R`La suite $(u_n)$ n’est pas majorée, donc $A$ n’est pas un majorant : il existe un entier naturel $N$ tel que $u_N>A$.`,

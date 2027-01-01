@@ -144,6 +144,8 @@ function etapeChap(K) { // prochaine étape dans un chapitre
   if (E.qz && E.qz.i < E.qz.ids.length) return { r: r + '-qcm', t: 'Termine ton QCM ' + K.sur, d: 'Tu en es à la question ' + (E.qz.i + 1) + ' sur ' + E.qz.ids.length + '.' };
   if (E.qcm.best < SEUIL_QCM) return { r: r + '-qcm', t: E.qcm.n ? 'Retente le QCM ' + K.sur : 'Cours terminé, passe au QCM', d: '10 questions corrigées ' + K.sur + '. Vise ' + SEUIL_QCM + ' bonnes réponses.' };
   for (const e of visibles(K)) if (e.niv === 'Les bases' && pasNote(K, e)) return { r: r + '-exo-' + e.id, t: 'Rédige : ' + e.t[0].toLowerCase() + e.t.slice(1), d: 'Exercice de base, environ ' + e.min + ' minutes.' };
+  // DS déjà noté mais pas encore réussi : d’abord de quoi s’entraîner, puis le DS à nouveau
+  if (!pasNote(K, b) && bestExo(K, b.id) < SEUIL_EXO) { const e = visibles(K).find(e => (e.id === 'auto' || e.id === 'entr') && pasNote(K, e)); if (e) return { r: r + '-exo-' + e.id, t: 'Entraîne-toi avant de refaire le DS : ' + e.t[0].toLowerCase() + e.t.slice(1), d: e.niv + ', environ ' + e.min + ' minutes.' }; }
   if (bestExo(K, b.id) < SEUIL_EXO) return { r: r + '-exo-' + b.id, t: 'Tu es prêt pour le DS type ' + K.sur, d: N + ', environ ' + b.min + ' minutes. Il valide le chapitre à partir de ' + SEUIL_EXO + '/20.' };
   for (const e of visibles(K)) if (!e.bac && e.id !== 'blanc' && e.niv !== 'Les bases' && pasNote(K, e)) return { r: r + '-exo-' + e.id, t: 'Chapitre validé. Va plus loin : ' + e.t, d: e.niv + ', environ ' + e.min + ' minutes.' };
   return { r: r + '-bilan', t: 'Chapitre validé : ' + K.court, d: 'Regarde ton bilan et ce que tu peux encore approfondir.', fini: 1 };

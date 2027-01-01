@@ -41,6 +41,11 @@ LECONS: [
 { t: 'La limite en un point', min: 8, b: [
   ['p', R`On étudie aussi $f(x)$ quand $x$ s’approche d’un réel $a$ où la fonction n’est pas définie, par exemple une valeur qui annule un dénominateur.`],
   ['act', 'asym'],
+  ['def', 'Limite finie en a', R`La fonction $f$ a pour limite le réel $\ell$ en $a$ si tout intervalle ouvert contenant $\ell$ contient toutes les valeurs $f(x)$ pour $x$ assez proche de $a$ dans l’ensemble de définition. On note $\displaystyle\lim_{x\to a}f(x)=\ell$.`],
+  ['ex', R`Soit $f$ la fonction définie sur $\mathbb R\setminus\{3\}$ par $f(x)=\dfrac{x^2-9}{x-3}$. Étudier la limite de $f$ en $3$.`, [
+    R`Le numérateur et le dénominateur tendent vers $0$ : on ne peut pas conclure directement.`,
+    R`Pour tout réel $x\neq3$, $f(x)=\dfrac{(x-3)(x+3)}{x-3}=x+3$. Donc $\displaystyle\lim_{x\to3}f(x)=6$.`,
+    R`**Conclusion.** La limite en $3$ est finie, alors que $f(3)$ n’existe pas. Il n’y a pas d’asymptote verticale.`]],
   ['def', 'Limite infinie en a', R`La fonction $f$ a pour limite $+\infty$ en $a$ si tout intervalle $[A\,;+\infty[$ contient toutes les valeurs $f(x)$ pour $x$ assez proche de $a$ dans l’ensemble de définition.
 On distingue la limite **à droite** ($x>a$) et la limite **à gauche** ($x<a$), qui peuvent être différentes.`],
   ['def', 'Asymptote verticale', R`Si $f$ a une limite infinie en $a$, à gauche ou à droite, la droite d’équation $x=a$ est **asymptote verticale** à la courbe de $f$.`],
@@ -57,7 +62,7 @@ On distingue la limite **à droite** ($x>a$) et la limite **à gauche** ($x<a$),
 
 { t: 'Opérations et formes indéterminées', min: 10, b: [
   ['p', R`Les règles sont les mêmes que pour les suites : elles valent en $+\infty$, en $-\infty$ et en un réel $a$.`],
-  ['tab', 'Opérations (ℓ et ℓ′ réels)', [[R`$f\to\ell$ et $g\to\ell'$`, R`somme : $\ell+\ell'$ ; produit : $\ell\ell'$ ; quotient : $\dfrac\ell{\ell'}$ si $\ell'\neq0$`], [R`$f\to\ell$ et $g\to\pm\infty$`, R`somme : $\pm\infty$ ; quotient $\dfrac fg$ : $0$ ; produit : $\pm\infty$ si $\ell\neq0$, avec la règle des signes`], [R`$f\to+\infty$ et $g\to+\infty$`, R`somme et produit : $+\infty$`]]],
+  ['tab', 'Opérations (ℓ et ℓ′ réels)', [[R`$f\to\ell$ et $g\to\ell'$`, R`somme : $\ell+\ell'$ ; produit : $\ell\ell'$ ; quotient : $\dfrac\ell{\ell'}$ si $\ell'\neq0$`], [R`$f\to\ell$ et $g\to\pm\infty$`, R`somme : $\pm\infty$ ; quotient $\dfrac fg$ : $0$ ; produit : $\pm\infty$ si $\ell\neq0$, avec la règle des signes`], [R`$f\to+\infty$ et $g\to+\infty$`, R`somme et produit : $+\infty$`], [R`$f\to+\infty$ et $g\to-\infty$`, R`produit : $-\infty$ ; somme : forme indéterminée`], [R`$f\to\pm\infty$ et $g\to\ell'\neq0$`, R`quotient $\dfrac fg$ : $\pm\infty$, avec la règle des signes`], [R`$f\to\ell\neq0$ ou $f\to\pm\infty$, et $g\to0$ en gardant un signe constant`, R`quotient $\dfrac fg$ : $\pm\infty$, avec la règle des signes`]]],
   ['piege', R`**Quatre formes indéterminées** : « $\infty-\infty$ », « $0\times\infty$ », « $\dfrac\infty\infty$ » et « $\dfrac00$ ». Il faut transformer l’expression avant de conclure.`],
   ['meth', 'Factoriser par le terme prépondérant', R`En $+\infty$ ou en $-\infty$, mets en facteur la plus grande puissance de $x$, au numérateur et au dénominateur. Précise que $x\neq0$.`],
   ['ex', R`Soit $f$ la fonction définie sur $\mathbb R$ par $f(x)=\dfrac{2x^2-5x}{x^2+3}$. Déterminer la limite de $f$ en $-\infty$.`, [

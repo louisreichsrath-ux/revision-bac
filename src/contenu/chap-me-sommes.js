@@ -31,6 +31,11 @@ $E(X+Y)=E(X)+E(Y)$ et $E(aX)=a\,E(X)$.
   ['def', 'Rappel : variance et écart type', R`$V(X)=E\left((X-E(X))^2\right)=E(X^2)-E(X)^2$ et $\sigma(X)=\sqrt{V(X)}$. Ils mesurent la dispersion autour de l’espérance.`],
   ['th', 'Multiplier par un réel', R`Pour tout réel $a$ : $V(aX)=a^2V(X)$ et $\sigma(aX)=|a|\,\sigma(X)$. De plus, $V(X+b)=V(X)$ pour tout réel $b$.`],
   ['def', 'Variables indépendantes', R`$X$ et $Y$ sont indépendantes si, pour toutes valeurs $x$ et $y$, $P(X=x\ \text{et}\ Y=y)=P(X=x)\times P(Y=y)$.`],
+  ['meth', 'trouver la loi de X + Y', R`1. Liste les valeurs possibles de la somme.
+2. Pour chaque valeur, liste **tous** les couples $(x\,;y)$ qui la donnent.
+3. Si $X$ et $Y$ sont indépendantes, la probabilité d’un couple est le produit des deux probabilités. Additionne-les.
+4. Vérifie que le total vaut $1$.`],
+  ['ex', R`$X$ et $Y$ sont indépendantes. $X$ vaut $0$ ou $1$, avec les probabilités $0{,}4$ et $0{,}6$. $Y$ vaut $0$, $1$ ou $2$, avec les probabilités $0{,}5$, $0{,}3$ et $0{,}2$. Déterminer la loi de $S=X+Y$.`, [R`$S$ prend les valeurs $0$, $1$, $2$ et $3$. $P(S=0)=0{,}4\times0{,}5=0{,}2$ et $P(S=3)=0{,}6\times0{,}2=0{,}12$.`, R`$S=1$ s’obtient avec les couples $(0\,;1)$ et $(1\,;0)$ : $P(S=1)=0{,}4\times0{,}3+0{,}6\times0{,}5=0{,}42$.`, R`$S=2$ s’obtient avec $(0\,;2)$ et $(1\,;1)$ : $P(S=2)=0{,}4\times0{,}2+0{,}6\times0{,}3=0{,}26$.`, R`Vérification : $0{,}2+0{,}42+0{,}26+0{,}12=1$.`]],
   ['th', 'Additivité de la variance', R`Si $X$ et $Y$ sont **indépendantes**, alors $V(X+Y)=V(X)+V(Y)$.`],
   ['ex', R`$X$ et $Y$ sont indépendantes, $V(X)=9$ et $V(Y)=16$. Calculer $\sigma(X+Y)$ et $V(X-Y)$.`, [R`$V(X+Y)=9+16=25$, donc $\sigma(X+Y)=5$.`, R`$X-Y=X+(-Y)$ et $V(-Y)=(-1)^2V(Y)=16$. Comme $X$ et $-Y$ sont indépendantes, $V(X-Y)=25$.`]],
   ['piege', R`Les **variances** s’ajoutent, pas les écarts types : ici, $\sigma(X+Y)=5$ et non $3+4=7$.`]],

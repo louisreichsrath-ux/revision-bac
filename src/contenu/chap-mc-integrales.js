@@ -43,7 +43,12 @@ $\displaystyle\int_a^bf(x)\,\mathrm dx=\Big[F(x)\Big]_a^b=F(b)-F(a)$.`],
   ['th', 'Positivité et ordre', R`Si $a\leqslant b$ et $f\geqslant0$ sur $[a\,;b]$, alors $\displaystyle\int_a^bf\geqslant0$.
 Si $a\leqslant b$ et $f\leqslant g$ sur $[a\,;b]$, alors $\displaystyle\int_a^bf\leqslant\int_a^bg$.`],
   ['def', 'Valeur moyenne', R`La valeur moyenne de $f$ sur $[a\,;b]$, avec $a<b$, est $m=\dfrac1{b-a}\displaystyle\int_a^bf(x)\,\mathrm dx$.`],
+  ['p', R`**L’image à retenir.** Si $f$ est positive, $m$ est la hauteur du rectangle de base $[a\,;b]$ qui a la même aire que le domaine sous la courbe : $m\times(b-a)=\displaystyle\int_a^bf(x)\,\mathrm dx$.`],
   ['ex', R`Calculer la valeur moyenne de $f:x\mapsto x^2$ sur $[0\,;3]$.`, [R`$f$ est continue sur $[0\,;3]$. $m=\dfrac13\displaystyle\int_0^3x^2\,\mathrm dx=\dfrac13\left[\dfrac{x^3}3\right]_0^3=\dfrac13\times9=3$.`]],
+  ['meth', 'calculer une aire quand f change de signe', R`1. Cherche où $f$ s’annule et dresse son tableau de signes.
+2. Découpe l’intervalle avec la relation de Chasles.
+3. Compte $\displaystyle\int f$ là où $f$ est positive et $-\displaystyle\int f$ là où $f$ est négative.`],
+  ['ex', R`Soit $f:x\mapsto x^2-1$ sur $[0\,;2]$. Calculer $\displaystyle\int_0^2f(x)\,\mathrm dx$, puis l’aire du domaine compris entre la courbe et l’axe des abscisses.`, [R`Une primitive de $f$ est $F:x\mapsto\dfrac{x^3}3-x$. $\displaystyle\int_0^2f(x)\,\mathrm dx=F(2)-F(0)=\dfrac23$.`, R`$f$ est négative sur $[0\,;1]$ et positive sur $[1\,;2]$. $\displaystyle\int_0^1f(x)\,\mathrm dx=-\dfrac23$ et $\displaystyle\int_1^2f(x)\,\mathrm dx=\dfrac23+\dfrac23=\dfrac43$.`, R`L’aire vaut $\dfrac23+\dfrac43=2$ u.a. Elle est différente de l’intégrale, car les deux morceaux ne se compensent plus.`]],
   ['piege', R`L’intégrale d’un produit n’est pas le produit des intégrales. Et l’ordre des intégrales demande $a\leqslant b$.`]],
   k: { q: R`$\displaystyle\int_0^2f=3$ et $\displaystyle\int_0^5f=10$. Que vaut $\displaystyle\int_2^5f$ ?`, o: ['7', '13', R`$-7$`], e: R`Relation de Chasles : $3+\displaystyle\int_2^5f=10$.` } },
 { t: 'Intégrer par parties', min: 10, b: [

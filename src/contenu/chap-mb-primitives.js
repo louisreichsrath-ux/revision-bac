@@ -29,8 +29,9 @@ LECONS: [
   k: { q: R`$F$ est une primitive de $f$ sur $\mathbb R$. Que peut-on dire de $F+3$ ?`, o: [R`C’est aussi une primitive de $f$`, R`C’est une primitive de $f+3$`, R`C’est la dérivée de $f$`], e: R`$(F+3)'=F'=f$.` } },
 { t: 'Calculer une primitive', min: 10, b: [
   ['tab', 'Primitives des fonctions de référence', [[R`$x^n$, $n\in\mathbb Z$, $n\neq-1$`, R`$\dfrac{x^{n+1}}{n+1}$`], [R`$\dfrac1x$ sur $]0\,;+\infty[$`, R`$\ln x$`], [R`$\dfrac1{\sqrt x}$ sur $]0\,;+\infty[$`, R`$2\sqrt x$`], [R`$e^x$`, R`$e^x$`], [R`$\sin x$`, R`$-\cos x$`], [R`$\cos x$`, R`$\sin x$`]]],
+  ['piege', R`Une primitive se cherche sur un **intervalle**. Si $n$ est négatif, $x^n$ n’existe pas en $0$ : on travaille sur $]-\infty\,;0[$ ou sur $]0\,;+\infty[$, jamais sur les deux à la fois. De même, pour $u'u^n$ avec $n$ négatif, $u$ ne doit pas s’annuler.`],
   ['th', 'Primitives et composées', R`Si $u$ est dérivable sur $I$ et $v$ dérivable sur un intervalle contenant les valeurs de $u$, une primitive de $u'\times(v'\circ u)$ sur $I$ est $v\circ u$.`],
-  ['tab', 'Les cas les plus utiles', [[R`$u'e^u$`, R`$e^u$`], [R`$u'u^n$, $n\neq-1$`, R`$\dfrac{u^{n+1}}{n+1}$`], [R`$\dfrac{u'}u$, $u>0$`, R`$\ln u$`], [R`$\dfrac{u'}{\sqrt u}$, $u>0$`, R`$2\sqrt u$`], [R`$u'\cos u$`, R`$\sin u$`]]],
+  ['tab', 'Les cas les plus utiles', [[R`$u'e^u$`, R`$e^u$`], [R`$u'u^n$, $n\neq-1$`, R`$\dfrac{u^{n+1}}{n+1}$`], [R`$\dfrac{u'}u$, $u>0$`, R`$\ln u$`], [R`$\dfrac{u'}{\sqrt u}$, $u>0$`, R`$2\sqrt u$`], [R`$u'\cos u$`, R`$\sin u$`], [R`$u'\sin u$`, R`$-\cos u$`]]],
   ['meth', 'reconnaître une forme', R`1. Repère la fonction « intérieure » $u$.
 2. Calcule $u'$ et cherche-la dans l’expression.
 3. S’il manque une constante, multiplie et divise par elle.

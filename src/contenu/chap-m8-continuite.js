@@ -50,6 +50,7 @@ Elle est **continue sur $I$** si elle est continue en tout réel de $I$.`],
 { t: 'Une solution, et une seule', min: 10, b: [
   ['th', 'Cas des fonctions strictement monotones', R`Soit $f$ une fonction **continue** et **strictement monotone** sur $[a\,;b]$. Pour tout réel $k$ **compris entre $f(a)$ et $f(b)$**, l’équation $f(x)=k$ admet **une unique** solution dans $[a\,;b]$.
 Le résultat s’étend aux intervalles ouverts ou infinis, en remplaçant $f(a)$ ou $f(b)$ par la **limite** de $f$ à la borne.`],
+  ['piege', R`Une limite n’est pas une valeur atteinte : $k$ doit être **strictement** du bon côté de cette limite. Par exemple, $\displaystyle\lim_{x\to-\infty}\mathrm e^x=0$ et pourtant l’équation $\mathrm e^x=0$ n’a aucune solution.`],
   ['meth', 'Les trois hypothèses à écrire', R`**1.** $f$ est continue sur l’intervalle (car dérivable).
 **2.** $f$ est strictement croissante, ou strictement décroissante, sur l’intervalle.
 **3.** $k$ est compris entre les valeurs, ou les limites, aux bornes.

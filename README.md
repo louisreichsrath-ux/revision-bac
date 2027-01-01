@@ -7,6 +7,7 @@ Appli de révision du bac 2027 (terminale générale, spécialités maths et SI)
 - `src/contenu/` : cours, questions, exercices, liste des chapitres et versions
 - `src/app.js`, `src/style.css`, `src/index.html` : l’appli
 - `src/contenu/chap-*.js` : un fichier par chapitre (cours, QCM, exercices), forme décrite dans `chapitres.js`
+- `src/contenu/ex-maths.js` : trois exercices de plus par chapitre de maths (automatismes, entraînement, problème avec Python)
 - `src/contenu/reperes.js` : les 31 repères de philosophie
 - `src/contenu/concours.js` : la rubrique Concours Geipi Polytech (énoncés originaux, le site du concours interdit de reproduire ses sujets)
 - `src/contenu/defis.js`, `src/contenu/blancs.js` : les rubriques Challenges et Bacs blancs (énoncés originaux, notés comme les problèmes du concours)

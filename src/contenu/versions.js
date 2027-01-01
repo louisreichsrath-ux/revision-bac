@@ -1,6 +1,7 @@
 // Versions de l’appli, la plus récente en premier : [numéro, date, nouveautés]
 // Ajouter une ligne à chaque mise en ligne : c’est ce numéro que compare le bouton « Mise à jour ».
 const VERSIONS = [
+  ['3.7', '2027-01-01', ['Maths : 45 nouveaux exercices corrigés. Chaque chapitre gagne dix questions rapides, un entraînement et un problème avec Python', 'Leçons de maths complétées sur 11 points, après comparaison avec un manuel de terminale', 'Les podcasts des leçons modifiées sont réenregistrés']],
   ['3.6', '2027-01-01', ['Visite guidée : chaque fonctionnalité présentée sur les vrais écrans, en sept parties à suivre dans l’ordre ou au choix', 'Des mini-essais et un petit QCM corrigé, sans effet sur tes progrès', 'À retrouver dans Paramètres']],
   ['3.5', '2026-12-31', ['Podcasts : les 66 chapitres sont lus par Estelle, une voix de synthèse plus naturelle, identique sur tous tes appareils', 'La lecture suit le texte, et un podcast déjà écouté reste disponible hors connexion', 'La voix de ton appareil reste au choix, et elle prend le relais si l’enregistrement ne se charge pas']],
   ['3.4', '2026-12-31', ['Démonstrations : si ta méthode diffère du corrigé, l’appli essaie chacune de tes égalités avec des nombres et montre celles qui sont fausses', 'Un bouton prépare une question stricte à coller dans l’IA de ton choix, pour relire ton raisonnement', 'D’autres méthodes justes sont données avec le corrigé de 15 démonstrations']],
