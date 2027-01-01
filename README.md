@@ -11,10 +11,11 @@ Appli de révision du bac 2027 (terminale générale, spécialités maths et SI)
 - `src/contenu/concours.js` : la rubrique Concours Geipi Polytech (énoncés originaux, le site du concours interdit de reproduire ses sujets)
 - `src/contenu/defis.js`, `src/contenu/blancs.js` : les rubriques Challenges et Bacs blancs (énoncés originaux, notés comme les problèmes du concours)
 - `src/contenu/demos.js`, `src/demos.js` : les démonstrations de maths expertes et leur test de rédaction
+- `src/visite.js` : la visite guidée (étapes, mini-essais, QCM de fin). Chaque étape désigne un élément d’un écran : si un titre ou une rubrique change, lancer `essai-visite.js`
 - `outils-voix/`, `podcasts.json`, `docs/podcasts/` : les podcasts enregistrés avec [Pocket TTS](https://github.com/kyutai-labs/pocket-tts) (voir plus bas), vérifiés par `essai-podcasts.js`
 - `construire.js` : assemble les deux (`npm install`, puis `node construire.js`)
 - `exporter-dossier.js` : fabrique un dossier texte et captures pour une relecture extérieure (`node exporter-dossier.js dossier`)
-- `formules.js`, `essai.js`, `essai-carnet.js`, `essai-param.js`, `essai-chapitres.js`, `essai-concours.js`, `essai-defis.js`, `essai-outils.js`, `essai-emploi.js`, `essai-modeles.js`, `essai-bac.js`, `essai-demos.js`, `essai-verif.js` (analyse des démonstrations), `essai-premiere.js`, `essai-recherche.js` (accueil, recherche, fiches de la veille), `essai-web.js` (version en ligne, hors connexion) : vérifications (Chrome nécessaire)
+- `formules.js`, `essai.js`, `essai-carnet.js`, `essai-param.js`, `essai-chapitres.js`, `essai-concours.js`, `essai-defis.js`, `essai-outils.js`, `essai-emploi.js`, `essai-modeles.js`, `essai-bac.js`, `essai-demos.js`, `essai-verif.js` (analyse des démonstrations), `essai-premiere.js`, `essai-recherche.js` (accueil, recherche, fiches de la veille), `essai-visite.js` (visite guidée), `essai-web.js` (version en ligne, hors connexion) : vérifications (Chrome nécessaire)
 
 ## Mettre en ligne une nouvelle version
 
